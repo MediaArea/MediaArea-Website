@@ -9,6 +9,13 @@ class MoreInfoControllerTest extends WebTestCase
     const REPORT = '{"media":{"track":[{"Format":"MXF","extra":{"ConformanceErrors":{"MXF":{"ADMSoundfieldGroupLabelSubDescriptor":'
         .'"RIFF Chunk with ADM metadata is not referenced by an ADMSoundfieldGroupLabelSubDescriptor (Stream ID 10)"}}}}]}}';
 
+    // Form of current MediaInfo reports, with lists of objects and repeated messages
+    const CURRENT_REPORT = '{"media":{"track":[{"Format":"MXF"},{"@type":"Audio","ID":"2001","Format":"PCM","extra":{"ConformanceErrors":[{'
+        .'"audioProgramme":[{"@id":"APR_1001","loudnessMetadata":[{"loudnessRange":"loudnessRange element is present"}]},'
+        .'{"@id":"APR_1002","loudnessMetadata":[{"loudnessRange":"loudnessRange element is present"}]}],'
+        .'"MXF":[{"ADMChannelMapping":[{"ADMAudioTrackChannelFormatID":"ADMAudioTrackChannelFormatID of ATU_00000001 is not formatted"}]}]'
+        .'}]}}]}}';
+
     protected function setUp()
     {
         // The analysis of the reports emits notices and warnings, ignored in production
@@ -69,6 +76,26 @@ class MoreInfoControllerTest extends WebTestCase
         $client->request('GET', '/MoreInfo', ['miz' => 'not-deflate']);
 
         $this->assertEquals(400, $client->getResponse()->getStatusCode());
+    }
+
+    public function testCurrentReport()
+    {
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => self::CURRENT_REPORT]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals([
+            'audioProgramme/loudnessMetadata/loudnessRange',
+            'MXF/ADMChannelMapping/ADMAudioTrackChannelFormatID',
+        ], $crawler->filter('h2')->each(function ($node) {
+            return $node->text();
+        }));
+        // Repeated messages are shown once, with where they come from
+        $this->assertContains(
+            'Audio #1 (2001) audioProgramme #1 (APR_1001) loudnessMetadata #1, Audio #1 (2001) audioProgramme #2 (APR_1002) loudnessMetadata #1',
+            $crawler->filter('div')->first()->text()
+        );
+        $this->assertContains('Audio #1 (2001) MXF #1 ADMChannelMapping #1', $crawler->filter('div')->eq(1)->text());
     }
 
     public function testReportTextIsEscaped()

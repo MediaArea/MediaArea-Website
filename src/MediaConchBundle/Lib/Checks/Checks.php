@@ -3191,7 +3191,7 @@ function map_message_to_references($formats, $groupId, $elementId, $fieldId, $me
 
     $errorKey = htmlspecialchars(($groupId ? ('(' . str_replace('_', ' ', $groupId) . ') ') : null) . $elementId . ($fieldId ? ('/' . $fieldId) : null));
 
-    return [ $errorKey, $errorsList ];
+    return [ $errorKey, $errorsList, get_conformance_locations($elementId, $fieldId, $message) ];
 }
 
 function map_messages_to_references($formats, $groupId, $elementId, $fieldId, $messages)
@@ -3278,34 +3278,162 @@ function merge_conformance($into, $from)
 }
 
 /**
- * Current MediaInfo reports have lists of objects, e.g. [{"MXF":[{"Element":"Message"}]}],
- * converted to the objects expected by the analysis, e.g. {"MXF":{"Element":"Message"}}
+ * Track location, e.g. "Audio #1 (2001)", or "PCM #1" without type in the report
  */
-function normalize_conformance($value)
+function get_track_location($track, $isFirst, &$trackCounts)
 {
-    if (is_object($value)) {
-        $normalized = new \stdClass();
-        foreach ($value as $key => $item) {
-            $normalized->$key = normalize_conformance($item);
-        }
-
-        return $normalized;
+    $trackType = isset($track->{'@type'}) ? $track->{'@type'} : ($isFirst ? 'General' : $track->Format);
+    $trackCounts[$trackType] = isset($trackCounts[$trackType]) ? $trackCounts[$trackType] + 1 : 1;
+    $location = $trackType;
+    if ('General' !== $trackType) {
+        $location .= ' #' . (isset($track->{'@typeorder'}) ? $track->{'@typeorder'} : $trackCounts[$trackType]);
+    }
+    if (isset($track->ID) && is_scalar($track->ID)) {
+        $location .= ' (' . $track->ID . ')';
     }
 
+    return $location;
+}
+
+function is_list_of_objects($value)
+{
     if (!is_array($value) || empty($value)) {
-        return $value;
+        return false;
     }
     foreach ($value as $item) {
         if (!is_object($item)) {
-            return $value;
+            return false;
         }
+    }
+
+    return true;
+}
+
+/**
+ * Current MediaInfo reports have lists of objects, e.g. [{"MXF":[{"Element":"Message"}]}],
+ * converted to the objects expected by the analysis, e.g. {"MXF":{"Element":"Message"}}
+ *
+ * Where each message comes from is kept in $GLOBALS['conformanceLocations'], e.g.
+ * "PCM #1 audioProgramme #2 (APR_1002) loudnessMetadata #1", with the optional "@id" of list items
+ *
+ * @param mixed  $value    ConformanceErrors, ConformanceWarnings or ConformanceInfos of a track
+ * @param string $location Track, e.g. "Audio #1 (2001)"
+ */
+function normalize_conformance($value, $location)
+{
+    global $conformanceLocations;
+
+    $conformanceLocations = [];
+    if (is_object($value)) {
+        return normalize_conformance_object($value, $location, []);
+    }
+    if (!is_list_of_objects($value)) {
+        return $value;
     }
     $merged = new \stdClass();
     foreach ($value as $item) {
-        $merged = merge_conformance($merged, normalize_conformance($item));
+        $merged = merge_conformance($merged, normalize_conformance_object($item, $location, []));
     }
 
     return $merged;
+}
+
+function normalize_conformance_object($object, $location, $path)
+{
+    $normalized = new \stdClass();
+    foreach ($object as $key => $value) {
+        if ('@id' !== $key) {
+            $normalized->$key = normalize_conformance_member($key, $value, $location, $path);
+        }
+    }
+
+    return $normalized;
+}
+
+function normalize_conformance_member($key, $value, $location, $path)
+{
+    global $conformanceLocations;
+
+    $path[] = $key;
+    if (is_string($value)) {
+        foreach (explode(' / ', $value) as $message) {
+            $conformanceLocations[] = [ $path, $message, $location ];
+        }
+
+        return $value;
+    }
+    if (is_object($value)) {
+        return normalize_conformance_object($value, trim($location . ' ' . $key), $path);
+    }
+    if (!is_list_of_objects($value)) {
+        return $value;
+    }
+    $merged = new \stdClass();
+    foreach ($value as $index => $item) {
+        $itemLocation = trim($location . ' ' . $key . ' #' . ($index + 1));
+        if (isset($item->{'@id'}) && is_scalar($item->{'@id'})) {
+            $itemLocation .= ' (' . $item->{'@id'} . ')';
+        }
+        $merged = merge_conformance($merged, normalize_conformance_object($item, $itemLocation, $path));
+    }
+
+    return $merged;
+}
+
+/**
+ * Locations of a message, from the elements in its path, e.g. "audioProgramme/loudnessMetadata" and "loudnessRange"
+ */
+function get_conformance_locations($elementId, $fieldId, $message)
+{
+    global $conformanceLocations;
+
+    $wanted = array_values(array_filter(array_merge(explode('/', $elementId), [ $fieldId ]), 'strlen'));
+    $locations = [];
+    foreach ((array) $conformanceLocations as list($path, $locationMessage, $location)) {
+        if ($locationMessage !== $message) {
+            continue;
+        }
+        // Elements of the message in the same order in the path
+        $pos = 0;
+        foreach ($path as $pathKey) {
+            if ($pos < count($wanted) && $pathKey === $wanted[$pos]) {
+                $pos++;
+            }
+        }
+        if ($pos === count($wanted) && !in_array($location, $locations, true)) {
+            $locations[] = $location;
+        }
+    }
+
+    return $locations;
+}
+
+/**
+ * Identical items (same element, message and references) are shown once, with all their locations
+ */
+function merge_items_with_locations($data)
+{
+    $items = [];
+    foreach ($data as $item) {
+        if (!is_array($item)) {
+            continue;
+        }
+        $itemId = serialize([ $item[0], $item[1] ]);
+        if (!isset($items[$itemId])) {
+            $items[$itemId] = $item;
+        } elseif (isset($item[2])) {
+            $items[$itemId][2] = array_values(array_unique(array_merge((array) $items[$itemId][2], $item[2])));
+        }
+    }
+
+    foreach ($items as $itemId => $item) {
+        if (!empty($item[2])) {
+            array_unshift($items[$itemId][1][0][1], htmlspecialchars(implode(', ', $item[2])));
+        }
+        unset($items[$itemId][2]);
+    }
+
+    return array_values($items);
 }
 
 /**
@@ -3396,6 +3524,7 @@ class Checks
         foreach (json_decode($miReport) as $media) {
             foreach ($media as $tracks) {
                 unset($isNotFirst);
+                $trackCounts = [];
                 foreach ($tracks as $track) {
                     if (!isset($isNotFirst) || $track->{'@type'} == "General") {
                         $generalFormat = $track->Format;
@@ -3403,6 +3532,7 @@ class Checks
                             $generalFormat = "MP4";
                         }
                     }
+                    $trackLocation = get_track_location($track, !isset($isNotFirst), $trackCounts);
                     $isNotFirst = true;
                     if ($track->extra) {
                         $formats = [];
@@ -3421,20 +3551,20 @@ class Checks
                             $formats [] = $generalFormat;
                         }
                         if ($track->extra->ConformanceErrors) {
-                            array_push($data, ...manage_conformance($formats, normalize_conformance($track->extra->ConformanceErrors)));
+                            array_push($data, ...manage_conformance($formats, normalize_conformance($track->extra->ConformanceErrors, $trackLocation)));
                         }
                         if ($track->extra->ConformanceWarnings) {
-                            array_push($data, ...manage_conformance($formats, normalize_conformance($track->extra->ConformanceWarnings)));
+                            array_push($data, ...manage_conformance($formats, normalize_conformance($track->extra->ConformanceWarnings, $trackLocation)));
                         }
                         if ($track->extra->ConformanceInfos) {
-                            array_push($data, ...manage_conformance($formats, normalize_conformance($track->extra->ConformanceInfos)));
+                            array_push($data, ...manage_conformance($formats, normalize_conformance($track->extra->ConformanceInfos, $trackLocation)));
                         }
                     }
                 }
             }
         }
-        
-        return $data;
+
+        return merge_items_with_locations($data);
     }
 
     public function listChecks()
