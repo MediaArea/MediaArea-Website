@@ -3219,23 +3219,21 @@ function manage_conformance_per_key($formats, $key0, $error0)
                     if (is_object($error2)) {
                         // Not supported
                     } else {
-                        foreach ($error1 as $key2 => $error2) {
-                            if ($key0 == "Crosscheck") {
-                                $groupId = $key0;
-                                $pos2 = strpos($error2, ' ');
-                                if ($pos2 !== false) {
-                                    $formats2 = [ substr($error2, 0, $pos2) ];
-                                } else {
-                                    $formats2 = null;
-                                }
-                                $elementId = '';
+                        if ($key0 == "Crosscheck") {
+                            $groupId = $key0;
+                            $pos2 = strpos($error2, ' ');
+                            if ($pos2 !== false) {
+                                $formats2 = [ substr($error2, 0, $pos2) ];
                             } else {
-                                $elementId = $key0 . '/';
-                                $formats2 = $formats;
+                                $formats2 = null;
                             }
-                            $elementId .= $key1;
-                            array_push($data, ...map_messages_to_references($formats2, $groupId, $elementId, $key2, $error2));
+                            $elementId = '';
+                        } else {
+                            $elementId = $key0 . '/';
+                            $formats2 = $formats;
                         }
+                        $elementId .= $key1;
+                        array_push($data, ...map_messages_to_references($formats2, $groupId, $elementId, $key2, $error2));
                     }
                 }
             } else {
