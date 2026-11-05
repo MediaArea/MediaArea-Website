@@ -3583,7 +3583,9 @@ class Checks
         
         // List
         foreach ($dbChecks as $checkId => $check) {
-            $list[] = '<a href="Checks/' . $checkId . '">' . $check->description . '</a>';
+            if ($check) {
+                $list[] = '<span class="checks-id">' . $checkId . '</span><a href="Checks/' . $checkId . '">' . $check->description . '</a>';
+            }
         }
         $data [] = [ 'List of checks', [ [ null, $list ] ] ];
         
