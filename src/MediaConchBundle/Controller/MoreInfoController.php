@@ -31,7 +31,7 @@ class MoreInfoController extends Controller
         $report = $this->getReport($source->get('miz'), $source->get('mi'));
 
         if ($request->isMethod('POST')) {
-            $response = $this->render('@MediaConch/Default/checksItems.html.twig', [
+            $response = $this->render('@MediaConch/Default/moreInfoItems.html.twig', [
                 'items' => $checks->analyzeMediaInfoReport($report),
             ]);
         } else {

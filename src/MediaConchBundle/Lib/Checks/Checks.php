@@ -3409,31 +3409,40 @@ function get_conformance_locations($elementId, $fieldId, $message)
 }
 
 /**
- * Identical items (same element, message and references) are shown once, with all their locations
+ * Groups of messages for display: one group per element with the same references,
+ * one row per distinct message with its severity and where it comes from
+ *
+ * @param array $data Items [ element, [ [ null, [ message ] ], references... ], locations, severity ]
+ *
+ * @return array Groups [ 'element' => ..., 'rows' => [ [ 'message', 'severity', 'locations' ] ], 'details' => references ]
  */
-function merge_items_with_locations($data)
+function group_items_by_element($data)
 {
-    $items = [];
+    $groups = [];
     foreach ($data as $item) {
         if (!is_array($item)) {
             continue;
         }
-        $itemId = serialize([ $item[0], $item[1] ]);
-        if (!isset($items[$itemId])) {
-            $items[$itemId] = $item;
-        } elseif (isset($item[2])) {
-            $items[$itemId][2] = array_values(array_unique(array_merge((array) $items[$itemId][2], $item[2])));
+        $details = array_slice($item[1], 1);
+        $groupId = serialize([ $item[0], $details ]);
+        if (!isset($groups[$groupId])) {
+            $groups[$groupId] = [ 'element' => $item[0], 'rows' => [], 'details' => $details ];
         }
+        $message = $item[1][0][1][0];
+        $rowId = serialize([ $message, $item[3] ]);
+        $rows = &$groups[$groupId]['rows'];
+        if (!isset($rows[$rowId])) {
+            $rows[$rowId] = [ 'message' => $message, 'severity' => $item[3], 'locations' => [] ];
+        }
+        $rows[$rowId]['locations'] = array_values(array_unique(array_merge($rows[$rowId]['locations'], (array) $item[2])));
+        unset($rows);
     }
 
-    foreach ($items as $itemId => $item) {
-        if (!empty($item[2])) {
-            array_unshift($items[$itemId][1][0][1], htmlspecialchars(implode(', ', $item[2])));
-        }
-        unset($items[$itemId][2]);
+    foreach ($groups as $groupId => $group) {
+        $groups[$groupId]['rows'] = array_values($group['rows']);
     }
 
-    return array_values($items);
+    return array_values($groups);
 }
 
 /**
@@ -3550,21 +3559,22 @@ class Checks
                         if ($generalFormat != $track->Format) {
                             $formats [] = $generalFormat;
                         }
-                        if ($track->extra->ConformanceErrors) {
-                            array_push($data, ...manage_conformance($formats, normalize_conformance($track->extra->ConformanceErrors, $trackLocation)));
-                        }
-                        if ($track->extra->ConformanceWarnings) {
-                            array_push($data, ...manage_conformance($formats, normalize_conformance($track->extra->ConformanceWarnings, $trackLocation)));
-                        }
-                        if ($track->extra->ConformanceInfos) {
-                            array_push($data, ...manage_conformance($formats, normalize_conformance($track->extra->ConformanceInfos, $trackLocation)));
+                        foreach ([ 'Errors' => 'Error', 'Warnings' => 'Warning', 'Infos' => 'Info' ] as $kind => $severity) {
+                            if ($track->extra->{'Conformance' . $kind}) {
+                                foreach (manage_conformance($formats, normalize_conformance($track->extra->{'Conformance' . $kind}, $trackLocation)) as $item) {
+                                    if (is_array($item)) {
+                                        $item[3] = $severity;
+                                    }
+                                    $data[] = $item;
+                                }
+                            }
                         }
                     }
                 }
             }
         }
 
-        return merge_items_with_locations($data);
+        return group_items_by_element($data);
     }
 
     public function listChecks()

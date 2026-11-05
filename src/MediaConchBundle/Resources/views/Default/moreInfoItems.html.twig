@@ -1,0 +1,41 @@
+{# Results of the analysis of a MediaInfo report, text from the report is already escaped #}
+{% if items is empty %}
+<p class="moreinfo-status">No conformance message in this MediaInfo report.</p>
+{% else %}
+<p class="moreinfo-summary">{{ items|length }} element{{ items|length > 1 ? 's' }} with conformance messages</p>
+{% for group in items %}
+<section class="moreinfo-group">
+    <h2 class="moreinfo-element"><code>{{ group.element|raw }}</code></h2>
+    <ul class="moreinfo-rows">
+    {% for row in group.rows %}
+        <li class="moreinfo-row">
+            <span class="moreinfo-severity moreinfo-{{ row.severity|lower }}">{{ row.severity }}</span>
+            <div class="moreinfo-text">
+                <span class="moreinfo-message">{{ row.message|raw }}</span>
+                {# row.locations (e.g. "PCM #1 audioProgramme #1 loudnessMetadata #1") are not shown for the moment,
+                   until the report has the type and ID of tracks and elements #}
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+    {% if group.details is not empty %}
+    <div class="moreinfo-details">
+    {% for detail in group.details %}
+        {% if detail[0] is not null %}
+        <div class="moreinfo-reference">
+            <div class="moreinfo-spec">{{ detail[0]|raw }}</div>
+            {% for line in detail[1] %}
+            <div class="moreinfo-quote">{{ line|raw }}</div>
+            {% endfor %}
+        </div>
+        {% else %}
+        {% for line in detail[1] %}
+        <div class="moreinfo-more">{{ line|raw }}</div>
+        {% endfor %}
+        {% endif %}
+    {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endfor %}
+{% endif %}

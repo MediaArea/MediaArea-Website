@@ -3,11 +3,13 @@
 {% block title %}MediaConch, more information{% endblock %}
 
 {% block body %}
+<h1>MediaInfo report</h1>
+<p class="moreinfo-intro">Conformance messages of the MediaInfo report, with the related specifications.</p>
 <div id="moreinfo-items">
 {% if items is not null %}
-{% include '@MediaConch/Default/checksItems.html.twig' %}
+{% include '@MediaConch/Default/moreInfoItems.html.twig' %}
 {% else %}
-<noscript><p>JavaScript is needed to read the MediaInfo report of this link.</p></noscript>
+<noscript><p class="moreinfo-status">JavaScript is needed to read the MediaInfo report of this link.</p></noscript>
 {% endif %}
 </div>
 {% endblock %}
@@ -26,7 +28,7 @@
     var target = document.getElementById('moreinfo-items');
     var match = /^#(miz?)=(.+)$/.exec(window.location.hash);
     if (!match) {
-        target.innerHTML = '<p>No MediaInfo report in this link.</p>';
+        target.innerHTML = '<p class="moreinfo-status">No MediaInfo report in this link.</p>';
         return;
     }
 
@@ -37,7 +39,7 @@
         body.set(match[1], match[2]);
     }
 
-    target.innerHTML = '<p>Analyzing the MediaInfo report...</p>';
+    target.innerHTML = '<p class="moreinfo-status">Analyzing the MediaInfo report...</p>';
     fetch(window.location.pathname, { method: 'POST', body: body, credentials: 'same-origin' })
         .then(function (response) {
             if (!response.ok) {
@@ -49,7 +51,7 @@
             target.innerHTML = html;
         })
         .catch(function () {
-            target.innerHTML = '<p>The MediaInfo report of this link could not be analyzed.</p>';
+            target.innerHTML = '<p class="moreinfo-status">The MediaInfo report of this link could not be analyzed.</p>';
         });
 })();
 </script>

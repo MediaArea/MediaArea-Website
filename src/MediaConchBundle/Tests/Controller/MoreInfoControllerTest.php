@@ -2,6 +2,7 @@
 
 namespace MediaConchBundle\Tests\Controller;
 
+use MediaConchBundle\Lib\Checks\Checks;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class MoreInfoControllerTest extends WebTestCase
@@ -90,12 +91,28 @@ class MoreInfoControllerTest extends WebTestCase
         ], $crawler->filter('h2')->each(function ($node) {
             return $node->text();
         }));
-        // Repeated messages are shown once, with where they come from
-        $this->assertContains(
-            'Audio #1 (2001) audioProgramme #1 (APR_1001) loudnessMetadata #1, Audio #1 (2001) audioProgramme #2 (APR_1002) loudnessMetadata #1',
-            $crawler->filter('div')->first()->text()
-        );
-        $this->assertContains('Audio #1 (2001) MXF #1 ADMChannelMapping #1', $crawler->filter('div')->eq(1)->text());
+        // Repeated messages are shown once
+        $group = $crawler->filter('section.moreinfo-group')->first();
+        $this->assertEquals(1, $group->filter('li.moreinfo-row')->count());
+        $this->assertEquals('Error', $group->filter('.moreinfo-severity')->text());
+        $this->assertEquals('loudnessRange element is present', $group->filter('.moreinfo-message')->text());
+        // Locations are kept with the results, not shown for the moment
+        $this->assertEquals(0, $crawler->filter('.moreinfo-location')->count());
+        $groups = (new Checks())->analyzeMediaInfoReport(self::CURRENT_REPORT);
+        $this->assertEquals([
+            'Audio #1 (2001) audioProgramme #1 (APR_1001) loudnessMetadata #1',
+            'Audio #1 (2001) audioProgramme #2 (APR_1002) loudnessMetadata #1',
+        ], $groups[0]['rows'][0]['locations']);
+        $this->assertEquals([ 'Audio #1 (2001) MXF #1 ADMChannelMapping #1' ], $groups[1]['rows'][0]['locations']);
+    }
+
+    public function testEmptyReport()
+    {
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => '{"media":{"track":[{"Format":"MXF"}]}}']);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertContains('No conformance message', $crawler->filter('.moreinfo-status')->text());
     }
 
     public function testReportTextIsEscaped()
