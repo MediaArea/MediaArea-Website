@@ -12,15 +12,11 @@
     <td>Link</td>
 </tr>
 <tr>
-    {% image '@AppBundle/Resources/public/img/OS/Windows.png' %}
-    <th><a href="{{ path('embarc_download_windows') }}"><img src="{{ asset_url }}" width="288" height="76" alt="Microsoft Windows" title="Microsoft Windows"></a></th>
-    {% endimage %}
+    <th><a href="{{ path('embarc_download_windows') }}"><img src="{{ asset('bundles/app/img/OS/Windows.png') }}" width="288" height="76" alt="Microsoft Windows" title="Microsoft Windows"></a></th>
     <td><a href="{{ path('embarc_download_windows') }}">MediaArea releases</a></td>
 </tr>
 <tr>
-    {% image '@AppBundle/Resources/public/img/OS/Mac_OS.png' %}
-    <th><a href="{{ path('embarc_download_mac') }}"><img src="{{ asset_url }}" width="250" height="100" alt="macOS" title="macOS"></a></th>
-    {% endimage %}
+    <th><a href="{{ path('embarc_download_mac') }}"><img src="{{ asset('bundles/app/img/OS/Mac_OS.png') }}" width="250" height="100" alt="macOS" title="macOS"></a></th>
     <td><a href="{{ path('embarc_download_mac') }}">{% trans %}download.table.official_release{% endtrans %}</a></td>
 </tr>
 <tr>

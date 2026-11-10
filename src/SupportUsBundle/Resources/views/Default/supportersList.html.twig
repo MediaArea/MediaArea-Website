@@ -12,58 +12,42 @@
         <li class="icon">
             <p class="button text-center"><a href="" target="_blank" title="Your website URL">Your name</a></p>
 
-            {% image '@SupportUsBundle/Resources/public/img/100x100.png' %}
-                <a href="" target="_blank"><img src="{{ asset_url }}" alt="Your website URL" title="Your website URL" /></a>
-            {% endimage %}
+            <a href="" target="_blank"><img src="{{ asset('bundles/supportus/img/100x100.png') }}" alt="Your website URL" title="Your website URL" /></a>
         </li>
         <li class="icon">
             <p class="button text-center"><a href="" target="_blank" title="Your website URL">Your name</a></p>
 
-            {% image '@SupportUsBundle/Resources/public/img/100x100.png' %}
-                <a href="" target="_blank"><img src="{{ asset_url }}" alt="Your website URL" title="Your website URL" /></a>
-            {% endimage %}
+            <a href="" target="_blank"><img src="{{ asset('bundles/supportus/img/100x100.png') }}" alt="Your website URL" title="Your website URL" /></a>
         </li>
         <li class="icon">
             <p class="button text-center"><a href="" target="_blank" title="Your website URL">Your name</a></p>
 
-            {% image '@SupportUsBundle/Resources/public/img/100x100.png' %}
-                <a href="" target="_blank"><img src="{{ asset_url }}" alt="Your website URL" title="Your website URL" /></a>
-            {% endimage %}
+            <a href="" target="_blank"><img src="{{ asset('bundles/supportus/img/100x100.png') }}" alt="Your website URL" title="Your website URL" /></a>
         </li>
         <li class="icon">
             <p class="button text-center"><a href="" target="_blank" title="Your website URL">Your name</a></p>
 
-            {% image '@SupportUsBundle/Resources/public/img/100x100.png' %}
-                <a href="" target="_blank"><img src="{{ asset_url }}" alt="Your website URL" title="Your website URL" /></a>
-            {% endimage %}
+            <a href="" target="_blank"><img src="{{ asset('bundles/supportus/img/100x100.png') }}" alt="Your website URL" title="Your website URL" /></a>
         </li>
         <li class="icon">
             <p class="button text-center"><a href="" target="_blank" title="Your website URL">Your name</a></p>
 
-            {% image '@SupportUsBundle/Resources/public/img/100x100.png' %}
-                <a href="" target="_blank"><img src="{{ asset_url }}" alt="Your website URL" title="Your website URL" /></a>
-            {% endimage %}
+            <a href="" target="_blank"><img src="{{ asset('bundles/supportus/img/100x100.png') }}" alt="Your website URL" title="Your website URL" /></a>
         </li>
         <li class="icon">
             <p class="button text-center"><a href="" target="_blank" title="Your website URL">Your name</a></p>
 
-            {% image '@SupportUsBundle/Resources/public/img/100x100.png' %}
-                <a href="" target="_blank"><img src="{{ asset_url }}" alt="Your website URL" title="Your website URL" /></a>
-            {% endimage %}
+            <a href="" target="_blank"><img src="{{ asset('bundles/supportus/img/100x100.png') }}" alt="Your website URL" title="Your website URL" /></a>
         </li>
         <li class="icon">
             <p class="button text-center"><a href="" target="_blank" title="Your website URL">Your name</a></p>
 
-            {% image '@SupportUsBundle/Resources/public/img/100x100.png' %}
-                <a href="" target="_blank"><img src="{{ asset_url }}" alt="Your website URL" title="Your website URL" /></a>
-            {% endimage %}
+            <a href="" target="_blank"><img src="{{ asset('bundles/supportus/img/100x100.png') }}" alt="Your website URL" title="Your website URL" /></a>
         </li>
         <li class="icon">
             <p class="button text-center"><a href="" target="_blank" title="Your website URL">Your name</a></p>
 
-            {% image '@SupportUsBundle/Resources/public/img/100x100.png' %}
-                <a href="" target="_blank"><img src="{{ asset_url }}" alt="Your website URL" title="Your website URL" /></a>
-            {% endimage %}
+            <a href="" target="_blank"><img src="{{ asset('bundles/supportus/img/100x100.png') }}" alt="Your website URL" title="Your website URL" /></a>
         </li>
     </ul>
 </section>
@@ -83,10 +67,5 @@
 {% endblock %}
 
 {% block stylesheets %}
-{% stylesheets
-    '@SupportUsBundle/Resources/public/css/supportUs.css'
-    filter='?scssphp' output='css/supportUs.css'
- %}
-    <link rel="stylesheet" href="{{ asset_url }}" />
-{% endstylesheets %}
+<link rel="stylesheet" href="{{ asset('bundles/supportus/css/supportUs.css') }}" />
 {% endblock %}

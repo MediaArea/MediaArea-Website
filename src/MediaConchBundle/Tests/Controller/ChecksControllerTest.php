@@ -4,20 +4,28 @@ namespace MediaConchBundle\Tests\Controller;
 
 use MediaConchBundle\Lib\Checks\Checks;
 use MediaConchBundle\Lib\Checks\Conformance;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
 class ChecksControllerTest extends WebTestCase
 {
-    protected function setUp()
+    private $errorReporting;
+
+    protected function setUp(): void
     {
         // The database of checks emits notices and warnings, ignored in production
-        $this->iniSet('error_reporting', E_ALL & ~E_NOTICE & ~E_WARNING);
+        $this->errorReporting = error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING);
     }
 
-    /**
-     * @dataProvider pageProvider
-     */
+    protected function tearDown(): void
+    {
+        error_reporting($this->errorReporting);
+
+        parent::tearDown();
+    }
+
+    #[DataProvider('pageProvider')]
     public function testPage($url, $heading, $breadcrumb)
     {
         $client = static::createClient();
@@ -31,7 +39,7 @@ class ChecksControllerTest extends WebTestCase
         $this->assertGreaterThan(0, $crawler->filter('section.checks-item')->count());
     }
 
-    public function pageProvider()
+    public static function pageProvider()
     {
         return [
             ['/Checks', 'Checks', []],
@@ -69,7 +77,7 @@ class ChecksControllerTest extends WebTestCase
 
         $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0013X');
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
-        $this->assertContains('0013X Audio Sample Rate', $crawler->filter('body')->text());
+        $this->assertStringContainsString('0013X Audio Sample Rate', $crawler->filter('body')->text());
         $this->assertGreaterThan(0, $crawler->filter('a[href^="../../Checks/"]')->count());
 
         $crawler = $client->request('GET', '/Specs/QC.EBU.IO');
@@ -88,7 +96,7 @@ class ChecksControllerTest extends WebTestCase
         // The sentence of the message is the heading of the page, the identifier is only in the URL
         $this->assertEquals('MCAContent is not in the controlled vocabulary', $crawler->filter('h1.checks-heading')->text());
         $this->assertEquals('MCAContent is not in the controlled vocabulary - MediaConch', $crawler->filter('title')->text());
-        $this->assertNotContains('Mxf_MCAContent_NotExpected', $crawler->filter('div.checks-page')->text());
+        $this->assertStringNotContainsString('Mxf_MCAContent_NotExpected', $crawler->filter('div.checks-page')->text());
         $this->assertNotContains('Description of the issue', $titles);
         $this->assertContains('Explanation', $titles);
         $this->assertContains('Requirements of the specifications', $titles);
@@ -123,7 +131,7 @@ class ChecksControllerTest extends WebTestCase
             $this->assertEquals(0, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO/'.$itemId.'"]')->count(), $itemId);
         }
         $this->assertEquals(1, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO"]')->count());
-        $this->assertContains('0020W Wrapper Format Structure (the file), like most of the messages of this format.', $block($crawler)->text());
+        $this->assertStringContainsString('0020W Wrapper Format Structure (the file), like most of the messages of this format.', $block($crawler)->text());
 
         // Related items: MediaInfo does not cite the item of a place when it reports the message in it
         $lines = function ($crawler, $title) {
@@ -136,7 +144,7 @@ class ChecksControllerTest extends WebTestCase
         $related = $lines($crawler, 'Related QC.EBU.IO Test Items');
         $this->assertContains('0020W Wrapper Format Structure, item of a place, cited only when MediaInfo reports the message in another item', $related);
         $this->assertContains('0064W Index Table Location', $related);
-        $this->assertContains('Apart from the items of a place, most of them compare a value with a value expected by the user.', $related[0]);
+        $this->assertStringContainsString('Apart from the items of a place, most of them compare a value with a value expected by the user.', $related[0]);
         // The item may be in the file but somewhere else
         $this->assertEquals([ 'Fix the tool which created the file so it writes this item where the specification requires or recommends it, then create the file again.' ], $lines($crawler, 'Possible solution/action'));
 
@@ -148,7 +156,7 @@ class ChecksControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/Checks/DcpCpl_Id_MismatchAssetMap');
         $related = $lines($crawler, 'Related QC.EBU.IO Test Items');
         $this->assertEquals('0405W CPL Validation, item of a place, cited only when MediaInfo reports the message in another item', end($related));
-        $this->assertNotContains('expected by the user', $related[0]);
+        $this->assertStringNotContainsString('expected by the user', $related[0]);
     }
 
     public function testRequirementTabs()
@@ -158,22 +166,22 @@ class ChecksControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/Checks/Adm_Attribute_Missing');
         $tabs = $crawler->filter('div.checks-tabs > label.checks-tab');
         $this->assertGreaterThan(3, $tabs->count());
-        $this->assertContains('ITU-R BS.2076', $tabs->first()->text());
+        $this->assertStringContainsString('ITU-R BS.2076', $tabs->first()->text());
         $this->assertEquals($tabs->count(), $crawler->filter('div.checks-tabs > div.checks-pane')->count());
         $this->assertEquals(1, $crawler->filter('div.checks-tabs > input[checked]')->count());
-        $this->assertContains('EBU Tech 3393', $tabs->eq(3)->text());
+        $this->assertStringContainsString('EBU Tech 3393', $tabs->eq(3)->text());
         $pane = $crawler->filter('div.checks-tabs > div.checks-pane')->eq(3);
-        $this->assertContains('Table 22 audioObject attribute requirements', $pane->text());
-        $this->assertNotContains('BS.2168', $pane->text());
+        $this->assertStringContainsString('Table 22 audioObject attribute requirements', $pane->text());
+        $this->assertStringNotContainsString('BS.2168', $pane->text());
         // The specification is written once in its tab, and the elements of the former checks are with its requirements
         $this->assertEquals(1, $pane->filter('a[href="../Specs/EBU_Tech_3393"]')->count());
         $first = $crawler->filter('div.checks-tabs > div.checks-pane')->first();
         $this->assertEquals(1, $first->filter('a[href="../Specs/ITU-R_BS.2076"]')->count());
-        $this->assertContains('Elements the message is about', $first->text());
-        $this->assertNotContains('Elements of the specifications', $crawler->filter('body')->text());
+        $this->assertStringContainsString('Elements the message is about', $first->text());
+        $this->assertStringNotContainsString('Elements of the specifications', $crawler->filter('body')->text());
         // A tab has the identifier of its specification, for a link to it (e.g. Checks/Adm_Attribute_Missing#EBU_Tech_3393)
         $this->assertEquals('ITU-R_BS.2076', $crawler->filter('div.checks-tabs > span.checks-tab-anchor')->first()->attr('id'));
-        $this->assertContains('EBU Tech 3393', $crawler->filter('div.checks-tabs > label[for="checks-tab-EBU_Tech_3393"]')->text());
+        $this->assertStringContainsString('EBU Tech 3393', $crawler->filter('div.checks-tabs > label[for="checks-tab-EBU_Tech_3393"]')->text());
     }
 
     public function testTabAnchors()
@@ -182,7 +190,7 @@ class ChecksControllerTest extends WebTestCase
         // not the name for a tab of the same name in another block; it is the identifier of the target of the links to the
         // tab, before the radio button and its label
         static::bootKernel();
-        $html = static::$kernel->getContainer()->get('twig')->render('@MediaConch/Default/checksItems.html.twig', ['items' => [
+        $html = static::getContainer()->get('twig')->render('@MediaConch/Default/checksItems.html.twig', ['items' => [
             ['List of A', [], ['ISO/IEC' => [[null, ['a']]], 'EBU Tech 3393' => [[null, ['b']]]]],
             ['List of B', [], ['ISO/IEC' => [[null, ['c']]]]],
         ]]);
@@ -271,8 +279,8 @@ class ChecksControllerTest extends WebTestCase
         });
 
         $this->assertContains('Requirements of the specifications', $titles);
-        $this->assertContains('edition 2014, clause 6.4 ChunkList', $crawler->filter('.checks-group-title')->first()->text());
-        $this->assertContains('exactly one Chunk', $crawler->filter('.checks-group .checks-line')->first()->text());
+        $this->assertStringContainsString('edition 2014, clause 6.4 ChunkList', $crawler->filter('.checks-group-title')->first()->text());
+        $this->assertStringContainsString('exactly one Chunk', $crawler->filter('.checks-group .checks-line')->first()->text());
         $this->assertEquals(1, $crawler->filter('a[href="../Specs/SMPTE_ST_429-9"]')->count());
 
         // Without requirement, the generic explanation
@@ -284,9 +292,9 @@ class ChecksControllerTest extends WebTestCase
         $this->assertContains('Explanation', $titles);
 
         $crawler = $client->request('GET', '/Specs/QC.EBU.IO');
-        $this->assertContains('List of conformance messages having no item of their own and no related item', $crawler->filter('h2.checks-title')->last()->text());
+        $this->assertStringContainsString('List of conformance messages having no item of their own and no related item', $crawler->filter('h2.checks-title')->last()->text());
         // The items of the places are explained and listed
-        $this->assertContains('The messages of the other and menu streams', $crawler->filter('body')->text());
+        $this->assertStringContainsString('The messages of the other and menu streams', $crawler->filter('body')->text());
         $this->assertEquals(1, $crawler->filter('a[href="QC.EBU.IO/0072F"]')->count());
     }
 
@@ -311,7 +319,7 @@ class ChecksControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0198F');
         $this->assertContains('Use of this item by MediaInfo', $titles($crawler));
         $this->assertContains('List of conformance messages MediaInfo reports in this item', $titles($crawler));
-        $this->assertContains('audio stream with ADM metadata', $crawler->filter('body')->text());
+        $this->assertStringContainsString('audio stream with ADM metadata', $crawler->filter('body')->text());
         $this->assertEquals(1, $crawler->filter('a[href="../../Checks/Adm_version_NotPermitted"]')->count());
 
         // Item of a place: its messages are the ones without item of their own, listed with the list of the items
@@ -320,10 +328,10 @@ class ChecksControllerTest extends WebTestCase
         $this->assertGreaterThan(0, $crawler->filter('section.checks-item a[href="../../Specs/QC.EBU.IO"]')->count());
         // The item of the place of a file also has the messages of its other and menu streams, not the item of a stream
         $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0405W');
-        $this->assertContains('with the messages of their other and menu streams', $crawler->filter('body')->text());
+        $this->assertStringContainsString('with the messages of their other and menu streams', $crawler->filter('body')->text());
         $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0036F');
-        $this->assertContains('MediaInfo reports in this item the messages of the video streams', $crawler->filter('body')->text());
-        $this->assertNotContains('with the messages of their other and menu streams', $crawler->filter('body')->text());
+        $this->assertStringContainsString('MediaInfo reports in this item the messages of the video streams', $crawler->filter('body')->text());
+        $this->assertStringNotContainsString('with the messages of their other and menu streams', $crawler->filter('body')->text());
     }
 
     public function testConformanceLists()
@@ -344,9 +352,7 @@ class ChecksControllerTest extends WebTestCase
         $this->assertEquals(1, $crawler->filter('a[href="../Checks/Mxf"]')->count());
     }
 
-    /**
-     * @dataProvider notFoundProvider
-     */
+    #[DataProvider('notFoundProvider')]
     public function testNotFound($url)
     {
         $client = static::createClient();
@@ -355,7 +361,7 @@ class ChecksControllerTest extends WebTestCase
         $this->assertEquals(404, $client->getResponse()->getStatusCode());
     }
 
-    public function notFoundProvider()
+    public static function notFoundProvider()
     {
         return [
             ['/Checks/9999'],
@@ -402,6 +408,6 @@ class ChecksControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/Checks/Usac_auLen_NotPermitted0');
         $this->assertEquals(1, $crawler->filter('a[href="../Specs/ISO_IEC_23003-3/AudioPreRoll/auLen"]')->count());
         // The action of the former check is kept
-        $this->assertContains('Fix the encoder in order to correctly fill auLen', $crawler->filter('body')->text());
+        $this->assertStringContainsString('Fix the encoder in order to correctly fill auLen', $crawler->filter('body')->text());
     }
 }

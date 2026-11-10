@@ -6,9 +6,7 @@
 
 {% block body %}
 <h1>{% trans %}download.debian.title{% endtrans %}</h1>
-{% image '@AppBundle/Resources/public/img/OS/Debian.png' %}
-<img src="{{ asset_url }}" alt="Debian" title="Debian" width="229" height="61"><br />
-{% endimage %}
+<img src="{{ asset('bundles/app/img/OS/Debian.png') }}" alt="Debian" title="Debian" width="229" height="61"><br />
 
 <div class="table-responsive">
 <table class="download table table-bordered table-condensed">

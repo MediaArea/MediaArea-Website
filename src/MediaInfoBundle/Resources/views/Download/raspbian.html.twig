@@ -6,9 +6,7 @@
 
 {% block body %}
 <h1>{% trans %}download.raspbian.title{% endtrans %}</h1>
-{% image '@AppBundle/Resources/public/img/OS/Raspbian.png' %}
-<img src="{{ asset_url }}" alt="Raspbian" title="Raspbian" width="258" height="48"><br />
-{% endimage %}
+<img src="{{ asset('bundles/app/img/OS/Raspbian.png') }}" alt="Raspbian" title="Raspbian" width="258" height="48"><br />
 
 <div class="table-responsive">
 <table class="download table table-bordered table-condensed">

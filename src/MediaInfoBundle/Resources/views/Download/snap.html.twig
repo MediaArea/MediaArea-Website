@@ -6,9 +6,7 @@
 
 {% block body %}
 <h1>{% trans %}download.snap.title{% endtrans %}</h1>
-{% image '@AppBundle/Resources/public/img/OS/Snap.png' %}
-<img src="{{ asset_url }}" alt="Snap" title="Snap" width="250" height="80"><br />
-{% endimage %}
+<img src="{{ asset('bundles/app/img/OS/Snap.png') }}" alt="Snap" title="Snap" width="250" height="80"><br />
 
 <div class="table-responsive">
 <table class="download table table-bordered table-condensed">

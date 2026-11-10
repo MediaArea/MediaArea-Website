@@ -6,9 +6,7 @@
 
 {% block body %}
 <h1>{% trans %}download.mandriva.title{% endtrans %}</h1>
-{% image '@AppBundle/Resources/public/img/OS/Mandriva.png' %}
-<img src="{{ asset_url }}" alt="Mandriva" title="Mandriva" width="238" height="60"><br />
-{% endimage %}
+<img src="{{ asset('bundles/app/img/OS/Mandriva.png') }}" alt="Mandriva" title="Mandriva" width="238" height="60"><br />
 
 <div class="table-responsive">
 <table class="download table table-bordered table-condensed">

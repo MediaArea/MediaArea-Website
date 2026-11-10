@@ -6,9 +6,7 @@
 
 {% block body %}
 <h1>{% trans %}download.opensuse.title{% endtrans %}</h1>
-{% image '@AppBundle/Resources/public/img/OS/openSUSE.png' %}
-<img src="{{ asset_url }}" alt="openSUSE" title="openSUSE" width="155" height="100"><br />
-{% endimage %}
+<img src="{{ asset('bundles/app/img/OS/openSUSE.png') }}" alt="openSUSE" title="openSUSE" width="155" height="100"><br />
 
 <div class="table-responsive">
 <table class="download table table-bordered table-condensed">

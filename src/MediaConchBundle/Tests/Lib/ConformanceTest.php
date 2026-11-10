@@ -12,10 +12,19 @@ use PHPUnit\Framework\TestCase;
 
 class ConformanceTest extends TestCase
 {
-    protected function setUp()
+    private $errorReporting;
+
+    protected function setUp(): void
     {
         // The database of checks emits notices and warnings, ignored in production
-        $this->iniSet('error_reporting', E_ALL & ~E_NOTICE & ~E_WARNING);
+        $this->errorReporting = error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING);
+    }
+
+    protected function tearDown(): void
+    {
+        error_reporting($this->errorReporting);
+
+        parent::tearDown();
     }
 
     public function testCatalog()
@@ -145,14 +154,14 @@ class ConformanceTest extends TestCase
 
         // An MXF message of the ARD ZDF profiles is not in the items of the DCP and IMF files nor of the streams
         $lines = implode("\n", $ebu->reportItems('Mxf_EssenceIndexTable_MissingInHeaderPartition'));
-        $this->assertContains('QC.EBU.IO/0020W"', $lines);
-        $this->assertContains('like most of the messages of this format', $lines);
+        $this->assertStringContainsString('QC.EBU.IO/0020W"', $lines);
+        $this->assertStringContainsString('like most of the messages of this format', $lines);
         foreach ([ '0405W', '0404W', '0402W', '0036F', '0006F', '0072F' ] as $itemId) {
-            $this->assertNotContains('QC.EBU.IO/'.$itemId.'"', $lines);
+            $this->assertStringNotContainsString('QC.EBU.IO/'.$itemId.'"', $lines);
         }
         $lines = implode("\n", $ebu->reportItems('DcpCpl_EditRate_MismatchMainImage'));
-        $this->assertContains('QC.EBU.IO/0405W"', $lines);
-        $this->assertNotContains('QC.EBU.IO/0020W"', $lines);
+        $this->assertStringContainsString('QC.EBU.IO/0405W"', $lines);
+        $this->assertStringNotContainsString('QC.EBU.IO/0020W"', $lines);
         // Item of the message for some values of an argument, else the item of the stream (no place given for ADM)
         $lines = $ebu->reportItems('Adm_ElementCount_LessThanMinimum');
         $this->assertStringStartsWith('Else: the item of the stream MediaInfo puts the message in', end($lines));
@@ -161,7 +170,7 @@ class ConformanceTest extends TestCase
         $lines = $ebu->relatedLines('Mxf_EssenceIndexTable_MissingInHeaderPartition', '../');
         $this->assertStringEndsWith('Apart from the items of a place, most of them compare a value with a value expected by the user.', $lines[0]);
         $this->assertStringEndsWith(', item of a place, cited only when MediaInfo reports the message in another item', $lines[1]);
-        $this->assertContains('QC.EBU.IO/0020W"', $lines[1]);
+        $this->assertStringContainsString('QC.EBU.IO/0020W"', $lines[1]);
         $this->assertContains('<a href="../Specs/QC.EBU.IO/0064W">0064W Index Table Location</a>', $lines);
         // Only an item of a place: no item compares a value with a value expected by the user
         $lines = $ebu->relatedLines('DcpCpl_Id_MismatchAssetMap', '../');
@@ -252,18 +261,18 @@ class ConformanceTest extends TestCase
         $this->assertContains('0032W', $ebu->related('Mxf_Property_Missing', [ 'name' => 'Component Depth' ]));
         $this->assertNotContains('0032W', $ebu->related('Mxf_Property_Missing', [ 'name' => 'Horizontal Subsampling' ]));
         $this->assertContains('0020W', $ebu->related('Mxf_Property_Missing', [ 'name' => 'Component Depth' ]));
-        $this->assertContains('When <code>(name)</code> is Component Depth: <a href="../Specs/QC.EBU.IO/0032W">', implode("\n", $ebu->relatedWhen('Mxf_Property_Missing', '../')));
+        $this->assertStringContainsString('When <code>(name)</code> is Component Depth: <a href="../Specs/QC.EBU.IO/0032W">', implode("\n", $ebu->relatedWhen('Mxf_Property_Missing', '../')));
         $this->assertEquals([], $ebu->relatedWhen('Mxf_PartitionPackKAGSize_NotConstant', '../'));
 
         // Page of the item: the message with its condition
         $lines = implode("\n", array_merge(...array_column(array_merge(...array_column($ebu->itemBlocks('0032W', '../../'), 1)), 1)));
-        $this->assertRegExp('~href="\.\./\.\./Checks/Mxf_Property_Missing">[^\n]*</a> \(when <code>\(name\)</code> is Component Depth\)~', $lines);
+        $this->assertMatchesRegularExpression('~href="\.\./\.\./Checks/Mxf_Property_Missing">[^\n]*</a> \(when <code>\(name\)</code> is Component Depth\)~', $lines);
 
         // Analysis of a report: the item of the property named in the text of the message
         $references = json_encode((new Conformance())->references('Mxf_Property_Missing', '', [ 'text' => 'Component Depth is not present' ]));
-        $this->assertContains('QC.EBU.IO\/0032W', $references);
+        $this->assertStringContainsString('QC.EBU.IO\/0032W', $references);
         $references = json_encode((new Conformance())->references('Mxf_Property_Missing', '', [ 'text' => 'Black Ref Level is not present' ]));
-        $this->assertNotContains('QC.EBU.IO\/0032W', $references);
+        $this->assertStringNotContainsString('QC.EBU.IO\/0032W', $references);
     }
 
     /**
@@ -376,7 +385,7 @@ class ConformanceTest extends TestCase
         list($kept) = $place->references($requirements, [], 'KAG size is wrong (actual 512, expected 1, additional constraint from ARD_ZDF_HDF-02b)', [], $rules);
         $this->assertNotEmpty($kept);
         foreach ($kept as $requirement) {
-            $this->assertNotContains('HDF01, SDF01 and XDF profiles', $requirement[3]);
+            $this->assertStringNotContainsString('HDF01, SDF01 and XDF profiles', $requirement[3]);
         }
         // Without constraint, not the requirements of the profiles
         list($kept) = $place->references($requirements, [], 'KAG size is wrong (actual 512, expected 1)', [], $rules);

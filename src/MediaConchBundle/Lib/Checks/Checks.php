@@ -2974,6 +2974,8 @@ function get_references($checkId, $urlPrefix, $formats = null, $elementId = null
     $dbSpecs = (new Specs)->getSpecs();
     global $dbChecks;
     global $dbProfileToSpec;
+    $temp = [];
+    $references = [];
     
     foreach ($dbChecks[$checkId]->references as $checkToDetail) {
         if ((!$formats || is_spec_in_formats($checkToDetail->specId, $formats)) && (!$elementId || $elementId == $checkToDetail->elementId || $elementId == end(explode('/', $checkToDetail->elementId))) && (!$fieldId || $fieldId == $checkToDetail->fieldId)) {
@@ -3029,6 +3031,7 @@ function get_references($checkId, $urlPrefix, $formats = null, $elementId = null
 function get_references_from_crosscheck_message($index, $message)
 {
     // Format
+    $pos = 0;
     $pos2 = strpos($message, ' ', $pos);
     if ($pos2 === false) {
         return null;
@@ -3122,6 +3125,7 @@ function conformance_identifier($formats, $path, $elementId, $fieldId, $message)
 /**
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.NPathComplexity)
+ * @SuppressWarnings(PHPMD.UndefinedVariable)
  */
 function map_message_to_references($formats, $groupId, $elementId, $fieldId, $message)
 {
@@ -3138,7 +3142,7 @@ function map_message_to_references($formats, $groupId, $elementId, $fieldId, $me
     // Message of the catalog of MediaInfo, found from its text; the checks of the database are used only for the other messages.
     // The group is the first part of the field of the crosscheck messages of the catalog
     $path = array_merge('Crosscheck' === $groupId ? [ $groupId ] : [], explode('/', $elementId), [ 'General_compliance' === $groupId ? 'GeneralCompliance' : $fieldId ]);
-    $path = array_values(array_filter($path, 'strlen'));
+    $path = array_values(array_filter($path, fn ($part) => '' !== (string) $part));
     list($identifier, $arguments) = conformance_identifier($formats, $path, $elementId, $fieldId, $message);
     $previousCheckId = null;
     foreach ($identifier || null !== conformance_limit($message) ? [] : $dbChecksSplitDescription as $checkId => $checkItem) {
@@ -3277,6 +3281,9 @@ function split_conformance_messages($messages)
     return $list;
 }
 
+/**
+ * @SuppressWarnings(PHPMD.UndefinedVariable)
+ */
 function map_messages_to_references($formats, $groupId, $elementId, $fieldId, $messages)
 {
     foreach (split_conformance_messages($messages) as $message) {
@@ -3596,7 +3603,7 @@ function get_conformance_locations($elementId, $fieldId, $message)
  */
 function is_conformance_path($path, $elementId, $fieldId)
 {
-    $wanted = array_values(array_filter(array_merge(explode('/', $elementId), [ $fieldId ]), 'strlen'));
+    $wanted = array_values(array_filter(array_merge(explode('/', $elementId), [ $fieldId ]), fn ($part) => '' !== (string) $part));
     $pos = 0;
     foreach ($path as $pathKey) {
         if ($pos < count($wanted) && $pathKey === $wanted[$pos]) {
@@ -3704,6 +3711,7 @@ function manage_conformance($formats, $conformance)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.NPathComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ * @SuppressWarnings(PHPMD.UndefinedVariable)
  */
 class Checks
 {
@@ -3714,22 +3722,23 @@ class Checks
             $checks = [];
             $pos = 0;
             $valueFound = false;
-            $testLen = strlen($check->description);
-            while (pos) {
-                $pos2 = strpos($check->description, '<code>', $pos);
+            $description = (string) ($check->description ?? '');
+            $testLen = strlen($description);
+            while (true) {
+                $pos2 = strpos($description, '<code>', $pos);
                 if ($pos2 === false) {
                     $pos2 = $testLen;
                 }
                 if ($pos2 != $pos) {
-                    $sub = substr($check->description, $pos, $pos2 - $pos);
+                    $sub = substr($description, $pos, $pos2 - $pos);
                     if (count($checks) == 0 || $valueFound) {
                         $checks [] = $sub;
                     } else {
                         $checks [count($checks)-1] .= $sub;
                     }
                 }
-                if ($pos2 != $testLen && ($check->description[$pos2 + 6] == '(' || ($check->description[$pos2 + 6] == ' ' && $check->description[$pos2 + 7] == '('))) {
-                    $pos = strpos($check->description, ')</code>', $pos2 + 1);
+                if ($pos2 != $testLen && ($description[$pos2 + 6] == '(' || ($description[$pos2 + 6] == ' ' && $description[$pos2 + 7] == '('))) {
+                    $pos = strpos($description, ')</code>', $pos2 + 1);
                     if ($pos === false) {
                         break;
                     }
@@ -3737,12 +3746,13 @@ class Checks
                     $checks [] = null;
                     $valueFound = true;
                 } else {
-                    $pos = strpos($check->description, '</code>', $pos2 + 1);
+                    // No more code element when the end of the description is reached
+                    $pos = $pos2 < $testLen ? strpos($description, '</code>', $pos2 + 1) : false;
                     if ($pos === false) {
                         break;
                     }
                     $pos2 += 6;
-                    $sub = substr($check->description, $pos2, $pos - $pos2);
+                    $sub = substr($description, $pos2, $pos - $pos2);
                     if (count($checks) == 0) {
                         $checks [] = $sub;
                     } else {
@@ -3756,7 +3766,7 @@ class Checks
         }
         
         $data = [];
-        foreach (conformance_track_lists(json_decode($miReport)) as $tracks) {
+        foreach (conformance_track_lists(json_decode((string) $miReport)) as $tracks) {
             unset($isNotFirst);
             $trackCounts = [];
             foreach ($tracks as $track) {

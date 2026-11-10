@@ -8,12 +8,12 @@
 
 * A web server (tested on Apache 2.4)
     * mod_rewrite is recommended
-* PHP (tested on version 7.0 and 7.1)
-    * Mandatory packages for Debian-like distributions : `sudo apt-get install libapache2-mod-php7.0 php7.0-cli php7.0-intl php7.0-curl php7.0-opcache php7.0-mysql`
-    * Mandatory packages for RedHat-like distributions : `sudo dnf install php php-cli php-intl php-mbstring php-pdo php-process php-xml php-opcache php-mysqlnd`
+* PHP >= 8.5
+    * Mandatory packages for Debian-like distributions : `sudo apt-get install libapache2-mod-php8.5 php8.5-cli php8.5-intl php8.5-curl php8.5-mysql php8.5-mbstring php8.5-xml php8.5-gd`
+    * Mandatory packages for RedHat-like distributions : `sudo dnf install php php-cli php-intl php-mbstring php-pdo php-process php-xml php-gd php-mysqlnd`
     * date.timezone parameter should be set in your php.ini (both cli and apache module)
-* MySQL >= 5.1
-* [Composer](https://getcomposer.org/download/)
+* MySQL >= 5.7 or MariaDB >= 10.6 (tested on Percona XtraDB Cluster 5.7, MySQL 8.0, 8.4 and 9.7, MariaDB 10.6 and 11.8)
+* [Composer](https://getcomposer.org/download/) 2
 
 ## Get sourcecode
 
@@ -47,8 +47,21 @@ You'll get some configuration questions, you can use [these fake values](blob/ma
 
 ```
 php bin/console doctrine:migrations:migrate --env=prod --no-interaction
-php bin/console assetic:dump --env=prod
+php bin/console asset-map:compile --env=prod
 ```
+
+`asset-map:compile` writes the stylesheets, scripts and images of the bundles in `web/assets`, run it again after a modification of one of them.  
+When `web/assets` does not exist, e.g. for development, these files are served directly from the bundles (with `app_dev.php`).
+
+### Update from a version using Symfony 3.4
+
+The migrations are stored with their class name, the table of the executed migrations has to be updated once before the migration of the database:
+```
+php bin/console doctrine:migrations:sync-metadata-storage --env=prod
+php bin/console doctrine:migrations:migrate --env=prod --no-interaction
+php bin/console asset-map:compile --env=prod
+```
+The files of the previous version in `var/cache` and `var/sessions` have to be removed (users have to log in again), the directories `web/css`, `web/js` and `web/images` are not used any more.
 
 ### Apache
 
@@ -88,7 +101,14 @@ Templates are in twig format, they are available [here](https://github.com/Media
 ## Coding standard
 
 MediaArea-Website follow [PSR1](http://www.php-fig.org/psr/psr-1/) and [PSR2](http://www.php-fig.org/psr/psr-2/) standard  
-The source code is analyzed with [PHP Mess Detector](https://phpmd.org/) with the rules in [phpmd.xml](https://github.com/MediaArea/MediaArea-Website/blob/master/phpmd.xml) and [PHP-CS-Fixer](http://cs.sensiolabs.org/) with PSR1 and PSR2 rules
+The source code is analyzed with [PHP Mess Detector](https://phpmd.org/) with the rules in [phpmd.xml](https://github.com/MediaArea/MediaArea-Website/blob/master/phpmd.xml) and [PHP-CS-Fixer](https://cs.symfony.com/) with PSR1 and PSR2 rules, see [.php-cs-fixer.dist.php](https://github.com/MediaArea/MediaArea-Website/blob/master/.php-cs-fixer.dist.php)
+
+## Tests
+
+The tests need a database with the fixtures and the users created by the [checks](https://github.com/MediaArea/MediaArea-Website/blob/master/.github/workflows/MediaArea-Website_Checks.yml), then:
+```
+vendor/bin/phpunit
+```
 
 ## Cache
 
