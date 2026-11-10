@@ -56,6 +56,8 @@
         "symfony/validator": "^8.2",
         "symfony/web-link": "^8.2",
         "symfony/yaml": "^8.2",
+        "symfonycasts/reset-password-bundle": "^1.24",
+        "symfonycasts/verify-email-bundle": "^1.19",
         "twig/extra-bundle": "^3.29",
         "twig/string-extra": "^3.24",
         "twig/twig": "^3.30",

@@ -17,5 +17,12 @@ framework:
 web_profiler:
     toolbar: false
 
+media_conch_online:
+    # The tests read the links of the emails: they are the ones of the test client, whatever parameters.yml has
+    absolute_url_for_mail:
+        host: ~
+        scheme: ~
+        baseUrl: ~
+
 blog:
     post_files_path: "%kernel.project_dir%/src/BlogBundle/Tests/data/Posts/"
