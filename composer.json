@@ -4,7 +4,7 @@
     "type": "project",
     "description": "MediaArea website",
     "autoload": {
-        "psr-4": { "": ["src/", "lib/"] },
+        "psr-4": { "": "src/" },
         "classmap": [ "app/AppKernel.php" ]
     },
     "require": {
@@ -27,14 +27,17 @@
         "friendsofsymfony/jsrouting-bundle": "^3.6",
         "geoip2/geoip2": "^3.4",
         "google/recaptcha": "^2.1",
+        "guzzlehttp/psr7": "^2.6",
         "incenteev/composer-parameter-handler": "^2.3",
         "knplabs/knp-menu-bundle": "^3.8",
         "matomo/device-detector": "^6.5",
         "mpdf/mpdf": "^8.3",
         "nelmio/cors-bundle": "^2.6",
+        "payum/core": "^1.7.2",
+        "payum/paypal-express-checkout-nvp": "^1.7.2",
+        "php-http/message-factory": "^1.1",
         "php-opencloud/openstack": "^3.17",
         "stof/doctrine-extensions-bundle": "^1.15",
-        "stripe/stripe-php": "^22.1",
         "symfony/asset": "^8.2",
         "symfony/asset-mapper": "^8.2",
         "symfony/console": "^8.2",
@@ -42,6 +45,7 @@
         "symfony/finder": "^8.2",
         "symfony/form": "^8.2",
         "symfony/framework-bundle": "^8.2",
+        "symfony/http-client": "^8.2",
         "symfony/intl": "^8.2",
         "symfony/mailer": "^8.2",
         "symfony/monolog-bundle": "^4.1",
@@ -86,7 +90,13 @@
     "extra": {
         "public-dir": "web",
         "incenteev-parameters": {
-            "file": "app/config/parameters.yml"
+            "file": "app/config/parameters.yml",
+            "rename-map": {
+                "paypal_username": "jms_payment_paypal_username",
+                "paypal_password": "jms_payment_paypal_password",
+                "paypal_signature": "jms_payment_paypal_signature",
+                "payment_secret": "jms_payment_core_secret"
+            }
         }
     }
 }
