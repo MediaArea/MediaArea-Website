@@ -15,7 +15,7 @@
         </div>
 
         <div id="main-navbar" class="navbar-collapse collapse">
-            {{ knp_menu_render(menu ?? 'main', {compressed: true, currentClass: 'active', ancestorClass: 'active', template: 'AppBundle::knp_menu.html.twig'}) }}
+            {{ knp_menu_render(menu ?? 'main', {compressed: true, currentClass: 'active', ancestorClass: 'active', template: '@App/knp_menu.html.twig'}) }}
 
             <ul class="nav navbar-nav navbar-right">
                 <li class="dropdown">
