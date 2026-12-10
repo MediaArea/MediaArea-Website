@@ -6,7 +6,7 @@ services:
 
     MediaConchBundle\:
         resource: '../../*'
-        exclude: '../../{Entity,Repository,Tests}'
+        exclude: '../../{Entity,Repository,Tests,Resources}'
 
     MediaConchBundle\Controller\:
         resource: '../../Controller'
