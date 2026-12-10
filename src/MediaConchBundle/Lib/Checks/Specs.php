@@ -938,9 +938,62 @@ $GLOBALS['dbSpecs'] =
     ),
 ];
 
+// Specifications of the conformance messages of ConformanceList.php, without list of elements:
+// identifier => [ short name, full name, website ]
+foreach ([
+    'SMPTE_ST_12-1' => [ 'Time code', 'SMPTE Time and Control Code — Time and Control Code', '//pub.smpte.org/doc/st12-1/' ],
+    'SMPTE_ST_336' => [ 'KLV', 'Data Encoding Protocol using Key-Length-Value', '//pub.smpte.org/doc/st336/' ],
+    'SMPTE_ST_337' => [ 'Non-PCM audio and data in AES3', 'Format for Non-PCM Audio and Data in an AES3 Serial Digital Audio Interface', '//pub.smpte.org/doc/st337/' ],
+    'SMPTE_ST_360' => [ 'GXF', 'General Exchange Format', '//pub.smpte.org/doc/st360/' ],
+    'SMPTE_ST_377-4' => [ 'MXF MCA', 'Material Exchange Format (MXF) — MXF Multichannel Audio Labeling Framework', '//pub.smpte.org/doc/st377-4/' ],
+    'SMPTE_ST_377-41' => [ 'MXF MCA content property values', 'Material Exchange Format (MXF) — MXF Multichannel Audio Controlled Vocabulary: Content Property Values', '//pub.smpte.org/doc/st377-41/' ],
+    'SMPTE_ST_377-42' => [ 'MXF MCA labels', 'Material Exchange Format (MXF) — MCA Label Controlled Vocabulary', '//pub.smpte.org/doc/st377-42/' ],
+    'SMPTE_ST_379-2' => [ 'MXF Generic Container', 'Material Exchange Format (MXF) — MXF Constrained Generic Container', '//pub.smpte.org/doc/st379-2/' ],
+    'SMPTE_ST_390' => [ 'MXF OP-Atom', 'Material Exchange Format (MXF) — Specialized Operational Pattern "OP-Atom" (Simplified Representation of a Single Item)', '//pub.smpte.org/doc/st390/' ],
+    'SMPTE_ST_410' => [ 'MXF Generic Stream Partition', 'Material Exchange Format — Generic Stream Partition', '//pub.smpte.org/doc/st410/' ],
+    'SMPTE_ST_429-7' => [ 'DCP CPL', 'D-Cinema Packaging — Composition Playlist', '//pub.smpte.org/doc/st429-7/' ],
+    'SMPTE_ST_429-8' => [ 'DCP PKL', 'D-Cinema Packaging — Packing List', '//pub.smpte.org/doc/st429-8/' ],
+    'SMPTE_ST_429-9' => [ 'DCP Asset Map', 'D-Cinema Packaging — Asset Mapping and File Segmentation', '//pub.smpte.org/doc/st429-9/' ],
+    'SMPTE_ST_2042-1' => [ 'VC-2', 'VC-2 Compression — VC-2 Video Compression', '//pub.smpte.org/doc/st2042-1/' ],
+    'SMPTE_ST_2067-2' => [ 'IMF Core Constraints', 'Interoperable Master Format (IMF) — Core Constraints', '//pub.smpte.org/doc/st2067-2/' ],
+    'SMPTE_ST_2067-3' => [ 'IMF CPL', 'Interoperable Master Format (IMF) — Composition Playlist', '//pub.smpte.org/doc/st2067-3/' ],
+    'SMPTE_ST_2067-21' => [ 'IMF Application #2E', 'Interoperable Master Format (IMF) — Application #2E', '//pub.smpte.org/doc/st2067-21/' ],
+    'SMPTE_ST_2067-100' => [ 'IMF OPL', 'Interoperable Master Format (IMF) — Output Profile List', '//pub.smpte.org/doc/st2067-100/' ],
+    'SMPTE_ST_2067-204' => [ 'IMF audio with ADM metadata', 'Interoperable Master Format (IMF) — Audio with ADM Metadata Plug-in', '//pub.smpte.org/doc/st2067-204/' ],
+    'SMPTE_ST_2098-2' => [ 'IAB', 'Immersive Audio — Immersive Audio Bitstream Specification', '//pub.smpte.org/doc/st2098-2/' ],
+    'SMPTE_ST_2127-1' => [ 'MGA in MXF', 'Metadata-Guided Audio (MGA) — Mapping Metadata-Guided Audio (MGA) signals into the MXF Constrained Generic Container', '//pub.smpte.org/doc/st2127-1/' ],
+    'SMPTE_ST_2131' => [ 'ADM in MXF', 'Mapping Audio Definition Model (ADM) and other audio metadata RIFF Chunks to MXF', '//pub.smpte.org/doc/st2131/' ],
+    'ISO_IEC_15444-1' => [ 'JPEG 2000', 'JPEG 2000 image coding system: Core coding system', '//www.itu.int/rec/T-REC-T.800' ],
+    'ISO_IEC_15444-15' => [ 'HTJ2K', 'JPEG 2000 image coding system: High-throughput JPEG 2000', '//www.itu.int/rec/T-REC-T.814' ],
+    'ITU-R_BS.2051' => [ null, 'Advanced sound system for programme production', '//www.itu.int/rec/R-REC-BS.2051' ],
+    'ITU-R_BS.2094' => [ null, 'Common definitions for the Audio Definition Model', '//www.itu.int/rec/R-REC-BS.2094' ],
+    'ITU-R_BS.2168' => [ 'AdvSS emission profile', 'Audio definition model and serial representation of audio definition model profile for advanced sound systems emission', '//www.itu.int/rec/R-REC-BS.2168' ],
+    'ITU-T_T.35' => [ null, 'Procedure for the allocation of ITU-T defined codes for non-standard facilities', '//www.itu.int/rec/T-REC-T.35' ],
+    'RFC_5646' => [ 'Language tags', 'Tags for Identifying Languages', '//datatracker.ietf.org/doc/html/rfc5646' ],
+    'RFC_8794' => [ 'EBML', 'Extensible Binary Meta Language', '//datatracker.ietf.org/doc/html/rfc8794' ],
+    'RFC_9043' => [ 'FFV1', 'FFV1 Video Coding Format Versions 0, 1, and 3', '//datatracker.ietf.org/doc/html/rfc9043' ],
+    'RFC_9559' => [ 'Matroska', 'Matroska Media Container Format Specification', '//datatracker.ietf.org/doc/html/rfc9559' ],
+    'EBU_Tech_3392' => [ null, null, '//tech.ebu.ch/publications/tech3392' ],
+    'EBU_Tech_3393' => [ null, null, '//tech.ebu.ch/publications/tech3393' ],
+] as $specId => $spec) {
+    $GLOBALS['dbSpecs'][$specId] = new Spec(null, $spec[0], $spec[1], false, $spec[2], null, []);
+}
+
+// QC.EBU.IO items not in the list above, by identifier
+$GLOBALS['dbQcEbuIoLegacy'] = [];
+foreach ($GLOBALS['dbSpecs']['QC.EBU.IO']->elements as $element) {
+    $GLOBALS['dbQcEbuIoLegacy'][$element->deepLink] = true;
+}
+foreach (require __DIR__.'/../../Resources/data/QcEbuIoItems.php' as $itemId => $item) {
+    if (!isset($GLOBALS['dbQcEbuIoLegacy'][$itemId])) {
+        $GLOBALS['dbSpecs']['QC.EBU.IO']->elements[$itemId] = new Element(htmlspecialchars($item[1]), null, $itemId);
+    }
+}
+
 /**
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.NPathComplexity)
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class Specs
 {
@@ -1000,10 +1053,18 @@ class Specs
         
         // Elements
         $elementsList = [];
+        $qcEbuIoUsed = $specId == "QC.EBU.IO" ? (new Conformance())->ebuItemsUsed() : [];
         foreach ($spec->elements as $element => $details) {
             $name = $element;
             if ($spec->flags & 1) {
                 $name = str_replace('_', ' ', $element);
+            }
+            if ($specId == "QC.EBU.IO" && $element === $details->deepLink) {
+                // Item known only by its identifier, listed if a conformance message uses it
+                if (!in_array($element, $qcEbuIoUsed, true)) {
+                    continue;
+                }
+                $name = $element . ' ' . htmlspecialchars((new Conformance())->ebuItem($element)[0]);
             }
             $elementsList[] = '<a href="' . $specId . '/' . $element . '">' . $name . '</a>';
         }
@@ -1015,6 +1076,12 @@ class Specs
         $checks = (new Checks)->getSpecChecks($specId);
         if (!empty($checks)) {
             $data [] = [ 'List of checks involving this specification', [ [ null, $checks ] ] ];
+        }
+
+        // Conformance messages of MediaInfo
+        $messages = (new Conformance())->specMessages($specId, '../');
+        if (!empty($messages)) {
+            $data [] = [ 'List of conformance messages involving this specification', [ [ null, $messages ] ] ];
         }
 
         return $data;
@@ -1037,6 +1104,9 @@ class Specs
         $shortName = $elementId;
         if ($spec->flags & 1) {
             $shortName = str_replace('_', ' ', $shortName);
+        }
+        if ($specId == "QC.EBU.IO" && (new Conformance())->ebuItem($element->deepLink)) {
+            $shortName = $element->deepLink . ' ' . htmlspecialchars((new Conformance())->ebuItem($element->deepLink)[0]);
         }
         $data [] = [ 'Name of this element', [ [ null, [ $shortName ] ] ] ] ;
 
@@ -1063,6 +1133,14 @@ class Specs
         $checks = (new Checks)->getSpecElementChecks($specId, $elementId, $urlPrefix);
         if (!empty($checks)) {
             $data [] = [ 'List of checks involving this element', [ [ null, $checks ] ] ];
+        }
+
+        // Conformance messages of MediaInfo
+        if ($specId == "QC.EBU.IO") {
+            $messages = (new Conformance())->ebuMessages($element->deepLink, $urlPrefix);
+            if (!empty($messages)) {
+                $data [] = [ 'List of conformance messages involving this item', [ [ null, $messages ] ] ];
+            }
         }
         
         return $data;

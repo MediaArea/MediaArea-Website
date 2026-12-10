@@ -64,6 +64,12 @@ class Severities
         if (!empty($checks)) {
             $data [] = [ 'List of checks involving this severity', [ [ null, $checks ] ] ] ;
         }
+
+        // Conformance messages of MediaInfo
+        $formats = (new Conformance())->severityFormats($severityId, '../');
+        if (!empty($formats)) {
+            $data [] = [ 'List of formats with conformance messages of this severity', [ [ null, $formats ] ] ] ;
+        }
         
         return $data;
     }

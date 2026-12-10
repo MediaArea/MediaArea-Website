@@ -40,6 +40,70 @@ class ChecksControllerTest extends WebTestCase
             ['/Groups/Crosscheck', 'Crosscheck', ['Groups']],
             ['/Severities', 'Severities', []],
             ['/Severities/Info', 'Info', ['Severities']],
+            // Conformance messages of MediaInfo
+            ['/Checks/Mxf', 'MXF conformance messages', ['Checks']],
+            ['/Checks/Mxf_PrimerPack_WrongPosition', 'Mxf_PrimerPack_WrongPosition', ['Checks']],
+            ['/Specs/SMPTE_ST_377-4', 'SMPTE ST 377-4 (MXF MCA)', ['Specifications']],
+            ['/Specs/QC.EBU.IO/0020W', '0020W Wrapper Format Structure', ['Specifications', 'QC.EBU.IO']],
+        ];
+    }
+
+    public function testConformanceMessage()
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/Checks/Mxf_MCAContent_NotExpected');
+        $titles = $crawler->filter('h2.checks-title')->each(function ($node) {
+            return $node->text();
+        });
+
+        $this->assertContains('Description of the issue', $titles);
+        $this->assertContains('Explanation', $titles);
+        $this->assertContains('Specifications', $titles);
+        $this->assertContains('QC.EBU.IO Test Item in the EBU QC report of MediaInfo', $titles);
+        $this->assertContains('Related QC.EBU.IO Test Items', $titles);
+        $this->assertContains('MCAContent is not in the controlled vocabulary', $crawler->filter('section.checks-item')->first()->text());
+        $this->assertEquals(1, $crawler->filter('a[href="../Specs/SMPTE_ST_377-4"]')->count());
+        $this->assertEquals(1, $crawler->filter('a[href="../Specs/QC.EBU.IO/0160W"]')->count());
+        $this->assertEquals(1, $crawler->filter('a[href="../Severities/Warning"]')->count());
+        $this->assertEquals(1, $crawler->filter('a[href="Mxf"]')->count());
+    }
+
+    public function testConformanceLists()
+    {
+        $client = static::createClient();
+
+        $crawler = $client->request('GET', '/Checks');
+        $this->assertEquals(1, $crawler->filter('a[href="Checks/Mxf"]')->count());
+
+        $crawler = $client->request('GET', '/Checks/Mxf');
+        $this->assertEquals(1, $crawler->filter('a[href="../Checks/Mxf_PrimerPack_WrongPosition"]')->count());
+        $this->assertGreaterThan(0, $crawler->filter('.checks-severity-warning')->count());
+
+        $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0151W');
+        $this->assertEquals(1, $crawler->filter('a[href="../../Checks/Mxf_PartitionPackKAGSize_NotConstant"]')->count());
+
+        $crawler = $client->request('GET', '/Severities/Warning');
+        $this->assertEquals(1, $crawler->filter('a[href="../Checks/Mxf"]')->count());
+    }
+
+    /**
+     * @dataProvider notFoundProvider
+     */
+    public function testNotFound($url)
+    {
+        $client = static::createClient();
+        $client->request('GET', $url);
+
+        $this->assertEquals(404, $client->getResponse()->getStatusCode());
+    }
+
+    public function notFoundProvider()
+    {
+        return [
+            ['/Checks/9999'],
+            ['/Checks/Unknown'],
+            ['/Checks/Mxf_Unknown_Missing'],
+            ['/Specs/QC.EBU.IO/9999Z'],
         ];
     }
 

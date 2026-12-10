@@ -3121,6 +3121,9 @@ function get_message_complexity($messageParts)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.NPathComplexity)
  */
+// Added by MediaInfo at the end of the messages of a field when their count reaches its limit
+const CONFORMANCE_LIMIT_MARKER = '[...]';
+
 function map_message_to_references($formats, $groupId, $elementId, $fieldId, $message)
 {
     if (!is_string($elementId) || (isset($fieldId) && !is_string($fieldId)) || !is_string($message) || (isset($groupId) && !is_string($groupId))) {
@@ -3129,11 +3132,17 @@ function map_message_to_references($formats, $groupId, $elementId, $fieldId, $me
 
     global $dbChecks;
     global $dbChecksSplitDescription;
+    global $conformanceSeverity;
+    global $conformanceTrack;
 
     // Text from the report, shown as HTML
     $errorsList [] = [ null, [ htmlspecialchars($message) ] ];
+    // Message of the catalog of MediaInfo, found from its text; the checks of the database are used only for the other messages.
+    // The group is the first part of the field of the crosscheck messages of the catalog
+    $path = array_merge('Crosscheck' === $groupId ? [ $groupId ] : [], explode('/', $elementId), [ 'General_compliance' === $groupId ? 'GeneralCompliance' : $fieldId ]);
+    $identifier = (new Conformance())->match($message, array_values(array_filter($path, 'strlen')), $formats, $conformanceSeverity);
     $previousCheckId = null;
-    foreach ($dbChecksSplitDescription as $checkId => $checkItem) {
+    foreach ($identifier ? [] : $dbChecksSplitDescription as $checkId => $checkItem) {
         // Check match between message and check item
         $pos = false;
         $shouldBeEnd = true;
@@ -3190,13 +3199,55 @@ function map_message_to_references($formats, $groupId, $elementId, $fieldId, $me
     }
 
     $errorKey = htmlspecialchars(($groupId ? ('(' . str_replace('_', ' ', $groupId) . ') ') : null) . $elementId . ($fieldId ? ('/' . $fieldId) : null));
+    if (!$groupId && !$fieldId && in_array($elementId, [ 'GeneralCompliance', 'General', 'Coherency' ], true)) {
+        // General compliance message of the stream, not in an element
+        $errorKey = '(General compliance)';
+    }
+
+    if ($identifier) {
+        array_push($errorsList, ...(new Conformance())->references($identifier, '', $message, $conformanceTrack[0], $conformanceTrack[1]));
+    }
 
     return [ $errorKey, $errorsList, get_conformance_locations($elementId, $fieldId, $message) ];
 }
 
+/**
+ * Kind and format of a stream, for the QC.EBU.IO item of the place of its messages.
+ */
+function conformance_track($track)
+{
+    return [ isset($track->{'@type'}) && is_string($track->{'@type'}) ? $track->{'@type'} : null, isset($track->Format) && is_string($track->Format) ? $track->Format : '' ];
+}
+
+/**
+ * Messages of a field, joined with " / " in a report. A quoted value may contain " / " too,
+ * e.g. expected "EAC 0.9beta5 / FLAC 1.1.0 q6", so the text is not split inside double quotes
+ * (when the quotes are not balanced, the text is split everywhere)
+ */
+function split_conformance_messages($messages)
+{
+    if (false === strpos($messages, '"') || substr_count($messages, '"') % 2) {
+        return explode(' / ', $messages);
+    }
+    $list = [];
+    $current = '';
+    foreach (explode(' / ', $messages) as $part) {
+        $current .= $part;
+        if (substr_count($current, '"') % 2) {
+            // Inside a quoted value
+            $current .= ' / ';
+            continue;
+        }
+        $list[] = $current;
+        $current = '';
+    }
+
+    return $list;
+}
+
 function map_messages_to_references($formats, $groupId, $elementId, $fieldId, $messages)
 {
-    foreach (explode(" / ", $messages) as $message) {
+    foreach (split_conformance_messages($messages) as $message) {
         $data [] = map_message_to_references($formats, $groupId, $elementId, $fieldId, $message);
     }
     
@@ -3264,8 +3315,8 @@ function merge_conformance($into, $from)
         } elseif (is_object($into->$key) && is_object($value)) {
             $into->$key = merge_conformance($into->$key, $value);
         } elseif (is_string($into->$key) && is_string($value)) {
-            $messages = explode(' / ', $into->$key);
-            foreach (explode(' / ', $value) as $message) {
+            $messages = split_conformance_messages($into->$key);
+            foreach (split_conformance_messages($value) as $message) {
                 if (!in_array($message, $messages, true)) {
                     $messages[] = $message;
                 }
@@ -3301,12 +3352,27 @@ function is_list_of_objects($value)
         return false;
     }
     foreach ($value as $item) {
-        if (!is_object($item)) {
+        // A text in the list is a message about the element itself, e.g. {"frameHeader":["Message",{"frameFormat":"Message"}]}
+        if (!is_object($item) && !is_string($item)) {
             return false;
         }
     }
 
     return true;
+}
+
+/**
+ * Item of a list of an element: a text is a general compliance message of the element
+ */
+function conformance_list_item($item)
+{
+    if (!is_string($item)) {
+        return $item;
+    }
+    $object = new \stdClass();
+    $object->GeneralCompliance = $item;
+
+    return $object;
 }
 
 /**
@@ -3332,7 +3398,7 @@ function normalize_conformance($value, $location)
     }
     $merged = new \stdClass();
     foreach ($value as $item) {
-        $merged = merge_conformance($merged, normalize_conformance_object($item, $location, []));
+        $merged = merge_conformance($merged, normalize_conformance_object(conformance_list_item($item), $location, []));
     }
 
     return $merged;
@@ -3356,7 +3422,7 @@ function normalize_conformance_member($key, $value, $location, $path)
 
     $path[] = $key;
     if (is_string($value)) {
-        foreach (explode(' / ', $value) as $message) {
+        foreach (split_conformance_messages($value) as $message) {
             $conformanceLocations[] = [ $path, $message, $location ];
         }
 
@@ -3370,6 +3436,7 @@ function normalize_conformance_member($key, $value, $location, $path)
     }
     $merged = new \stdClass();
     foreach ($value as $index => $item) {
+        $item = conformance_list_item($item);
         $itemLocation = trim($location . ' ' . $key . ' #' . ($index + 1));
         if (isset($item->{'@id'}) && is_scalar($item->{'@id'})) {
             $itemLocation .= ' (' . $item->{'@id'} . ')';
@@ -3378,6 +3445,49 @@ function normalize_conformance_member($key, $value, $location, $path)
     }
 
     return $merged;
+}
+
+/**
+ * The analysis reads 2 levels of elements above a message. Messages of deeper elements, e.g.
+ * {"A":{"B":{"C":{"Field":"Message"}}}}, are moved to {"A/B":{"C":{"Field":"Message"}}}, and the
+ * general compliance messages of an element in an element to {"A/B":{"GeneralCompliance":"Message"}}
+ *
+ * @param object $conformance Normalized ConformanceErrors, ConformanceWarnings or ConformanceInfos
+ */
+function flatten_conformance($conformance)
+{
+    if (!is_object($conformance)) {
+        return $conformance;
+    }
+    $flat = new \stdClass();
+    flatten_conformance_object($conformance, [], $flat);
+
+    return $flat;
+}
+
+function flatten_conformance_object($object, $path, $flat)
+{
+    foreach ($object as $key => $value) {
+        $keyPath = array_merge($path, [ (string) $key ]);
+        if (is_object($value)) {
+            flatten_conformance_object($value, $keyPath, $flat);
+            continue;
+        }
+        $count = count($keyPath);
+        $isGeneral = in_array($key, [ 'GeneralCompliance', 'General', 'Coherency' ], true);
+        if ('Crosscheck' !== $keyPath[0] && $count > 2 && $isGeneral) {
+            $keyPath = [ implode('/', array_slice($keyPath, 0, -1)), $keyPath[$count - 1] ];
+        } elseif ('Crosscheck' !== $keyPath[0] && $count > 3) {
+            $keyPath = [ implode('/', array_slice($keyPath, 0, -2)), $keyPath[$count - 2], $keyPath[$count - 1] ];
+        }
+        $item = $value;
+        foreach (array_reverse($keyPath) as $pathKey) {
+            $parent = new \stdClass();
+            $parent->$pathKey = $item;
+            $item = $parent;
+        }
+        merge_conformance($flat, $item);
+    }
 }
 
 /**
@@ -3414,19 +3524,30 @@ function get_conformance_locations($elementId, $fieldId, $message)
  *
  * @param array $data Items [ element, [ [ null, [ message ] ], references... ], locations, severity ]
  *
- * @return array Groups [ 'element' => ..., 'rows' => [ [ 'message', 'severity', 'locations' ] ], 'details' => references ]
+ * @return array Groups [ 'element' => ..., 'rows' => [ [ 'message', 'severity', 'locations' ] ], 'details' => references,
+ *               'limited' => MediaInfo did not list all the messages of the element ]
  */
 function group_items_by_element($data)
 {
     $groups = [];
+    $lastGroups = [];
     foreach ($data as $item) {
         if (!is_array($item)) {
             continue;
         }
         $details = array_slice($item[1], 1);
         $groupId = serialize([ $item[0], $details ]);
+        if (CONFORMANCE_LIMIT_MARKER === $item[1][0][1][0]) {
+            // Not a message: MediaInfo stopped listing the messages of this field, said in the last group of the element
+            $groupId = isset($lastGroups[$item[0]]) ? $lastGroups[$item[0]] : $groupId;
+        }
         if (!isset($groups[$groupId])) {
-            $groups[$groupId] = [ 'element' => $item[0], 'rows' => [], 'details' => $details ];
+            $groups[$groupId] = [ 'element' => $item[0], 'rows' => [], 'details' => $details, 'limited' => false ];
+        }
+        $lastGroups[$item[0]] = $groupId;
+        if (CONFORMANCE_LIMIT_MARKER === $item[1][0][1][0]) {
+            $groups[$groupId]['limited'] = true;
+            continue;
         }
         $message = $item[1][0][1][0];
         $rowId = serialize([ $message, $item[3] ]);
@@ -3482,8 +3603,7 @@ class Checks
 {
     public function analyzeMediaInfoReport($miReport)
     {
-        global $dbChecks;
-        global $dbChecksSplitDescription;
+        global $dbChecks, $dbChecksSplitDescription, $conformanceSeverity, $conformanceTrack;
         foreach ($dbChecks as $check) {
             $checks = [];
             $pos = 0;
@@ -3542,6 +3662,7 @@ class Checks
                         }
                     }
                     $trackLocation = get_track_location($track, !isset($isNotFirst), $trackCounts);
+                    $conformanceTrack = conformance_track($track);
                     $isNotFirst = true;
                     if ($track->extra) {
                         $formats = [];
@@ -3561,7 +3682,9 @@ class Checks
                         }
                         foreach ([ 'Errors' => 'Error', 'Warnings' => 'Warning', 'Infos' => 'Info' ] as $kind => $severity) {
                             if ($track->extra->{'Conformance' . $kind}) {
-                                foreach (manage_conformance($formats, normalize_conformance($track->extra->{'Conformance' . $kind}, $trackLocation)) as $item) {
+                                // Messages with the same text may differ by their severity
+                                $conformanceSeverity = $severity;
+                                foreach (manage_conformance($formats, flatten_conformance(normalize_conformance($track->extra->{'Conformance' . $kind}, $trackLocation))) as $item) {
                                     if (is_array($item)) {
                                         $item[3] = $severity;
                                     }
@@ -3587,6 +3710,7 @@ class Checks
                 $list[] = '<span class="checks-id">' . $checkId . '</span><a href="Checks/' . $checkId . '">' . $check->description . '</a>';
             }
         }
+        $data [] = (new Conformance())->listFormats();
         $data [] = [ 'List of checks', [ [ null, $list ] ] ];
         
         return $data;
@@ -3597,7 +3721,8 @@ class Checks
         global $dbChecks;
                
         if (!is_numeric($checkId)) {
-            return null;
+            // Conformance message of MediaInfo (e.g. "Mxf_PrimerPack_WrongPosition") or format (e.g. "Mxf")
+            return (new Conformance())->listMessageInfo($checkId) ?: (new Conformance())->listFormatInfo($checkId);
         }
         $checkId = intval($checkId);
         $check = $dbChecks[$checkId];

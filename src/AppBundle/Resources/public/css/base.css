@@ -1653,6 +1653,13 @@ ul.sponsors li {
     font-size: 13px;
 }
 
+.moreinfo-limited {
+    margin: 4px 0 8px 0;
+    color: #777;
+    font-size: 13px;
+    font-style: italic;
+}
+
 section.moreinfo-group {
     margin: 0 0 16px 0;
     padding: 10px 14px;
@@ -1951,4 +1958,43 @@ h2.checks-title {
     section.checks-item {
         padding: 8px 10px;
     }
+}
+
+/* MediaConch database pages: conformance messages of MediaInfo */
+.checks-identifier {
+    margin-left: 6px;
+    color: #999;
+    font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 12px;
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    vertical-align: baseline;
+}
+
+.checks-severity {
+    display: inline-block;
+    min-width: 62px;
+    margin-right: 8px;
+    padding: 0 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+    text-transform: uppercase;
+    color: #fff;
+    background: #777;
+}
+
+.checks-severity-error {
+    background: #c9302c;
+}
+
+.checks-severity-warning {
+    background: #b5740b;
+}
+
+.checks-severity-info {
+    background: #31708f;
 }

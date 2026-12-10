@@ -3,6 +3,7 @@
 namespace MediaConchBundle\Tests\Controller;
 
 use MediaConchBundle\Lib\Checks\Checks;
+use MediaConchBundle\Lib\Checks\Conformance;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class MoreInfoControllerTest extends WebTestCase
@@ -128,5 +129,161 @@ class MoreInfoControllerTest extends WebTestCase
         $this->assertNotContains('<b>MXF</b>', $content);
         $this->assertContains('&lt;b&gt;MXF&lt;/b&gt;/&lt;i&gt;Element&lt;/i&gt;', $content);
         $this->assertContains('&lt;img src=x onerror=alert(1)&gt; &quot;quoted&quot;', $content);
+    }
+
+    /**
+     * A message of the catalog of MediaInfo is found from its text.
+     */
+    public function testCatalogMessageFromText()
+    {
+        $report = '{"media":{"track":[{"Format":"MXF","extra":{"ConformanceWarnings":[{"MXF":[{"MCA":[{"MCAContent":'
+            .'"MCAContent is not in the controlled vocabulary (actual ABC) (ID 2)"}]}]}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals('Warning', $crawler->filter('.moreinfo-severity')->text());
+        $this->assertEquals(1, $crawler->filter('a[href="Checks/Mxf_MCAContent_NotExpected"]')->count());
+        $this->assertEquals(1, $crawler->filter('a[href="Specs/SMPTE_ST_377-4"]')->count());
+    }
+
+    /**
+     * Messages of elements in elements are all shown, whatever the depth, with the same form of heading.
+     */
+    public function testNestedElements()
+    {
+        $report = '{"media":{"track":[{"Format":"Matroska","extra":{"ConformanceErrors":[{"_0x8538067_":[{'
+            .'"GeneralCompliance":"Element size is not permitted (actual 440870241, expected <=131036, offset 0x24)","_0xF43B675_":[{'
+            .'"GeneralCompliance":"Element size is not permitted (actual 59207, expected <=6986, offset 0x1E4B6)","_0x20_":[{'
+            .'"GeneralCompliance":"Element size is not permitted (actual 14344, expected <=6978, offset 0x1E4BE)","_0x21_":[{'
+            .'"GeneralCompliance":"Element size is not permitted (actual 14341, expected <=6975, offset 0x1E4C1)"}]}]}]}],'
+            .'"Matroska":[{"GeneralCompliance":"File size is less than expected size (actual 131072, expected >=440870277, offset 0x24)"}]}],'
+            .'"ConformanceWarnings":[{"GeneralCompliance":"File name extension is not expected for this file format (actual ac3, expected one of mkv mk3d mka mks)"}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals([
+            '(General compliance) _0x8538067_',
+            '(General compliance) _0x8538067_/_0xF43B675_',
+            '(General compliance) _0x8538067_/_0xF43B675_/_0x20_',
+            '(General compliance) _0x8538067_/_0xF43B675_/_0x20_/_0x21_',
+            '(General compliance) Matroska',
+            '(General compliance)',
+        ], $crawler->filter('h2')->each(function ($node) {
+            return trim($node->text());
+        }));
+        $this->assertEquals(4, $crawler->filter('a[href="Checks/General_ElementSize_MoreThanPermitted"]')->count());
+        // Messages with the same sentence are told apart by their details
+        $this->assertEquals(1, $crawler->filter('a[href="Checks/General_FileSize_LessThanMinimum"]')->count());
+        $this->assertEquals(1, $crawler->filter('a[href="Checks/General_FileExtension_NotExpected"]')->count());
+    }
+
+    /**
+     * Crosscheck messages of the catalog start with arguments: they are found with the group and the severity of the report.
+     */
+    public function testCrosscheckMessageOfTheCatalog()
+    {
+        $report = '{"media":{"track":[{"Format":"MPEG Audio","extra":{"ConformanceErrors":[{"Crosscheck":[{"ID3v1_":[{'
+            .'"Track_Position":"ID3v1 Track/Position does not match ID3v2 Track/Position (actual 1, expected 2)",'
+            .'"Genre":"ID3v1 Genre does not match ID3v2 Genre (actual \\"Blues\\", expected \\"xxxx\\")"}]}]}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals(2, $crawler->filter('h2')->count());
+        $this->assertEquals(2, $crawler->filter('a[href="Checks/Tags_Value_Mismatch"]')->count());
+    }
+
+    /**
+     * " / " separates the messages of a field, but not inside a quoted value.
+     */
+    public function testSlashInQuotedValue()
+    {
+        $message = 'ID3v2 Comment does not match FLAC Comment (actual "Track 1", expected "EAC 0.9beta5 / FLAC 1.1.0 q6")';
+        $report = json_encode(['media' => ['track' => [['Format' => 'FLAC', 'extra' => ['ConformanceErrors' => [['Crosscheck' => [['ID3v2_' => [[
+            'Comment' => $message.' / ID3v2 Genre does not match FLAC Genre (actual "A", expected "B")',
+        ]]]]]]]]]]]);
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals([ $message, 'ID3v2 Genre does not match FLAC Genre (actual "A", expected "B")' ], $crawler->filter('.moreinfo-message')->each(function ($node) {
+            return $node->text();
+        }));
+        $this->assertEquals(1, $crawler->filter('a[href="Checks/Tags_Value_Mismatch"]')->count());
+    }
+
+    /**
+     * "[...]", added by MediaInfo when the messages of a field reach its limit, is not a message.
+     */
+    public function testLimitMarker()
+    {
+        $report = '{"media":{"track":[{"Format":"PCM","extra":{"Metadata_Format":"ADM, Version 1","ConformanceWarnings":[{"audioChannelFormat":[{"audioBlockFormat":[{'
+            .'"GeneralCompliance":"color element is not part of the specifications / color element is not part of the specifications / [...]"}]}]}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals(1, $crawler->filter('section.moreinfo-group')->count());
+        $this->assertEquals([ 'color element is not part of the specifications' ], $crawler->filter('.moreinfo-message')->each(function ($node) {
+            return $node->text();
+        }));
+        $this->assertEquals(1, $crawler->filter('.moreinfo-limited')->count());
+    }
+
+    /**
+     * A text in the list of an element is a message about the element itself, and the same sentence
+     * is the one of different messages, found with the place of the message and its details.
+     */
+    public function testMessagesOfTheElementItself()
+    {
+        $report = '{"media":{"track":[{"Format":"ADM"},{"Format":"ADM","extra":{"Metadata_Format":"S-ADM, Version 1 / ADM, Version 3","ConformanceErrors":[{'
+            .'"frameHeader":["frameHeader subelement count is not permitted (actual 2, expected <=1)",{"frameFormat":"frameFormat element is not present"}],'
+            .'"profile":[{"profileName":"profileName attribute is not present"}],'
+            .'"audioObject":["audioObject pointing to audioChannelFormat@typeDefinition==\\"Objects\\" element count is not permitted (actual 126, expected <=118)",'
+            .'{"GeneralCompliance":"audioObject element count is not permitted (actual 127, expected <=123)"}]}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals(5, $crawler->filter('.moreinfo-message')->count());
+        foreach ([ 'Adm_SubelementCount_MoreThan1', 'Adm_Element_Missing', 'Adm_Attribute_Missing', 'Adm_ObjectsAudioObjectCount_MoreThan118', 'Adm_ElementCount_MoreThanMaximum' ] as $identifier) {
+            $this->assertEquals(1, $crawler->filter('a[href="Checks/'.$identifier.'"]')->count(), $identifier);
+        }
+        $this->assertEquals('(General compliance) frameHeader', trim($crawler->filter('h2')->first()->text()));
+    }
+
+    /**
+     * The QC.EBU.IO item MediaInfo reports a message in is the one of the message, from the values of its text,
+     * else the one of the stream the message is in, known from "@type".
+     */
+    public function testEbuReportItem()
+    {
+        $report = '{"media":{"track":[{"@type":"General","Format":"Wave"},{"@type":"Audio","Format":"PCM","extra":{"Metadata_Format":"ADM, Version 0","ConformanceErrors":[{'
+            .'"audioObject":[{"GeneralCompliance":"audioObject element count is not permitted (actual 127, expected <=123)"}],'
+            .'"audioTrack":[{"audioTrackUIDIDRef":"audioTrackUIDIDRef value does not match the audioTrackUIDID attribute of any audioTrackUID element (actual \\"ATU_00000081\\")"}]}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $groups = $crawler->filter('section.moreinfo-group');
+        $this->assertEquals(2, $groups->count());
+        // Count of the audioObject elements of the document, then item of the audio stream
+        $this->assertEquals(1, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/'.(new Conformance())->ebuKey('0183F').'"]')->count());
+        $this->assertEquals(0, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/'.(new Conformance())->ebuKey('0006F').'"]')->count());
+        $this->assertEquals(1, $groups->eq(1)->filter('a[href="Specs/QC.EBU.IO/'.(new Conformance())->ebuKey('0006F').'"]')->count());
+        $this->assertContains('item in the EBU QC report of MediaInfo', $groups->eq(1)->text());
+    }
+
+    public function testUnknownMessageHasNoReference()
+    {
+        $report = '{"media":{"track":[{"Format":"PCM","extra":{"ConformanceErrors":[{"Unknown":"Something unknown is missing here"}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals('Something unknown is missing here', $crawler->filter('.moreinfo-message')->text());
+        $this->assertEquals(0, $crawler->filter('a')->count());
     }
 }

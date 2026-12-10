@@ -18,6 +18,9 @@
         </li>
     {% endfor %}
     </ul>
+    {% if group.limited %}
+    <p class="moreinfo-limited">More messages of this element are not in the report (limit of messages of MediaInfo reached).</p>
+    {% endif %}
     {% if group.details is not empty %}
     <div class="moreinfo-details">
     {% for detail in group.details %}
