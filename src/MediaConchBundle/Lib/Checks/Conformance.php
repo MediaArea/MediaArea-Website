@@ -15,6 +15,7 @@ class Conformance
     private static $list;
     private static $rules;
     private static $ebuItems;
+    private static $requirements;
     private static $matchers;
     private static $cache = [];
 
@@ -24,6 +25,7 @@ class Conformance
             self::$list = require __DIR__.'/../../Resources/data/ConformanceList.php';
             self::$rules = require __DIR__.'/../../Resources/data/ConformanceRules.php';
             self::$ebuItems = require __DIR__.'/../../Resources/data/QcEbuIoItems.php';
+            self::$requirements = require __DIR__.'/../../Resources/data/ConformanceRequirements.php';
         }
     }
 
@@ -166,8 +168,131 @@ class Conformance
     public function specs($identifier)
     {
         $this->load();
+        $specs = $this->fromRules($identifier, 1, 'specs', self::$rules['specNames']);
+        foreach ($this->requirements($identifier) as $requirement) {
+            $specs[] = $requirement[0];
+        }
 
-        return $this->fromRules($identifier, 1, 'specs', self::$rules['specNames']);
+        return array_values(array_unique($specs));
+    }
+
+    /**
+     * Identifiers of the sponsors of the check behind a message; "Anonymous" when there is none.
+     */
+    public function sponsors($identifier)
+    {
+        $this->load();
+        $subject = $this->subject($identifier);
+        $sponsors = [];
+        foreach (self::$rules['sponsors'] as $sponsorId => $sponsor) {
+            $matches = in_array($identifier, $sponsor[3], true);
+            foreach ($sponsor[2] as $rule) {
+                $matches = $matches || preg_match($rule, $subject);
+            }
+            if ($matches) {
+                $sponsors[] = $sponsorId;
+            }
+        }
+
+        return $sponsors ?: [ 'Anonymous' ];
+    }
+
+    /**
+     * Name of a sponsor, null when unknown.
+     */
+    public function sponsorName($sponsorId)
+    {
+        $this->load();
+        if ('Anonymous' === $sponsorId) {
+            return $sponsorId;
+        }
+
+        return isset(self::$rules['sponsors'][$sponsorId]) ? self::$rules['sponsors'][$sponsorId][0] : null;
+    }
+
+    /**
+     * Links to the pages of the sponsors, with the count of messages they sponsored.
+     */
+    public function listSponsors()
+    {
+        $this->load();
+        $counts = array_fill_keys(array_merge(array_keys(self::$rules['sponsors']), [ 'Anonymous' ]), 0);
+        foreach ($this->identifiers() as $identifier) {
+            foreach ($this->sponsors($identifier) as $sponsorId) {
+                ++$counts[$sponsorId];
+            }
+        }
+        $lines = [];
+        foreach ($counts as $sponsorId => $count) {
+            $lines[] = '<a href="Sponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>: '.$count.' conformance message'.($count > 1 ? 's' : '');
+        }
+
+        return [ [ 'List of sponsors of the conformance messages', [ [ null, $lines ] ] ] ];
+    }
+
+    /**
+     * Page of a sponsor: name, website and the messages it sponsored, per format; null when unknown.
+     */
+    public function listSponsorInfo($sponsorId)
+    {
+        $name = $this->sponsorName($sponsorId);
+        if (null === $name) {
+            return null;
+        }
+        $data = [ [ 'Name of this sponsor', [ [ null, [ htmlspecialchars($name) ] ] ] ] ];
+        if ('Anonymous' === $sponsorId) {
+            $data[] = [ 'About', [ [ null, [ 'Checks without a named sponsor.' ] ] ] ];
+        } else {
+            $website = self::$rules['sponsors'][$sponsorId][1];
+            $data[] = [ 'Website', [ [ null, [ '<a href="'.$website.'">'.htmlspecialchars(ltrim($website, '/')).'</a>' ] ] ] ];
+        }
+        $groups = [];
+        foreach ($this->identifiers() as $identifier) {
+            if (in_array($sponsorId, $this->sponsors($identifier), true)) {
+                $groups[$this->formatOf($identifier)][] = $this->messageLink($identifier, '../');
+            }
+        }
+        $items = [];
+        foreach ($groups as $format => $lines) {
+            $items[] = [ '<a href="../Checks/'.$format.'">'.htmlspecialchars($this->formatName($format)).'</a> ('.count($lines).')', $lines ];
+        }
+        $data[] = [ 'List of sponsored conformance messages', $items ];
+
+        return $data;
+    }
+
+    /**
+     * Requirements of the specifications a message is about:
+     * [ [ specification, clause, title of the clause, text, edition when not the usual one ] ].
+     * The text is a summary of the requirement, not a quote.
+     */
+    public function requirements($identifier)
+    {
+        $this->load();
+
+        return isset(self::$requirements['requirements'][$identifier]) ? self::$requirements['requirements'][$identifier] : [];
+    }
+
+    /**
+     * Requirements of a message as [ [ where (HTML), [ text (HTML) ] ] ].
+     */
+    private function requirementItems($identifier, $urlPrefix)
+    {
+        $items = [];
+        foreach ($this->requirements($identifier) as $requirement) {
+            list($specId, $clause, $title, $text) = $requirement;
+            $where = $this->specLink($specId, $urlPrefix);
+            $edition = isset($requirement[4]) ? $requirement[4] : (isset(self::$requirements['editions'][$specId]) ? self::$requirements['editions'][$specId] : null);
+            if (null !== $edition) {
+                $where .= ', edition '.htmlspecialchars($edition);
+            }
+            if ('' !== $clause.$title) {
+                $where .= ', '.htmlspecialchars(trim((preg_match('/^[0-9A-Z][0-9.]*$/', $clause) ? 'clause ' : '').$clause.' '.$title));
+            }
+            $items[] = [ $where, [ htmlspecialchars($text) ] ];
+        }
+
+        return $items;
     }
 
     /**
@@ -524,7 +649,7 @@ class Conformance
 
     private function messageLink($identifier, $urlPrefix)
     {
-        return '<a href="'.$urlPrefix.'Checks/'.$identifier.'">'.$this->sentenceHtml($identifier).'</a> <span class="checks-identifier">'.$identifier.'</span>';
+        return '<a href="'.$urlPrefix.'Checks/'.$identifier.'">'.$this->sentenceHtml($identifier).'</a>';
     }
 
     /**
@@ -593,10 +718,16 @@ class Conformance
             $data[] = [ 'Details given with the message', [ [ null, $details ] ] ];
         }
 
-        // Documentation, from the problem and the severity
+        // What the specifications require
+        $requirements = $this->requirementItems($identifier, '../');
+        if (!empty($requirements)) {
+            $data[] = [ 'Requirements of the specifications', $requirements ];
+        }
+
+        // Documentation, from the problem and the severity; the generic meaning of the problem only without requirement
         $problem = $this->problem($identifier);
         $explanation = [];
-        if ($problem) {
+        if ($problem && empty($requirements)) {
             $explanation[] = self::$rules['problems'][$problem][0];
         }
         $explanation[] = self::$rules['severities'][$message['severity']];
@@ -605,15 +736,20 @@ class Conformance
             $data[] = [ 'Possible solution/action', [ [ null, [ self::$rules['problems'][$problem][1] ] ] ] ];
         }
 
-        // Specifications
+        // Specifications, the ones not already in the requirements
         $specs = [];
-        foreach ($this->specs($identifier) as $specId) {
+        foreach (array_diff($this->specs($identifier), array_column($this->requirements($identifier), 0)) as $specId) {
             $specs[] = $this->specLink($specId, '../');
         }
         if (!empty($specs)) {
-            $data[] = [ 'Specifications', [ [ null, $specs ] ] ];
+            $data[] = [ empty($requirements) ? 'Specifications' : 'Other specifications', [ [ null, $specs ] ] ];
         }
 
+        $sponsors = [];
+        foreach ($this->sponsors($identifier) as $sponsorId) {
+            $sponsors[] = '<a href="../Sponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>';
+        }
+        $data[] = [ 'Sponsored by', [ [ null, $sponsors ] ] ];
         $data[] = [ 'Severity', [ [ null, [ '<a href="../Severities/'.$message['severity'].'">'.$message['severity'].'</a>' ] ] ] ];
         $data[] = [ 'Format', [ [ null, [ '<a href="'.$format.'">'.htmlspecialchars($this->formatName($format)).'</a>' ] ] ] ];
 
@@ -686,6 +822,25 @@ class Conformance
     }
 
     /**
+     * Messages for which no QC.EBU.IO item was found, as links, by format: [ [ format, [ links ] ] ].
+     */
+    public function ebuMissingMessages($urlPrefix)
+    {
+        $groups = [];
+        foreach ($this->identifiers() as $identifier) {
+            if (empty($this->ebu($identifier))) {
+                $groups[$this->formatOf($identifier)][] = $this->messageLink($identifier, $urlPrefix);
+            }
+        }
+        $items = [];
+        foreach ($groups as $format => $lines) {
+            $items[] = [ '<a href="'.$urlPrefix.'Checks/'.$format.'">'.htmlspecialchars($this->formatName($format)).'</a> ('.count($lines).')', $lines ];
+        }
+
+        return $items;
+    }
+
+    /**
      * Formats having messages of a severity, with their count.
      */
     public function severityFormats($severityId, $urlPrefix)
@@ -711,9 +866,12 @@ class Conformance
      */
     public function references($identifier, $urlPrefix = '', $text = null, $streamKind = null, $format = '')
     {
-        $references = [];
+        $references = $this->requirementItems($identifier, $urlPrefix);
+        $withRequirement = array_column($this->requirements($identifier), 0);
         foreach ($this->specs($identifier) as $specId) {
-            $references[] = [ $this->specLink($specId, $urlPrefix), [] ];
+            if (!in_array($specId, $withRequirement)) {
+                $references[] = [ $this->specLink($specId, $urlPrefix), [] ];
+            }
         }
         // Item MediaInfo reports the message in: the one of the message, with the values of its text, else the one of its place
         $reportItem = $this->ebuReport($identifier, null === $text ? [] : $this->arguments($identifier, $text));

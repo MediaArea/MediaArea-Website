@@ -973,8 +973,71 @@ foreach ([
     'RFC_8794' => [ 'EBML', 'Extensible Binary Meta Language', '//datatracker.ietf.org/doc/html/rfc8794' ],
     'RFC_9043' => [ 'FFV1', 'FFV1 Video Coding Format Versions 0, 1, and 3', '//datatracker.ietf.org/doc/html/rfc9043' ],
     'RFC_9559' => [ 'Matroska', 'Matroska Media Container Format Specification', '//datatracker.ietf.org/doc/html/rfc9559' ],
-    'EBU_Tech_3392' => [ null, null, '//tech.ebu.ch/publications/tech3392' ],
-    'EBU_Tech_3393' => [ null, null, '//tech.ebu.ch/publications/tech3393' ],
+    'EBU_Tech_3392' => [ null, 'ADM Broadcast Production Profile', '//tech.ebu.ch/publications/tech3392' ],
+    'EBU_Tech_3393' => [ null, 'EBU Audio Definition Model Production Profile', '//tech.ebu.ch/publications/tech3393' ],
+    // Specifications cited by the requirements of ConformanceRequirements.php
+    'SMPTE_ST_338' => [ 'Data types of non-PCM audio and data in AES3', 'Format for Non-PCM Audio and Data in AES3 — Data Types', '//pub.smpte.org/doc/st338/' ],
+    'SMPTE_ST_340' => [ 'AC-3 and E-AC-3 in AES3', 'Format for Non-PCM Audio and Data in AES3 — ATSC A/52 Digital Audio Compression Standard for AC-3 and Enhanced AC-3 Data Types', '//pub.smpte.org/doc/st340/' ],
+    'SMPTE_ST_378' => [ 'MXF OP1a', 'Material Exchange Format (MXF) — Operational pattern 1A (Single Item, Single Package)', '//pub.smpte.org/doc/st378/' ],
+    'SMPTE_ST_382' => [ 'AES3 and BWF in MXF', 'Material Exchange Format — Mapping AES3 and Broadcast Wave Audio into the MXF Generic Container', '//pub.smpte.org/doc/st382/' ],
+    'SMPTE_ST_422' => [ 'JPEG 2000 in MXF', 'Material Exchange Format — Mapping JPEG 2000 Codestreams into the MXF Generic Container', '//pub.smpte.org/doc/st422/' ],
+    'SMPTE_ST_429-5' => [ 'DCP Timed Text Track File', 'D-Cinema Packaging — Timed Text Track File', '//pub.smpte.org/doc/st429-5/' ],
+    'SMPTE_ST_2065-4' => [ 'ACES image container', 'ACES Image Container File Layout', '//pub.smpte.org/doc/st2065-4/' ],
+    'SMPTE_ST_2065-5' => [ 'ACES in MXF', 'Material Exchange Format — Mapping ACES Image Sequences into the MXF Generic Container', '//pub.smpte.org/doc/st2065-5/' ],
+    'SMPTE_ST_2067-5' => [ 'IMF Essence Component', 'Interoperable Master Format — Essence Component', '//pub.smpte.org/doc/st2067-5/' ],
+    'SMPTE_ST_2067-50' => [ 'IMF Application #5 ACES', 'Interoperable Master Format — Application #5 ACES', '//pub.smpte.org/doc/st2067-50/' ],
+    'SMPTE_ST_2067-201' => [ 'IMF IAB plug-in', 'Interoperable Master Format — Immersive Audio Bitstream Level 0 Plug-in', '//pub.smpte.org/doc/st2067-201/' ],
+    'SMPTE_ST_2067-202' => [ 'IMF ISXD plug-in', 'Interoperable Master Format — Isochronous Stream of XML Documents (ISXD) Plug-in', '//pub.smpte.org/doc/st2067-202/' ],
+    'SMPTE_ST_2067-203' => [ 'IMF S-ADM plug-in', 'Interoperable Master Format — Audio with Frame-based S-ADM Metadata Plug-in', '//pub.smpte.org/doc/st2067-203/' ],
+    'SMPTE_ST_2127-10' => [ 'MGA with S-ADM in MXF', 'Mapping Metadata-Guided Audio (MGA) signals with S-ADM Metadata into the MXF Constrained Generic Container', '//pub.smpte.org/doc/st2127-10/' ],
+    'SMPTE_ST_326' => [ 'SDTI-CP', 'SDTI Content Package Format (SDTI-CP)', '//pub.smpte.org/doc/st326/' ],
+    'SMPTE_ST_385' => [ 'SDTI-CP in MXF', 'Material Exchange Format (MXF) — Mapping SDTI-CP Essence and Metadata into the MXF Generic Container', '//pub.smpte.org/doc/st385/' ],
+    'SMPTE_ST_2001-1' => [ 'Reg-XML', 'XML Representation of SMPTE Registered Data (Reg-XML) — Mapping Rules', '//pub.smpte.org/doc/st2001-1/' ],
+    'SMPTE_RDD_56' => [ null, 'Track File for JPEG 2000 Codestreams with Time Synchronous Metadata', '//pub.smpte.org/doc/rdd56/' ],
+    'TIFF_6.0' => [ 'TIFF', 'TIFF Revision 6.0', null ],
+    'ETSI_TS_103_491' => [ 'DTS-UHD', 'DTS-UHD Audio Format; Delivery of Channels, Objects and Ambisonic Sound Fields', null ],
+    'Nullsoft_NSV_Format' => [ 'NSV', 'Nullsoft Video (NSV) Format 2.1 Specification', null ],
+    'ISO_IEC_15948' => [ 'PNG', 'Portable Network Graphics (PNG): Functional specification', '//www.w3.org/TR/2003/REC-PNG-20031110/' ],
+    'ITU-T_H.265' => [ 'HEVC', 'High efficiency video coding', '//www.itu.int/rec/T-REC-H.265' ],
+    'AOM_AV2_ISOBMFF' => [ 'AV2 in ISO base media', 'AV2 Codec ISO Media File Format Binding', '//aomediacodec.github.io/av2-isobmff/' ],
+    'ITU-T_H.222.0' => [ 'MPEG-2 Systems', 'Generic coding of moving pictures and associated audio information: Systems', '//www.itu.int/rec/T-REC-H.222.0' ],
+    'ITU-T_T.81' => [ 'JPEG', 'Digital compression and coding of continuous-tone still images — Requirements and guidelines', '//www.itu.int/rec/T-REC-T.81' ],
+    'ISO_IEC_13818-7' => [ 'MPEG-2 AAC', 'Generic coding of moving pictures and associated audio information — Part 7: Advanced Audio Coding (AAC)', null ],
+    'ISO_IEC_23008-3' => [ 'MPEG-H 3D Audio', 'High efficiency coding and media delivery in heterogeneous environments — Part 3: 3D audio', null ],
+    'SMPTE_ST_421' => [ 'VC-1', 'VC-1 Compressed Video Bitstream Format and Decoding Process', '//pub.smpte.org/doc/st421/' ],
+    'SMPTE_ST_2019-1' => [ 'VC-3', 'VC-3 Picture Compression and Data Stream Format', '//pub.smpte.org/doc/st2019-1/' ],
+    'SMPTE_RDD_36' => [ 'ProRes', 'Apple ProRes Bitstream Syntax and Decoding Process', '//pub.smpte.org/doc/rdd36/' ],
+    'SMPTE_ST_268-1' => [ 'DPX', 'File Format for Digital Moving-Picture Exchange (DPX)', '//pub.smpte.org/doc/st268-1/' ],
+    'IBM_Microsoft_RIFF_1.0' => [ 'RIFF', 'Multimedia Programming Interface and Data Specifications 1.0', null ],
+    'OpenDML_AVI_1.02' => [ 'OpenDML AVI', 'OpenDML AVI File Format Extensions', null ],
+    'Sony_Wave64' => [ 'Wave64', 'Sony Wave64', null ],
+    'Apple_AIFF_1.3' => [ 'AIFF', 'Audio Interchange File Format', null ],
+    'Philips_DSDIFF_1.5' => [ 'DSDIFF', 'Direct Stream Digital Interchange File Format', null ],
+    'Sony_DSF_1.01' => [ 'DSF', 'DSF File Format Specification', null ],
+    'Apple_QuickTime_File_Format' => [ 'QuickTime', 'QuickTime File Format', null ],
+    'Adobe_Flash_Video_File_Format_10.1' => [ 'FLV', 'Adobe Flash Video File Format Specification', null ],
+    'Dolby_TrueHD_High-Level_Bitstream_Description' => [ 'TrueHD', 'Dolby TrueHD (MLP) high-level bitstream description', null ],
+    'Dolby_Vision_Metadata_Levels' => [ 'Dolby Vision XML', 'Dolby Vision Metadata (levels of metadata)', '//professionalsupport.dolby.com/s/article/Dolby-Vision-Metadata-Levels' ],
+    'Dolby_E_ADM_Profile' => [ 'Dolby E ADM profile', 'Dolby E ADM and S-ADM Profile for emission', null ],
+    'Dolby_E_ADM_Profile_Guide' => [ 'Dolby E ADM profile guide', 'Dolby E ADM and S-ADM Profile for emission, Implementation Guide', null ],
+    'SMPTE_RDD_6' => [ 'Dolby E metadata', 'Description and Guide to the Use of the Dolby E Audio Metadata Serial Bitstream', '//pub.smpte.org/doc/rdd6/' ],
+    'Harris_NEXIO_LXF' => [ 'LXF', 'NEXIO Video Server File System', null ],
+    'SMPTE_RP_2027' => [ 'AVC-Intra', 'AVC Intra-Frame Coding Specification for SSM Card Applications', '//pub.smpte.org/doc/rp2027/' ],
+    'ISO_IEC_11172-3' => [ 'MPEG-1 Audio', 'Coding of moving pictures and associated audio for digital storage media at up to about 1,5 Mbit/s — Part 3: Audio', null ],
+    'ISO_IEC_14496-15' => [ 'AVC file format', 'Coding of audio-visual objects — Part 15: Advanced Video Coding (AVC) file format', null ],
+    'ISO_IEC_23008-12' => [ 'HEIF', 'High efficiency coding and media delivery in heterogeneous environments — Part 12: Image File Format', null ],
+    'ITU-R_BS.2088' => [ 'BW64', 'Long-form file format for the international exchange of audio programme materials with metadata', '//www.itu.int/rec/R-REC-BS.2088' ],
+    'ITU-R_BS.2125' => [ 'S-ADM', 'A serial representation of the Audio Definition Model', '//www.itu.int/rec/R-REC-BS.2125' ],
+    'ETSI_TS_103_572' => [ null, 'HDR Signalling and Carriage of Dynamic Metadata for Colour Volume Transform; Application #1', null ],
+    'Dolby_Vision_Profiles_and_Levels' => [ null, 'Dolby Vision Profiles and Levels Specification', '//ott.dolby.com/OnDelKits/Dolby_Vision_Online_Delivery_Kit/v2/Documentation/Specs/Visio_Profiles/help_files/index.html' ],
+    'Dolby_Vision_Streams_Within_ISOBMFF' => [ null, 'Dolby Vision Streams Within the ISO Base Media File Format Specification', '//ott.dolby.com/OnDelKits/Dolby_Vision_Online_Delivery_Kit/v2/Documentation/Specs/Vision_ISOBMFF/help_files/index.html' ],
+    'NSV_Format' => [ 'NSV', 'Description of the Nullsoft Video (NSV) Format', null ],
+    'ARD_ZDF_HDF01a' => [ null, 'ARD/ZDF MXF Profile with XDCAM HD422, 1080i/25 and 8 mono AES3 audio tracks', null ],
+    'ARD_ZDF_HDF02a' => [ null, 'ARD/ZDF MXF Profile with AVC-I 100, 1080i/25 and 8 mono AES3 audio tracks', null ],
+    'ARD_ZDF_SDF01' => [ null, 'ARD/ZDF MXF Profile with D10, 576i/25 and one 8-channel AES3 audio track', null ],
+    'ARD_ZDF_SDF02' => [ null, 'ARD/ZDF MXF Profile with DVbased50, 576i/25 and 8 mono AES3 audio tracks', null ],
+    'ARD_ZDF_XDF-01' => [ null, 'ARD/ZDF MXF Profile for XAVC Long GOP 50 Mbit/s @ 1080p50', null ],
+    'ARD_ZDF_XDF-02' => [ null, 'ARD/ZDF MXF Profile for XAVC Intra (Class 300 CBG) 500 Mbit/s @ 2160p50', null ],
 ] as $specId => $spec) {
     $GLOBALS['dbSpecs'][$specId] = new Spec(null, $spec[0], $spec[1], false, $spec[2], null, []);
 }
@@ -1082,6 +1145,12 @@ class Specs
         $messages = (new Conformance())->specMessages($specId, '../');
         if (!empty($messages)) {
             $data [] = [ 'List of conformance messages involving this specification', [ [ null, $messages ] ] ];
+        }
+        if ($specId == "QC.EBU.IO") {
+            $missing = (new Conformance())->ebuMissingMessages('../');
+            if (!empty($missing)) {
+                $data [] = [ 'List of conformance messages without QC.EBU.IO item found', $missing ];
+            }
         }
 
         return $data;

@@ -11,7 +11,7 @@
 return [
     // Format (prefix of the identifiers) => [ name, specifications, QC.EBU.IO items ]
     'formats' => [
-        'General' => [ 'All formats', [], [] ],
+        'General' => [ 'All supported formats', [], [] ],
         'Mxf' => [ 'MXF', [ 'SMPTE_ST_377-1' ], [ '0020W' ] ],
         'DcpAm' => [ 'IMF and DCP Asset Map', [ 'SMPTE_ST_429-9', 'SMPTE_ST_2067-2' ], [ '0402W' ] ],
         'DcpPkl' => [ 'IMF and DCP Packing List', [ 'SMPTE_ST_429-8', 'SMPTE_ST_2067-2' ], [ '0404W' ] ],
@@ -231,6 +231,63 @@ return [
         'Wrong' => [
             'The value or the item is not the one the specification requires there.',
             'Fix the tool which created the file so it writes the required value, then create the file again.',
+        ],
+    ],
+
+    // Sponsors of the development of the checks:
+    // identifier in the URL => [ name, website, rules on the subject of a message, messages ];
+    // a message without sponsor is shown as sponsored by "Anonymous"
+    'sponsors' => [
+        'Dolby' => [
+            'Dolby',
+            '//www.dolby.com',
+            [],
+            // ADM: Dolby E profile and AdvSS Emission profile
+            [
+            'Adm_AttributeNumber_Malformed', 'Adm_AttributeNumber_NotPermitted',
+            'Adm_AttributeNumber_NotPermittedRange', 'Adm_ElementNumber_Malformed', 'Adm_ElementNumber_NotPermitted',
+            'Adm_ElementNumber_NotPermittedRange', 'Adm_ElementNumber_NotPermittedList',
+            'Adm_ElementValue_NotRecommendedLength', 'Adm_integratedLoudness_Missing', 'Adm_ProgrammeName_Malformed',
+            'Adm_ContentName_Malformed', 'Adm_audioObjectIDRefwwww_MismatchAudioContentID',
+            'Adm_ObjectName_Malformed', 'Adm_AttributeValue_MismatchFrameFormatStart', 'Adm_AttributeValue_WrongNot0',
+            'Adm_AttributeValue_NotPermittedDuration', 'Adm_AttributeValue_MismatchPreviousBlock',
+            'Adm_cartesian_NotConstant', 'Adm_gain_NotPermitted', 'Adm_gainAttribute_NotPermitted',
+            'Adm_coefficient_Duplicate', 'Adm_AttributeValue_MismatchFrameFormatEnd', 'Adm_profile_Duplicate',
+            'Adm_ElementValueLength_MoreThan32', 'Adm_numIDs_MismatchNumTracks', 'Adm_profileLevel_MoreThan2',
+            'Adm_profile_NotPermitted', 'Adm_profileName_NotPermitted', 'Adm_profileLevel_NotPermitted',
+            'Adm_profile_MissingInFrameHeader', 'Adm_profile_MissingInAudioFormatExtended',
+            'Adm_AdvSSEmissionProfile_Missing', 'Adm_ElementCount_LessThanMinimum',
+            'Adm_audioTrackUIDRefCount_NotPermitted', 'Adm_audioTrackCount_NotPermitted',
+            'Adm_metadataSegmentKind_NotPermittedSeveral', 'Adm_ElementCount_MoreThan8',
+            'Adm_metadataSegment_NotPermittedSeveral', 'Adm_Item_Missing', 'Adm_Version_NotPermitted',
+            'Adm_audioProgrammeElementCount_MoreThanMaximum', 'Adm_audioProgrammeIDwwww_NotPermitted',
+            'Adm_audioContentElementCount_MoreThanMaximum', 'Adm_audioObjectElementCount_MoreThanMaximum',
+            'Adm_positionOffset_NotPermittedNotTopLevel', 'Adm_alternativeValueSet_NotPermittedNotTopLevel',
+            'Adm_audioObjectIDwwww_NotPermitted', 'Adm_coefficient_MissingInInputPackFormat',
+            'Adm_outputChannelFormatIDRef_MissingInOutputPackFormat', 'Adm_outputPackFormatIDRef_DuplicateOfInput',
+            'Adm_inputPackFormatIDRef_NotPermitted', 'Adm_outputPackFormatIDRef_NotPermitted',
+            'Adm_audioPackFormat_NotReferenced', 'Adm_audioChannelFormatIDRefCount_MoreThan24',
+            'Adm_audioChannelFormat_NotPermittedReferenceCount', 'Adm_audioTrackUID_NotPermittedUseCount',
+            'Adm_audioChannelFormatIDRefyyyy_NotPermittedEither', 'Adm_audioPackFormatIDRefyyyy_NotPermittedEither',
+            'Adm_UIDvvvvvvvv_NotPermittedDolbyE', 'Adm_audioChannelFormatIDRefyyyy_NotPermitted',
+            'Adm_audioChannelFormatIDRefxxxx_NotPermitted', 'Adm_audioPackFormatIDRefyyyy_NotPermitted',
+            'Adm_audioPackFormatIDRefxxxx_NotPermitted',
+            'Adm_numIDs_LessThanAudioTrackUIDCount', 'Adm_AttributeValue_NotPermitted',
+            'Adm_ElementValue_NotPermitted',
+            ],
+        ],
+        'EBU' => [
+            'EBU',
+            '//tech.ebu.ch',
+            [ '/^Adm_.*\\| ADM \\(EBU Tech 3392 and EBU Tech 3393 profiles\\)$/' ],
+            [],
+        ],
+        'Oesterreichische_Mediathek' => [
+            'Österreichische Mediathek',
+            '//www.mediathek.at',
+            // Synchronization, malformed bitstreams and sizes of the boxes, elements and files
+            [ '/^General_(Synchronization|ElementSize|FileSize|Bitstream)_/' ],
+            [],
         ],
     ],
 

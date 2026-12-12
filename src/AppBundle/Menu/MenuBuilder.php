@@ -415,6 +415,10 @@ class MenuBuilder
             'menu.mediaconch.database.severities',
             ['route' => 'severities_home']
         );
+        $menu['menu.mediaconch']['menu.mediaconch.database']->addChild(
+            'menu.mediaconch.database.sponsors',
+            ['route' => 'sponsors_home']
+        );
 
         $menu = $this->projectsMenu($menu);
         $menu = $this->supportUsMenu($menu);

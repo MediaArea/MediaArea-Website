@@ -52,7 +52,7 @@ class ConformanceTest extends TestCase
             }
         }
 
-        $this->assertEquals([ 'SMPTE_ST_377-1', 'SMPTE_ST_377-4' ], (new Conformance())->specs('Mxf_MCAContent_NotExpected'));
+        $this->assertEquals([ 'SMPTE_ST_377-1', 'SMPTE_ST_377-4', 'SMPTE_ST_377-41' ], (new Conformance())->specs('Mxf_MCAContent_NotExpected'));
         $this->assertEquals([ '0020W', '0063W', '0151W' ], (new Conformance())->ebu('Mxf_PartitionPackKAGSize_NotConstant'));
         // ADM: the count items are about the elements of the whole document, not about the references inside an element
         $counts = [ '0181F', '0182F', '0183F', '0184F', '0185F', '0186F', '0187F', '0229F' ];
@@ -92,6 +92,48 @@ class ConformanceTest extends TestCase
         );
         $this->assertEquals('NotConstant', (new Conformance())->problem('Mxf_PartitionPackKAGSize_NotConstant'));
         $this->assertEquals('Missing', (new Conformance())->problem('Mxf_PartitionPack_MissingInFooterPartition'));
+    }
+
+    public function testRequirements()
+    {
+        $data = require __DIR__.'/../../Resources/data/ConformanceRequirements.php';
+        $specs = (new Specs())->getSpecs();
+        foreach ($data['requirements'] as $identifier => $requirements) {
+            $this->assertNotNull((new Conformance())->get($identifier), $identifier.': unknown message');
+            $this->assertNotEmpty($requirements, $identifier);
+            foreach ($requirements as $requirement) {
+                $this->assertArrayHasKey($requirement[0], $specs, $identifier.': unknown specification');
+                $this->assertNotEmpty($requirement[3], $identifier);
+            }
+        }
+        foreach (array_keys($data['editions']) as $specId) {
+            $this->assertArrayHasKey($specId, $specs);
+        }
+
+        $requirements = (new Conformance())->requirements('DcpAm_ChunkList_WrongChunkCount');
+        $this->assertEquals([ 'SMPTE_ST_429-9', '6.4', 'ChunkList' ], array_slice($requirements[0], 0, 3));
+        $this->assertContains('SMPTE_ST_429-9', (new Conformance())->specs('DcpAm_ChunkList_WrongChunkCount'));
+        $this->assertEquals([], (new Conformance())->requirements('General_Messages_MoreThanLimit'));
+    }
+
+    public function testSponsors()
+    {
+        $conformance = new Conformance();
+        $this->assertEquals([ 'Dolby' ], $conformance->sponsors('Adm_AdvSSEmissionProfile_Missing'));
+        $this->assertEquals([ 'EBU' ], $conformance->sponsors('Adm_audioObject_NotPermittedBothReferences'));
+        $this->assertEquals([ 'Oesterreichische_Mediathek' ], $conformance->sponsors('General_Synchronization_Lost'));
+        $this->assertEquals([ 'Oesterreichische_Mediathek' ], $conformance->sponsors('General_Bitstream_Malformed'));
+        $this->assertEquals([ 'Anonymous' ], $conformance->sponsors('DcpAm_VolumeCount_Wrong'));
+        $this->assertEquals('Österreichische Mediathek', $conformance->sponsorName('Oesterreichische_Mediathek'));
+        $this->assertNull($conformance->listSponsorInfo('Unknown'));
+        // Every message is on the page of a sponsor
+        $count = 0;
+        foreach ([ 'Dolby', 'EBU', 'Oesterreichische_Mediathek', 'Anonymous' ] as $sponsorId) {
+            foreach ($conformance->listSponsorInfo($sponsorId)[2][1] as $group) {
+                $count += count($group[1]);
+            }
+        }
+        $this->assertGreaterThanOrEqual(1334, $count);
     }
 
     public function testHtml()

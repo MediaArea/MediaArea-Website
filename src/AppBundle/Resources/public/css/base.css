@@ -1961,17 +1961,6 @@ h2.checks-title {
 }
 
 /* MediaConch database pages: conformance messages of MediaInfo */
-.checks-identifier {
-    margin-left: 6px;
-    color: #999;
-    font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
-    font-size: 12px;
-    display: inline-block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    vertical-align: baseline;
-}
-
 .checks-severity {
     display: inline-block;
     min-width: 62px;

@@ -40,6 +40,9 @@ class ChecksControllerTest extends WebTestCase
             ['/Groups/Crosscheck', 'Crosscheck', ['Groups']],
             ['/Severities', 'Severities', []],
             ['/Severities/Info', 'Info', ['Severities']],
+            ['/Sponsors', 'Sponsors', []],
+            ['/Sponsors/Oesterreichische_Mediathek', 'Österreichische Mediathek', ['Sponsors']],
+            ['/Sponsors/Anonymous', 'Anonymous', ['Sponsors']],
             // Conformance messages of MediaInfo
             ['/Checks/Mxf', 'MXF conformance messages', ['Checks']],
             ['/Checks/Mxf_PrimerPack_WrongPosition', 'Mxf_PrimerPack_WrongPosition', ['Checks']],
@@ -58,7 +61,8 @@ class ChecksControllerTest extends WebTestCase
 
         $this->assertContains('Description of the issue', $titles);
         $this->assertContains('Explanation', $titles);
-        $this->assertContains('Specifications', $titles);
+        $this->assertContains('Requirements of the specifications', $titles);
+        $this->assertContains('Other specifications', $titles);
         $this->assertContains('QC.EBU.IO Test Item in the EBU QC report of MediaInfo', $titles);
         $this->assertContains('Related QC.EBU.IO Test Items', $titles);
         $this->assertContains('MCAContent is not in the controlled vocabulary', $crawler->filter('section.checks-item')->first()->text());
@@ -66,6 +70,31 @@ class ChecksControllerTest extends WebTestCase
         $this->assertEquals(1, $crawler->filter('a[href="../Specs/QC.EBU.IO/0160W"]')->count());
         $this->assertEquals(1, $crawler->filter('a[href="../Severities/Warning"]')->count());
         $this->assertEquals(1, $crawler->filter('a[href="Mxf"]')->count());
+    }
+
+    public function testConformanceMessageRequirements()
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/Checks/DcpAm_ChunkList_WrongChunkCount');
+        $titles = $crawler->filter('h2.checks-title')->each(function ($node) {
+            return $node->text();
+        });
+
+        $this->assertContains('Requirements of the specifications', $titles);
+        $this->assertContains('edition 2014, clause 6.4 ChunkList', $crawler->filter('.checks-group-title')->first()->text());
+        $this->assertContains('exactly one Chunk', $crawler->filter('.checks-group .checks-line')->first()->text());
+        $this->assertEquals(1, $crawler->filter('a[href="../Specs/SMPTE_ST_429-9"]')->count());
+
+        // Without requirement, the generic explanation
+        $crawler = $client->request('GET', '/Checks/General_Messages_MoreThanLimit');
+        $titles = $crawler->filter('h2.checks-title')->each(function ($node) {
+            return $node->text();
+        });
+        $this->assertNotContains('Requirements of the specifications', $titles);
+        $this->assertContains('Explanation', $titles);
+
+        $crawler = $client->request('GET', '/Specs/QC.EBU.IO');
+        $this->assertContains('List of conformance messages without QC.EBU.IO item found', $crawler->filter('h2.checks-title')->last()->text());
     }
 
     public function testConformanceLists()
