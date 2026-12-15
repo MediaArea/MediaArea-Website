@@ -2,6 +2,8 @@
 
 namespace MediaConchBundle\Tests\Controller;
 
+use MediaConchBundle\Lib\Checks\Checks;
+use MediaConchBundle\Lib\Checks\Conformance;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class ChecksControllerTest extends WebTestCase
@@ -32,7 +34,6 @@ class ChecksControllerTest extends WebTestCase
     {
         return [
             ['/Checks', 'Checks', []],
-            ['/Checks/65', 'Check #65', ['Checks']],
             ['/Specs', 'Specifications', []],
             ['/Specs/ITU-R_BS.2076', 'ITU-R BS.2076 (ADM)', ['Specifications']],
             ['/Specs/ITU-R_BS.2076/audioContent/dialogue', 'dialogue', ['Specifications', 'ITU-R BS.2076', 'audioContent']],
@@ -49,6 +50,26 @@ class ChecksControllerTest extends WebTestCase
             ['/Specs/SMPTE_ST_377-4', 'SMPTE ST 377-4 (MXF MCA)', ['Specifications']],
             ['/Specs/QC.EBU.IO/0020W', '0020W Wrapper Format Structure', ['Specifications', 'QC.EBU.IO']],
         ];
+    }
+
+    /**
+     * The pages of the QC.EBU.IO items are named by the identifier of the item, the 2 pages formerly named by the name of the item are redirected.
+     */
+    public function testQcEbuIoItemFormerName()
+    {
+        $client = static::createClient();
+        $client->request('GET', '/Specs/QC.EBU.IO/Audio_Sample_Rate');
+        $this->assertEquals(301, $client->getResponse()->getStatusCode());
+        $this->assertStringEndsWith('/Specs/QC.EBU.IO/0013X', $client->getResponse()->headers->get('Location'));
+
+        $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0013X');
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertContains('0013X Audio Sample Rate', $crawler->filter('body')->text());
+        $this->assertGreaterThan(0, $crawler->filter('a[href^="../../Checks/"]')->count());
+
+        $crawler = $client->request('GET', '/Specs/QC.EBU.IO');
+        $this->assertEquals(1, $crawler->filter('a[href="QC.EBU.IO/0013X"]')->count());
+        $this->assertEquals(1, $crawler->filter('a[href="QC.EBU.IO/0006F"]')->count());
     }
 
     public function testConformanceMessage()
@@ -136,12 +157,43 @@ class ChecksControllerTest extends WebTestCase
         ];
     }
 
-    public function testChecksListHasNoEmptyCheck()
+    /**
+     * The checks of the former database have no page of their own: their address is redirected to the message of the catalog
+     * checking the same thing, and they are listed as this message.
+     */
+    public function testFormerChecks()
     {
         $client = static::createClient();
-        $crawler = $client->request('GET', '/Checks');
+        $client->request('GET', '/Checks/65');
+        $this->assertEquals(301, $client->getResponse()->getStatusCode());
+        $this->assertStringEndsWith('/Checks/Adm_Element_Missing', $client->getResponse()->headers->get('Location'));
 
-        $this->assertEquals(0, $crawler->filter('a[href="Checks/0"]')->count());
-        $this->assertEquals('1', $crawler->filter('.checks-id')->first()->text());
+        // All the former checks have a message of the catalog
+        $conformance = new Conformance();
+        $rules = require __DIR__.'/../../Resources/data/ConformanceRules.php';
+        new Checks();
+        foreach ($GLOBALS['dbChecks'] as $checkId => $check) {
+            if ($check) {
+                $this->assertArrayHasKey($checkId, $rules['legacy']);
+                $this->assertCount(count($rules['legacy'][$checkId]), $conformance->legacyIdentifiers($checkId), 'Check '.$checkId);
+            }
+        }
+
+        $crawler = $client->request('GET', '/Checks');
+        $this->assertEquals(0, $crawler->filter('a[href^="Checks/6"]')->count());
+
+        // One list of messages on the page of an element of a specification, and the elements on the page of the message
+        $crawler = $client->request('GET', '/Specs/ITU-R_BS.2076/audioContent/dialogue');
+        $titles = $crawler->filter('h2.checks-title')->each(function ($node) {
+            return $node->text();
+        });
+        $this->assertContains('List of conformance messages involving this field', $titles);
+        $this->assertNotContains('List of checks involving this field', $titles);
+        $this->assertGreaterThan(0, $crawler->filter('a[href^="../../../Checks/Adm_"]')->count());
+
+        $crawler = $client->request('GET', '/Checks/Usac_auLen_NotPermitted0');
+        $this->assertEquals(1, $crawler->filter('a[href="../Specs/ISO_IEC_23003-3/AudioPreRoll/auLen"]')->count());
+        // The action of the former check is kept
+        $this->assertContains('Fix the encoder in order to correctly fill auLen', $crawler->filter('body')->text());
     }
 }

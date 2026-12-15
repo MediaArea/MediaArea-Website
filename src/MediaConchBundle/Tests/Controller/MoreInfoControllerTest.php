@@ -3,7 +3,6 @@
 namespace MediaConchBundle\Tests\Controller;
 
 use MediaConchBundle\Lib\Checks\Checks;
-use MediaConchBundle\Lib\Checks\Conformance;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class MoreInfoControllerTest extends WebTestCase
@@ -270,9 +269,9 @@ class MoreInfoControllerTest extends WebTestCase
         $groups = $crawler->filter('section.moreinfo-group');
         $this->assertEquals(2, $groups->count());
         // Count of the audioObject elements of the document, then item of the audio stream
-        $this->assertEquals(1, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/'.(new Conformance())->ebuKey('0183F').'"]')->count());
-        $this->assertEquals(0, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/'.(new Conformance())->ebuKey('0006F').'"]')->count());
-        $this->assertEquals(1, $groups->eq(1)->filter('a[href="Specs/QC.EBU.IO/'.(new Conformance())->ebuKey('0006F').'"]')->count());
+        $this->assertEquals(1, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/0183F"]')->count());
+        $this->assertEquals(0, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/0006F"]')->count());
+        $this->assertEquals(1, $groups->eq(1)->filter('a[href="Specs/QC.EBU.IO/0006F"]')->count());
         $this->assertContains('item in the EBU QC report of MediaInfo', $groups->eq(1)->text());
     }
 
