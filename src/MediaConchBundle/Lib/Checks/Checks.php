@@ -3140,7 +3140,8 @@ function map_message_to_references($formats, $groupId, $elementId, $fieldId, $me
     // Message of the catalog of MediaInfo, found from its text; the checks of the database are used only for the other messages.
     // The group is the first part of the field of the crosscheck messages of the catalog
     $path = array_merge('Crosscheck' === $groupId ? [ $groupId ] : [], explode('/', $elementId), [ 'General_compliance' === $groupId ? 'GeneralCompliance' : $fieldId ]);
-    $identifier = (new Conformance())->match($message, array_values(array_filter($path, 'strlen')), $formats, $conformanceSeverity);
+    $path = array_values(array_filter($path, 'strlen'));
+    $identifier = (new Conformance())->match($message, $path, $formats, $conformanceSeverity);
     $previousCheckId = null;
     foreach ($identifier ? [] : $dbChecksSplitDescription as $checkId => $checkItem) {
         // Check match between message and check item
@@ -3205,7 +3206,7 @@ function map_message_to_references($formats, $groupId, $elementId, $fieldId, $me
     }
 
     if ($identifier) {
-        array_push($errorsList, ...(new Conformance())->references($identifier, '', $message, $conformanceTrack[0], $conformanceTrack[1]));
+        array_push($errorsList, ...(new Conformance())->references($identifier, '', $message, $conformanceTrack[0], $conformanceTrack[1], $path));
     }
 
     return [ $errorKey, $errorsList, get_conformance_locations($elementId, $fieldId, $message) ];

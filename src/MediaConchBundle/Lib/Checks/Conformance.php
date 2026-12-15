@@ -276,23 +276,63 @@ class Conformance
     /**
      * Requirements of a message as [ [ where (HTML), [ text (HTML) ] ] ].
      */
-    private function requirementItems($identifier, $urlPrefix)
+    private function requirementItems($identifier, $urlPrefix, $requirements = null)
     {
-        $items = [];
-        foreach ($this->requirements($identifier) as $requirement) {
-            list($specId, $clause, $title, $text) = $requirement;
-            $where = $this->specLink($specId, $urlPrefix);
-            $edition = isset($requirement[4]) ? $requirement[4] : (isset(self::$requirements['editions'][$specId]) ? self::$requirements['editions'][$specId] : null);
-            if (null !== $edition) {
-                $where .= ', edition '.htmlspecialchars($edition);
+        $this->load();
+
+        return (new ConformancePlace())->items(null === $requirements ? $this->requirements($identifier) : $requirements, self::$requirements['editions'], function ($specId) use ($urlPrefix) {
+            return $this->specLink($specId, $urlPrefix);
+        });
+    }
+
+    /**
+     * Requirements of a message per specification, as [ name of the specification => requirementItems() ], when the list
+     * is long and from several specifications (shown as tabs), else [].
+     */
+    private function requirementTabs($identifier, $urlPrefix)
+    {
+        $this->load();
+
+        return array_map(function ($requirements) use ($urlPrefix) {
+            return (new ConformancePlace())->tabItems($requirements, self::$requirements['editions'], $this->specLink($requirements[0][0], $urlPrefix));
+        }, (new ConformancePlace())->bySpec($this->requirements($identifier)));
+    }
+
+    /**
+     * Requirements and specifications of a message for the analysis of a report. The same message is used for the constraints
+     * of several specifications: with the text of the report, only the specification adding the constraint is kept when the
+     * text names it, else the specifications adding constraints (e.g. profiles) are not kept.
+     */
+    private function specReferences($identifier, $urlPrefix, $text, $path)
+    {
+        $this->load();
+        $place = new ConformancePlace();
+        $constraint = $place->constraintSpec($text, self::$rules['constraints']);
+        $additional = array_values(self::$rules['constraints']);
+        $keep = function ($specId) use ($constraint, $additional) {
+            return null !== $constraint ? $specId === $constraint : !in_array($specId, $additional, true);
+        };
+        $requirements = $this->requirements($identifier);
+        $specs = array_values(array_diff($this->specs($identifier), array_column($requirements, 0)));
+        if (null !== $text) {
+            $kept = [ array_values(array_filter($requirements, function ($requirement) use ($keep) {
+                return $keep($requirement[0]);
+            })), array_values(array_filter($specs, $keep)) ];
+            $kept[0] = $place->requirements($kept[0], $path);
+            if (null !== $constraint && empty($kept[0])) {
+                // No requirement known for this specification: the specification alone
+                $kept[1] = [ $constraint ];
             }
-            if ('' !== $clause.$title) {
-                $where .= ', '.htmlspecialchars(trim((preg_match('/^[0-9A-Z][0-9.]*$/', $clause) ? 'clause ' : '').$clause.' '.$title));
+            if (!empty($kept[0]) || !empty($kept[1])) {
+                list($requirements, $specs) = $kept;
             }
-            $items[] = [ $where, [ htmlspecialchars($text) ] ];
+        }
+        $references = $this->requirementItems($identifier, $urlPrefix, $requirements);
+        foreach ($specs as $specId) {
+            $references[] = [ $this->specLink($specId, $urlPrefix), [] ];
         }
 
-        return $items;
+        return $references;
     }
 
     /**
@@ -716,7 +756,7 @@ class Conformance
         // What the specifications require
         $requirements = $this->requirementItems($identifier, '../');
         if (!empty($requirements)) {
-            $data[] = [ 'Requirements of the specifications', $requirements ];
+            $data[] = [ 'Requirements of the specifications', $requirements, $this->requirementTabs($identifier, '../') ];
         }
 
         // Documentation, from the problem and the severity; the generic meaning of the problem only without requirement
@@ -766,7 +806,7 @@ class Conformance
         foreach ($this->ebuRelated($identifier) as $itemId) {
             $items[] = $this->ebuLink($itemId, '../');
         }
-        $data = array_merge($data, $this->legacyElements($identifier, '../'));
+        $data = (new ConformancePlace())->withElements($data, $this->legacyElements($identifier, '../'));
 
         // Item MediaInfo reports the message in (same list as its EBU QC output)
         $data[] = [ 'QC.EBU.IO Test Item in the EBU QC report of MediaInfo', [ [ null, $this->ebuReportItems($identifier) ] ] ];
@@ -878,7 +918,7 @@ class Conformance
             $items[] = [ $spec, $elements ];
         }
 
-        return empty($items) ? [] : [ [ 'Elements of the specifications', $items ] ];
+        return $items;
     }
 
     /**
@@ -939,15 +979,9 @@ class Conformance
      * References of a message for the analysis of a report: specifications, QC.EBU.IO items, link to its page.
      * With the text of the message and the kind and format of its stream, the QC.EBU.IO item MediaInfo reports it in is given.
      */
-    public function references($identifier, $urlPrefix = '', $text = null, $streamKind = null, $format = '')
+    public function references($identifier, $urlPrefix = '', $text = null, $streamKind = null, $format = '', $path = [])
     {
-        $references = $this->requirementItems($identifier, $urlPrefix);
-        $withRequirement = array_column($this->requirements($identifier), 0);
-        foreach ($this->specs($identifier) as $specId) {
-            if (!in_array($specId, $withRequirement)) {
-                $references[] = [ $this->specLink($specId, $urlPrefix), [] ];
-            }
-        }
+        $references = $this->specReferences($identifier, $urlPrefix, $text, $path);
         // Item MediaInfo reports the message in: the one of the message, with the values of its text, else the one of its place
         $reportItem = $this->ebuReport($identifier, null === $text ? [] : $this->arguments($identifier, $text));
         $reportItem = null !== $reportItem || null === $streamKind ? $reportItem : $this->ebuPlace($streamKind, $format);

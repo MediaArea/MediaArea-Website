@@ -275,6 +275,38 @@ class MoreInfoControllerTest extends WebTestCase
         $this->assertContains('item in the EBU QC report of MediaInfo', $groups->eq(1)->text());
     }
 
+    /**
+     * The same message is used for the constraints of several specifications: the references are the ones of the specification
+     * named in the text, else not the ones of the specifications adding constraints.
+     */
+    public function testAdditionalConstraint()
+    {
+        $report = '{"media":{"track":[{"Format":"Wave"},{"Format":"PCM","extra":{"Metadata_Format":"ADM, Version 3","ConformanceErrors":[{'
+            .'"audioObject":[{"importance":"importance attribute is not present (additional constraint from EBU Tech 3393)"}],'
+            .'"audioTrackUID":[{"audioPackFormatIDRef":"audioPackFormatIDRef element is not present (additional constraint from Dolby E Profile for emission v1.2)"}],'
+            .'"audioContent":[{"audioContentID":"audioContentID attribute is not present"}],'
+            .'"tagGroup":[{"audioProgrammeIDRef":"Some text not in the catalog (additional constraint from EBU Tech 3393)"}]}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $groups = $crawler->filter('section.moreinfo-group');
+        $this->assertEquals(4, $groups->count());
+        // A message not in the catalog has no reference
+        $this->assertEquals(0, $groups->eq(3)->filter('a')->count());
+        $this->assertEquals(1, $groups->eq(0)->filter('a[href="Specs/EBU_Tech_3393"]')->count());
+        $this->assertEquals(0, $groups->eq(0)->filter('a[href="Specs/ITU-R_BS.2076"], a[href="Specs/Dolby_E_ADM_Profile"]')->count());
+        // Only the requirement of the specification about this element and this attribute
+        $this->assertContains('Table 22 audioObject attribute requirements', $groups->eq(0)->text());
+        $this->assertContains('importance and interact are required', $groups->eq(0)->text());
+        $this->assertNotContains('audioProgramme attribute requirements', $groups->eq(0)->text());
+        $this->assertContains('audioTrackUID sub-element requirements', $groups->eq(1)->text());
+        $this->assertEquals(1, $groups->eq(1)->filter('a[href="Specs/Dolby_E_ADM_Profile"]')->count());
+        $this->assertGreaterThan(0, $groups->eq(1)->filter('a[href="Specs/Dolby_E_ADM_Profile"]')->count());
+        $this->assertEquals(0, $groups->eq(1)->filter('a[href="Specs/ITU-R_BS.2076"], a[href="Specs/EBU_Tech_3393"]')->count());
+        $this->assertGreaterThan(0, $groups->eq(2)->filter('a[href="Specs/ITU-R_BS.2076"]')->count());
+        $this->assertEquals(0, $groups->eq(2)->filter('a[href="Specs/Dolby_E_ADM_Profile"], a[href="Specs/EBU_Tech_3393"]')->count());
+    }
+
     public function testUnknownMessageHasNoReference()
     {
         $report = '{"media":{"track":[{"Format":"PCM","extra":{"ConformanceErrors":[{"Unknown":"Something unknown is missing here"}]}}]}}';

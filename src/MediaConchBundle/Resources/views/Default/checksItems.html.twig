@@ -1,9 +1,6 @@
-{# items: [ title, [ [ subtitle or null, [ lines ] ] ] ], HTML from the database of checks #}
-{% for item in items %}
-{% set isList = item[0] starts with 'List of' %}
-<section class="checks-item{{ isList ? ' checks-item-list' }}">
-    <h2 class="checks-title">{{ item[0]|raw }}</h2>
-    {% for it in item[1] %}
+{# items: [ title, [ [ subtitle or null, [ lines ] ] ], optional tabs [ name => same groups ] ], HTML from the database of checks #}
+{% macro groups(list) %}
+    {% for it in list %}
     {% if it is null %}
     {% elseif it[0] is not null %}
     <div class="checks-group">
@@ -18,5 +15,27 @@
     {% endfor %}
     {% endif %}
     {% endfor %}
+{% endmacro %}
+{% import _self as checks %}
+{% for item in items %}
+{% set isList = item[0] starts with 'List of' %}
+<section class="checks-item{{ isList ? ' checks-item-list' }}">
+    <h2 class="checks-title">{{ item[0]|raw }}</h2>
+    {% if item[2]|default([]) is not empty %}
+    {# A long list from several specifications: one tab per specification, [ name => groups ]. The tabs are made by the
+       style sheet only (a radio button, its label then its pane, per tab), so a browser without style sheet shows everything #}
+    {% set tabsId = 'checks-tabs-' ~ loop.index %}
+    <div class="checks-tabs">
+        {% for name, list in item[2] %}
+        <input type="radio" class="checks-tab-input" name="{{ tabsId }}" id="{{ tabsId }}-{{ loop.index }}"{{ loop.first ? ' checked' }}>
+        <label class="checks-tab" for="{{ tabsId }}-{{ loop.index }}">{{ name }} <span class="checks-tab-count">{{ item[1]|length ? list|length - 1 : '' }}</span></label>
+        <div class="checks-pane">
+            {{ checks.groups(list) }}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    {{ checks.groups(item[1]) }}
+    {% endif %}
 </section>
 {% endfor %}
