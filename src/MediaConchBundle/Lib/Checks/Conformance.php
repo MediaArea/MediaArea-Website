@@ -224,7 +224,7 @@ class Conformance
         }
         $lines = [];
         foreach ($counts as $sponsorId => $count) {
-            $lines[] = '<a href="Sponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>: '.$count.' conformance message'.($count > 1 ? 's' : '');
+            $lines[] = '<a href="ChecksSponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>: '.$count.' conformance message'.($count > 1 ? 's' : '');
         }
 
         return [ [ 'List of sponsors of the conformance messages', [ [ null, $lines ] ] ] ];
@@ -744,7 +744,7 @@ class Conformance
 
         $sponsors = [];
         foreach ($this->sponsors($identifier) as $sponsorId) {
-            $sponsors[] = '<a href="../Sponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>';
+            $sponsors[] = '<a href="../ChecksSponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>';
         }
         $data[] = [ 'Sponsored by', [ [ null, $sponsors ] ] ];
         $data[] = [ 'Severity', [ [ null, [ '<a href="../Severities/'.$message['severity'].'">'.$message['severity'].'</a>' ] ] ] ];

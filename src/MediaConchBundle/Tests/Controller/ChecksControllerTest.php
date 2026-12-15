@@ -41,9 +41,9 @@ class ChecksControllerTest extends WebTestCase
             ['/Groups/Crosscheck', 'Crosscheck', ['Groups']],
             ['/Severities', 'Severities', []],
             ['/Severities/Info', 'Info', ['Severities']],
-            ['/Sponsors', 'Sponsors', []],
-            ['/Sponsors/Oesterreichische_Mediathek', 'Österreichische Mediathek', ['Sponsors']],
-            ['/Sponsors/Anonymous', 'Anonymous', ['Sponsors']],
+            ['/ChecksSponsors', 'Sponsors', []],
+            ['/ChecksSponsors/Oesterreichische_Mediathek', 'Österreichische Mediathek', ['Sponsors']],
+            ['/ChecksSponsors/Anonymous', 'Anonymous', ['Sponsors']],
             // Conformance messages of MediaInfo
             ['/Checks/Mxf', 'MXF conformance messages', ['Checks']],
             ['/Checks/Mxf_PrimerPack_WrongPosition', 'Mxf_PrimerPack_WrongPosition', ['Checks']],

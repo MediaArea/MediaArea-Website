@@ -1,8 +1,8 @@
 {% extends '@MediaConch/base.html.twig' %}
 
-{# Pages of the database of checks: /Checks, /Specs, /Groups, /Severities, /Sponsors and their sub-pages #}
+{# Pages of the database of checks: /Checks, /Specs, /Groups, /Severities, /ChecksSponsors and their sub-pages #}
 {% set parts = app.request.pathInfo|trim('/', 'left')|split('/') %}
-{% set sections = { 'Checks': 'Checks', 'Specs': 'Specifications', 'Groups': 'Groups', 'Severities': 'Severities', 'Sponsors': 'Sponsors' } %}
+{% set sections = { 'Checks': 'Checks', 'Specs': 'Specifications', 'Groups': 'Groups', 'Severities': 'Severities', 'ChecksSponsors': 'Sponsors' } %}
 {% set section = sections[parts[0]] is defined ? sections[parts[0]] : parts[0] %}
 {% set firstTitle = items[0][0] is defined ? items[0][0]|striptags : '' %}
 {% set skipFirst = parts|length > 1 and (firstTitle starts with 'Short name' or firstTitle starts with 'Name of this') %}
