@@ -1,0 +1,59 @@
+{% extends 'MediaConchBundle::base.html.twig' %}
+
+{% block title %}MediaConch, more information{% endblock %}
+
+{% block body %}
+<h1>MediaInfo report</h1>
+<p class="moreinfo-intro">Conformance messages of the MediaInfo report, with the related specifications.</p>
+<div id="moreinfo-items">
+{% if items is not null %}
+{% include '@MediaConch/Default/moreInfoItems.html.twig' %}
+{% else %}
+<noscript><p class="moreinfo-status">JavaScript is needed to read the MediaInfo report of this link.</p></noscript>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{% if items is null %}
+<script>
+// The report is after "#" (#miz=<compressed report> or #mi=<report>): browsers do not send it
+// to the server, so it is not limited by the maximum URL length, and it is sent here with POST
+(function () {
+    // A link with another report in the same tab does not reload the page
+    window.addEventListener('hashchange', function () {
+        window.location.reload();
+    });
+
+    var target = document.getElementById('moreinfo-items');
+    var match = /^#(miz?)=(.+)$/.exec(window.location.hash);
+    if (!match) {
+        target.innerHTML = '<p class="moreinfo-status">No MediaInfo report in this link.</p>';
+        return;
+    }
+
+    var body = new URLSearchParams();
+    try {
+        body.set(match[1], decodeURIComponent(match[2]));
+    } catch (e) {
+        body.set(match[1], match[2]);
+    }
+
+    target.innerHTML = '<p class="moreinfo-status">Analyzing the MediaInfo report...</p>';
+    fetch(window.location.pathname, { method: 'POST', body: body, credentials: 'same-origin' })
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error(response.status);
+            }
+            return response.text();
+        })
+        .then(function (html) {
+            target.innerHTML = html;
+        })
+        .catch(function () {
+            target.innerHTML = '<p class="moreinfo-status">The MediaInfo report of this link could not be analyzed.</p>';
+        });
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -66,6 +66,10 @@
         <source><![CDATA[menu.mediaconch.database.severities]]></source>
         <target><![CDATA[Severities (preview release)]]></target>
       </trans-unit>
+      <trans-unit id="menu.mediaconch.database.sponsors" approved="yes">
+        <source><![CDATA[menu.mediaconch.database.sponsors]]></source>
+        <target><![CDATA[Sponsors (preview release)]]></target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

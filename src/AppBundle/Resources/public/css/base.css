@@ -1640,3 +1640,350 @@ ul.sponsors li {
         color: #C8C8C8;
     }
 }
+
+/* MediaConch MoreInfo page */
+.moreinfo-intro,
+.moreinfo-summary,
+.moreinfo-status {
+    color: #666;
+}
+
+.moreinfo-summary {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+}
+
+.moreinfo-limited {
+    margin: 4px 0 8px 0;
+    color: #777;
+    font-size: 13px;
+    font-style: italic;
+}
+
+section.moreinfo-group {
+    margin: 0 0 16px 0;
+    padding: 10px 14px;
+    border: 1px solid #e6e6e6;
+    border-radius: 4px;
+}
+
+h2.moreinfo-element {
+    margin: 0 0 8px 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+h2.moreinfo-element code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    white-space: normal;
+    word-break: break-word;
+}
+
+ul.moreinfo-rows,
+ul.moreinfo-locations {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+}
+
+ul.moreinfo-rows > li,
+ul.moreinfo-locations > li {
+    margin: 0;
+    list-style-type: none;
+}
+
+li.moreinfo-row {
+    display: flex;
+    align-items: baseline;
+    padding: 4px 0;
+}
+
+li.moreinfo-row + li.moreinfo-row {
+    border-top: 1px solid #f0f0f0;
+}
+
+.moreinfo-severity {
+    flex: 0 0 64px;
+    margin-right: 10px;
+    padding: 0 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+    text-transform: uppercase;
+    color: #fff;
+    background: #777;
+}
+
+.moreinfo-severity.moreinfo-error {
+    background: #c9302c;
+}
+
+.moreinfo-severity.moreinfo-warning {
+    background: #b5740b;
+}
+
+.moreinfo-severity.moreinfo-info {
+    background: #31708f;
+}
+
+.moreinfo-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.moreinfo-location {
+    display: block;
+    color: #666;
+    font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 12px;
+}
+
+ul.moreinfo-locations {
+    margin-top: 2px;
+}
+
+.moreinfo-details {
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.moreinfo-reference + .moreinfo-reference {
+    margin-top: 6px;
+}
+
+.moreinfo-spec {
+    font-weight: bold;
+}
+
+.moreinfo-spec a,
+.moreinfo-quote a,
+.moreinfo-more a {
+    color: #1a6faf;
+}
+
+.moreinfo-quote {
+    padding-left: 12px;
+    color: #555;
+}
+
+.moreinfo-more {
+    margin-top: 6px;
+}
+
+@media(prefers-color-scheme: dark) {
+    .moreinfo-intro,
+    .moreinfo-summary,
+    .moreinfo-status,
+    .moreinfo-location {
+        color: #999;
+    }
+
+    .moreinfo-quote {
+        color: #aaa;
+    }
+
+    section.moreinfo-group {
+        border-color: #3a3f44;
+    }
+
+    li.moreinfo-row + li.moreinfo-row {
+        border-top-color: #33383d;
+    }
+
+    .moreinfo-spec a,
+    .moreinfo-quote a,
+    .moreinfo-more a {
+        color: #6cb4ee;
+    }
+}
+
+@media (max-width: 600px) {
+    section.moreinfo-group {
+        padding: 8px 10px;
+    }
+
+    li.moreinfo-row {
+        flex-wrap: wrap;
+    }
+
+    .moreinfo-severity {
+        flex: 0 0 auto;
+        margin-bottom: 2px;
+    }
+
+    .moreinfo-text {
+        flex-basis: 100%;
+    }
+}
+
+/* MediaConch database pages: Checks, Specs, Groups, Severities */
+ol.checks-breadcrumb {
+    margin: 12px 0 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: #666;
+}
+
+ol.checks-breadcrumb > li {
+    display: inline;
+    margin: 0;
+}
+
+ol.checks-breadcrumb > li + li:before {
+    content: "/";
+    padding: 0 6px;
+    color: #999;
+}
+
+h1.checks-heading {
+    margin: 6px 0 16px 0;
+    font-size: 26px;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+section.checks-item {
+    margin: 0 0 14px 0;
+    padding: 10px 14px;
+    border: 1px solid #e6e6e6;
+    border-radius: 4px;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+h2.checks-title {
+    margin: 0 0 6px 0;
+    padding: 0;
+    background: none;
+    color: #666;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.checks-line {
+    line-height: 1.6;
+}
+
+.checks-item-list .checks-line {
+    padding: 4px 0;
+}
+
+.checks-item-list .checks-line + .checks-line {
+    border-top: 1px solid #f0f0f0;
+}
+
+.checks-group + .checks-group {
+    margin-top: 8px;
+}
+
+.checks-group-title {
+    font-weight: bold;
+}
+
+.checks-group .checks-line {
+    padding-left: 24px;
+    text-indent: -12px;
+    color: #555;
+}
+
+.checks-id {
+    float: left;
+    width: 28px;
+    padding-top: 2px;
+    color: #999;
+    font-size: 12px;
+    text-align: right;
+}
+
+.checks-id + a {
+    display: block;
+    margin-left: 38px;
+}
+
+.checks-page a,
+.checks-page a code {
+    color: #1a6faf;
+}
+
+.checks-page code {
+    padding: 0 3px;
+    background-color: #f3f3f3;
+    color: #333;
+    font-size: 90%;
+}
+
+@media(prefers-color-scheme: dark) {
+    ol.checks-breadcrumb,
+    h2.checks-title {
+        color: #999;
+    }
+
+    section.checks-item {
+        border-color: #3a3f44;
+    }
+
+    .checks-item-list .checks-line + .checks-line {
+        border-top-color: #33383d;
+    }
+
+    .checks-group .checks-line {
+        color: #aaa;
+    }
+
+    .checks-page a,
+    .checks-page a code {
+        color: #6cb4ee;
+    }
+
+    .checks-page code {
+        background-color: #3a3f44;
+        color: #ddd;
+    }
+}
+
+@media (max-width: 600px) {
+    section.checks-item {
+        padding: 8px 10px;
+    }
+}
+
+/* MediaConch database pages: conformance messages of MediaInfo */
+.checks-severity {
+    display: inline-block;
+    min-width: 62px;
+    margin-right: 8px;
+    padding: 0 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+    text-transform: uppercase;
+    color: #fff;
+    background: #777;
+}
+
+.checks-severity-error {
+    background: #c9302c;
+}
+
+.checks-severity-warning {
+    background: #b5740b;
+}
+
+.checks-severity-info {
+    background: #31708f;
+}

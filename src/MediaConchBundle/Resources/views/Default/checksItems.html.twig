@@ -1,0 +1,22 @@
+{# items: [ title, [ [ subtitle or null, [ lines ] ] ] ], HTML from the database of checks #}
+{% for item in items %}
+{% set isList = item[0] starts with 'List of' %}
+<section class="checks-item{{ isList ? ' checks-item-list' }}">
+    <h2 class="checks-title">{{ item[0]|raw }}</h2>
+    {% for it in item[1] %}
+    {% if it is null %}
+    {% elseif it[0] is not null %}
+    <div class="checks-group">
+        <div class="checks-group-title">{{ it[0]|raw }}</div>
+        {% for i in it[1]|default([]) %}
+        <div class="checks-line">{{ i|raw }}</div>
+        {% endfor %}
+    </div>
+    {% else %}
+    {% for i in it[1]|default([]) %}
+    <div class="checks-line">{{ i|raw }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endfor %}
+</section>
+{% endfor %}
