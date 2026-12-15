@@ -88,9 +88,33 @@ class ChecksControllerTest extends WebTestCase
         $this->assertContains('Related QC.EBU.IO Test Items', $titles);
         $this->assertContains('MCAContent is not in the controlled vocabulary', $crawler->filter('section.checks-item')->first()->text());
         $this->assertEquals(1, $crawler->filter('a[href="../Specs/SMPTE_ST_377-4"]')->count());
+        // A short list of requirements has no tab
+        $this->assertEquals(0, $crawler->filter('div.checks-tabs')->count());
         $this->assertEquals(1, $crawler->filter('a[href="../Specs/QC.EBU.IO/0160W"]')->count());
         $this->assertEquals(1, $crawler->filter('a[href="../Severities/Warning"]')->count());
         $this->assertEquals(1, $crawler->filter('a[href="Mxf"]')->count());
+    }
+
+    public function testRequirementTabs()
+    {
+        $client = static::createClient();
+        // A long list of requirements from several specifications: a tab per specification
+        $crawler = $client->request('GET', '/Checks/Adm_Attribute_Missing');
+        $tabs = $crawler->filter('div.checks-tabs > label.checks-tab');
+        $this->assertGreaterThan(3, $tabs->count());
+        $this->assertContains('ITU-R BS.2076', $tabs->first()->text());
+        $this->assertEquals($tabs->count(), $crawler->filter('div.checks-tabs > div.checks-pane')->count());
+        $this->assertEquals(1, $crawler->filter('div.checks-tabs > input[checked]')->count());
+        $this->assertContains('EBU Tech 3393', $tabs->eq(3)->text());
+        $pane = $crawler->filter('div.checks-tabs > div.checks-pane')->eq(3);
+        $this->assertContains('Table 22 audioObject attribute requirements', $pane->text());
+        $this->assertNotContains('BS.2168', $pane->text());
+        // The specification is written once in its tab, and the elements of the former checks are with its requirements
+        $this->assertEquals(1, $pane->filter('a[href="../Specs/EBU_Tech_3393"]')->count());
+        $first = $crawler->filter('div.checks-tabs > div.checks-pane')->first();
+        $this->assertEquals(1, $first->filter('a[href="../Specs/ITU-R_BS.2076"]')->count());
+        $this->assertContains('Elements the message is about', $first->text());
+        $this->assertNotContains('Elements of the specifications', $crawler->filter('body')->text());
     }
 
     public function testConformanceMessageRequirements()

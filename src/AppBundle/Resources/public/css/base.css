@@ -1889,6 +1889,66 @@ h2.checks-title {
     margin-top: 8px;
 }
 
+/* Tabs by the style sheet only: a radio button and its label per tab, the pane of the checked one is shown */
+.checks-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.checks-tab-input {
+    position: absolute;
+    opacity: 0;
+}
+
+label.checks-tab {
+    margin: 0 4px 0 0;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 4px 4px 0 0;
+    color: #337ab7;
+    font-size: 13px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+label.checks-tab:hover {
+    border-color: #e6e6e6;
+}
+
+.checks-tab-input:checked + label.checks-tab {
+    border-color: #ccc;
+    color: inherit;
+    font-weight: bold;
+}
+
+.checks-tab-input:focus + label.checks-tab {
+    outline: 1px dotted #888;
+}
+
+.checks-tab-count {
+    color: #888;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+/* The panes are after all the tabs, whatever their place in the page */
+.checks-pane {
+    display: none;
+    order: 1;
+    flex: 0 0 100%;
+    padding-top: 10px;
+    border-top: 1px solid #ccc;
+}
+
+.checks-tab-input:checked + label.checks-tab + .checks-pane {
+    display: block;
+}
+
+.checks-pane > .checks-line + .checks-group {
+    margin-top: 8px;
+}
+
 .checks-group-title {
     font-weight: bold;
 }
@@ -1932,6 +1992,16 @@ h2.checks-title {
     }
 
     section.checks-item {
+        border-color: #3a3f44;
+    }
+
+    label.checks-tab {
+        color: #6cb4ee;
+    }
+
+    label.checks-tab:hover,
+    .checks-tab-input:checked + label.checks-tab,
+    .checks-pane {
         border-color: #3a3f44;
     }
 

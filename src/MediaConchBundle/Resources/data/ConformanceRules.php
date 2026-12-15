@@ -80,6 +80,10 @@ return [
         [ '/^Usac_\w+ \| (loudnessInfo|uniDrc|drcInstructions)/', [ 'ISO_IEC_23003-4' ] ],
         [ '/^Mk_\w+ \| EBML\b/', [ 'RFC_8794' ] ],
         [ '/^Adm_.*\| ADM \(EBU Tech 3392 and EBU Tech 3393 profiles\)$/', [ 'EBU_Tech_3392', 'EBU_Tech_3393' ] ],
+        // Generic ADM messages (about any element or attribute at any place: the field is a path and the sentence starts with
+        // the name, both arguments; and the count of the elements of a type): the same message is used for the constraints of
+        // ITU-R BS.2076 and of each profile, the report names the profile adding the constraint
+        [ '/^Adm_(\w+ \| \{path\}[^|]* \| \{name\} |ElementCount_(MoreThanMaximum|LessThanMinimum|MoreThanMaximumWithoutCommonDefinitions) )/', [ 'ITU-R_BS.2168', 'EBU_Tech_3392', 'EBU_Tech_3393', 'Dolby_E_ADM_Profile', 'Dolby_Atmos_Master_ADM_Profile' ] ],
     ],
 
     // QC.EBU.IO items from the subject of a message, in addition to the ones of the format
@@ -381,6 +385,15 @@ return [
         85 => [ 'Adm_positionXYZ_MismatchSpeakerLabel' ],
         86 => [ 'Adm_widthHeightDepth_MissingOne' ],
         87 => [ 'Adm_widthHeightDepth_Mismatch' ],
+    ],
+    // Specification adding a constraint, named in the text of a message of a report ("additional constraint from <name>",
+    // the name may be followed by a version): beginning of the name => specification
+    'constraints' => [
+        'Dolby Atmos Master ADM Profile' => 'Dolby_Atmos_Master_ADM_Profile',
+        'AdvSS Emission' => 'ITU-R_BS.2168',
+        'Dolby E Profile for emission' => 'Dolby_E_ADM_Profile',
+        'EBU Tech 3392' => 'EBU_Tech_3392',
+        'EBU Tech 3393' => 'EBU_Tech_3393',
     ],
     'severities' => [
         'Error' => 'A requirement of the specification ("shall") is not met.',
