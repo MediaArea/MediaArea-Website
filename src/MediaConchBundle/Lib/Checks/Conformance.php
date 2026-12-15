@@ -224,7 +224,7 @@ class Conformance
         }
         $lines = [];
         foreach ($counts as $sponsorId => $count) {
-            $lines[] = '<a href="Sponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>: '.$count.' conformance message'.($count > 1 ? 's' : '');
+            $lines[] = '<a href="ChecksSponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>: '.$count.' conformance message'.($count > 1 ? 's' : '');
         }
 
         return [ [ 'List of sponsors of the conformance messages', [ [ null, $lines ] ] ] ];
@@ -626,25 +626,20 @@ class Conformance
     }
 
     /**
-     * Key of a QC.EBU.IO item in the elements of the QC.EBU.IO specification.
+     * Identifier of a QC.EBU.IO item from the name its page had before the pages were named by identifier, else null.
      */
-    public function ebuKey($itemId)
+    public function ebuKeyFromOldName($name)
     {
-        $specs = (new Specs())->getSpecs();
-        foreach ($specs['QC.EBU.IO']->elements as $key => $element) {
-            if ($element->deepLink === $itemId) {
-                return $key;
-            }
-        }
+        $old = [ 'Audio_Coding_Syntax' => '0006F', 'Audio_Sample_Rate' => '0013X' ];
 
-        return $itemId;
+        return isset($old[$name]) ? $old[$name] : null;
     }
 
     private function ebuLink($itemId, $urlPrefix)
     {
         $item = $this->ebuItem($itemId);
 
-        return '<a href="'.$urlPrefix.'Specs/QC.EBU.IO/'.$this->ebuKey($itemId).'">'.$itemId.($item ? ' '.htmlspecialchars($item[0]) : '').'</a>';
+        return '<a href="'.$urlPrefix.'Specs/QC.EBU.IO/'.$itemId.'">'.$itemId.($item ? ' '.htmlspecialchars($item[0]) : '').'</a>';
     }
 
     private function messageLink($identifier, $urlPrefix)
@@ -732,8 +727,10 @@ class Conformance
         }
         $explanation[] = self::$rules['severities'][$message['severity']];
         $data[] = [ 'Explanation', [ [ null, $explanation ] ] ];
-        if ($problem) {
-            $data[] = [ 'Possible solution/action', [ [ null, [ self::$rules['problems'][$problem][1] ] ] ] ];
+        // The action of the check of the former database is more precise than the one of the kind of problem
+        $actions = $this->legacyActions($identifier) ?: ($problem ? [ [ null, [ self::$rules['problems'][$problem][1] ] ] ] : []);
+        if (!empty($actions)) {
+            $data[] = [ 'Possible solution/action', $actions ];
         }
 
         // Specifications, the ones not already in the requirements
@@ -747,7 +744,7 @@ class Conformance
 
         $sponsors = [];
         foreach ($this->sponsors($identifier) as $sponsorId) {
-            $sponsors[] = '<a href="../Sponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>';
+            $sponsors[] = '<a href="../ChecksSponsors/'.$sponsorId.'">'.htmlspecialchars($this->sponsorName($sponsorId)).'</a>';
         }
         $data[] = [ 'Sponsored by', [ [ null, $sponsors ] ] ];
         $data[] = [ 'Severity', [ [ null, [ '<a href="../Severities/'.$message['severity'].'">'.$message['severity'].'</a>' ] ] ] ];
@@ -769,6 +766,8 @@ class Conformance
         foreach ($this->ebuRelated($identifier) as $itemId) {
             $items[] = $this->ebuLink($itemId, '../');
         }
+        $data = array_merge($data, $this->legacyElements($identifier, '../'));
+
         // Item MediaInfo reports the message in (same list as its EBU QC output)
         $data[] = [ 'QC.EBU.IO Test Item in the EBU QC report of MediaInfo', [ [ null, $this->ebuReportItems($identifier) ] ] ];
         if (!empty($items)) {
@@ -804,6 +803,82 @@ class Conformance
         }
 
         return $lines;
+    }
+
+    /**
+     * Messages of the catalog checking the same thing as a check of the former database (/Checks/<number>),
+     * the first one being the page the former page is redirected to.
+     */
+    public function legacyIdentifiers($checkId)
+    {
+        $this->load();
+        $identifiers = isset(self::$rules['legacy'][$checkId]) ? self::$rules['legacy'][$checkId] : [];
+
+        return array_values(array_filter($identifiers, function ($identifier) {
+            return isset(self::$list['messages'][$identifier]);
+        }));
+    }
+
+    /**
+     * Messages of the catalog for checks of the former database, as links without duplicate.
+     */
+    public function legacyLinks($checkIds, $urlPrefix)
+    {
+        $lines = [];
+        foreach ($checkIds as $checkId) {
+            foreach ($this->legacyIdentifiers($checkId) as $identifier) {
+                $lines[$identifier] = $this->messageLink($identifier, $urlPrefix);
+            }
+        }
+
+        return array_values($lines);
+    }
+
+    /**
+     * Actions of the checks of the former database for a message: [ [ specification, [ actions ] ] ].
+     * Only from the checks about this message alone (the action of a generic check does not fit each of its messages),
+     * and not for ADM, whose former actions were the same sentence for all the checks.
+     */
+    private function legacyActions($identifier)
+    {
+        $this->load();
+        $actions = [];
+        foreach ('Adm' === $this->formatOf($identifier) ? [] : self::$rules['legacy'] as $checkId => $identifiers) {
+            foreach ([ $identifier ] === $identifiers ? (new Checks())->getCheckActions($checkId) : [] as list($specId, $action)) {
+                $actions[$specId ? str_replace('_', ' ', $specId) : ''][$action] = true;
+            }
+        }
+        $items = [];
+        foreach ($actions as $spec => $texts) {
+            $items[] = [ '' === $spec ? null : $spec, array_keys($texts) ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * Elements and fields of the specifications a message is about, from the checks of the former database, as links:
+     * block for the page of the message, nothing without element.
+     */
+    private function legacyElements($identifier, $urlPrefix)
+    {
+        $this->load();
+        // The references of the former checks are in the file of the Checks class
+        class_exists(Checks::class);
+        $lines = [];
+        foreach (self::$rules['legacy'] as $checkId => $identifiers) {
+            if (in_array($identifier, $identifiers, true)) {
+                foreach (get_references($checkId, $urlPrefix) as $reference) {
+                    $lines[$reference[0]] = array_values(array_unique(array_merge(isset($lines[$reference[0]]) ? $lines[$reference[0]] : [], $reference[1])));
+                }
+            }
+        }
+        $items = [];
+        foreach ($lines as $spec => $elements) {
+            $items[] = [ $spec, $elements ];
+        }
+
+        return empty($items) ? [] : [ [ 'Elements of the specifications', $items ] ];
     }
 
     /**

@@ -9,7 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 /**
  * Sponsors of the development of the checks.
  *
- * @Route("/Sponsors")
+ * @Route("/ChecksSponsors")
  */
 class SponsorsController extends Controller
 {

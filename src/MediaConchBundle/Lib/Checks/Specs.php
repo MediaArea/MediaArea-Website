@@ -445,12 +445,12 @@ $GLOBALS['dbSpecs'] =
         '//qc.ebu.io',
         'The tests are used by media companies to verify content, for example when exchanging material with other parties, or when migrating archives.<br><br>The QC.EBU.IO collection functions as an industry reference and helps ensure different QC tool implementations give comparable results for the same Tests. This is important, as providers and users of audiovisual material may not use the same QC product. It also helps educate media staff on what can go wrong with material/what errors to look for.<br><br>Besides hosting the collection of existing QC Test Definitions, QC.EBU.IO is also used as an authoring tool to create new QC Test definitions. This is a collaborative effort, taking place in the EBU QC Group.',
         [
-            'Audio_Coding_Syntax' => new Element(
+            '0006F' => new Element(
                 'System shall check if the syntax of the coded audio bitstream is compliant with the codec specification',
                 null,
                 '0006F'
             ),
-            'Audio_Sample_Rate' => new Element(
+            '0013X' => new Element(
                 'System shall check if the sampling rate in the wrapper and the bitstream comply with each other',
                 null,
                 '0013X'
@@ -1042,16 +1042,13 @@ foreach ([
     $GLOBALS['dbSpecs'][$specId] = new Spec(null, $spec[0], $spec[1], false, $spec[2], null, []);
 }
 
-// QC.EBU.IO items not in the list above, by identifier
-$GLOBALS['dbQcEbuIoLegacy'] = [];
-foreach ($GLOBALS['dbSpecs']['QC.EBU.IO']->elements as $element) {
-    $GLOBALS['dbQcEbuIoLegacy'][$element->deepLink] = true;
-}
+// QC.EBU.IO items not in the list above; all the items are known by their identifier
 foreach (require __DIR__.'/../../Resources/data/QcEbuIoItems.php' as $itemId => $item) {
-    if (!isset($GLOBALS['dbQcEbuIoLegacy'][$itemId])) {
+    if (!isset($GLOBALS['dbSpecs']['QC.EBU.IO']->elements[$itemId])) {
         $GLOBALS['dbSpecs']['QC.EBU.IO']->elements[$itemId] = new Element(htmlspecialchars($item[1]), null, $itemId);
     }
 }
+ksort($GLOBALS['dbSpecs']['QC.EBU.IO']->elements);
 
 /**
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
@@ -1117,13 +1114,15 @@ class Specs
         // Elements
         $elementsList = [];
         $qcEbuIoUsed = $specId == "QC.EBU.IO" ? (new Conformance())->ebuItemsUsed() : [];
+        // Items of the checks of the former database
+        $qcEbuIoUsed = $specId == "QC.EBU.IO" ? array_merge($qcEbuIoUsed, (new Checks)->getQcEbuIoItems()) : $qcEbuIoUsed;
         foreach ($spec->elements as $element => $details) {
             $name = $element;
             if ($spec->flags & 1) {
                 $name = str_replace('_', ' ', $element);
             }
-            if ($specId == "QC.EBU.IO" && $element === $details->deepLink) {
-                // Item known only by its identifier, listed if a conformance message uses it
+            if ($specId == "QC.EBU.IO") {
+                // Item listed if a check or a conformance message uses it
                 if (!in_array($element, $qcEbuIoUsed, true)) {
                     continue;
                 }
@@ -1132,17 +1131,11 @@ class Specs
             $elementsList[] = '<a href="' . $specId . '/' . $element . '">' . $name . '</a>';
         }
         if (!empty($elementsList)) {
-            $data [] = [ 'List of elements with at least one check', [ [ null, $elementsList ] ] ] ;
+            $data [] = [ 'List of elements with at least one conformance message', [ [ null, $elementsList ] ] ] ;
         }
        
-        // Checks
-        $checks = (new Checks)->getSpecChecks($specId);
-        if (!empty($checks)) {
-            $data [] = [ 'List of checks involving this specification', [ [ null, $checks ] ] ];
-        }
-
-        // Conformance messages of MediaInfo
-        $messages = (new Conformance())->specMessages($specId, '../');
+        // Conformance messages of MediaInfo, with the ones of the checks of the former database
+        $messages = array_values(array_unique(array_merge((new Conformance())->specMessages($specId, '../'), (new Checks)->getSpecChecks($specId))));
         if (!empty($messages)) {
             $data [] = [ 'List of conformance messages involving this specification', [ [ null, $messages ] ] ];
         }
@@ -1195,21 +1188,14 @@ class Specs
             $fieldsList[] = '<a href="' . end(explode('/', $elementId)) . '/' . $fieldId . '">' . $fieldId . '</a>' . ($field ? (': ' . $field->description) : '');
         }
         if (!empty($fieldsList)) {
-            $data [] = [ 'List of fields with at least one check', [ [ null, $fieldsList ] ] ] ;
+            $data [] = [ 'List of fields with at least one conformance message', [ [ null, $fieldsList ] ] ] ;
         }
 
-        // Checks
-        $checks = (new Checks)->getSpecElementChecks($specId, $elementId, $urlPrefix);
-        if (!empty($checks)) {
-            $data [] = [ 'List of checks involving this element', [ [ null, $checks ] ] ];
-        }
-
-        // Conformance messages of MediaInfo
-        if ($specId == "QC.EBU.IO") {
-            $messages = (new Conformance())->ebuMessages($element->deepLink, $urlPrefix);
-            if (!empty($messages)) {
-                $data [] = [ 'List of conformance messages involving this item', [ [ null, $messages ] ] ];
-            }
+        // Conformance messages of MediaInfo, with the ones of the checks of the former database
+        $messages = $specId == "QC.EBU.IO" ? (new Conformance())->ebuMessages($element->deepLink, $urlPrefix) : [];
+        $messages = array_values(array_unique(array_merge($messages, (new Checks)->getSpecElementChecks($specId, $elementId, $urlPrefix))));
+        if (!empty($messages)) {
+            $data [] = [ 'List of conformance messages involving this ' . ($specId == "QC.EBU.IO" ? 'item' : 'element'), [ [ null, $messages ] ] ];
         }
         
         return $data;
@@ -1261,7 +1247,7 @@ class Specs
         // Checks
         $checks = (new Checks)->getSpecFieldChecks($specId, $elementId, $fieldId, $urlPrefix);
         if (!empty($checks)) {
-            $data [] = [ 'List of checks involving this field', [ [ null, $checks ] ] ];
+            $data [] = [ 'List of conformance messages involving this field', [ [ null, $checks ] ] ];
         }
 
         return $data;

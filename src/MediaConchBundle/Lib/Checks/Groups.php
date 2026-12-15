@@ -63,7 +63,7 @@ class Groups
         // Checks
         $checks = (new Checks)->getGroupChecks($groupId);
         if (!empty($checks)) {
-            $data [] = [ 'List of checks involving this group', [ [ null, $checks ] ] ] ;
+            $data [] = [ 'List of conformance messages involving this group', [ [ null, $checks ] ] ] ;
         }
         
         return $data;

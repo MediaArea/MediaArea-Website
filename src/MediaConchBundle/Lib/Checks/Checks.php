@@ -72,7 +72,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>usacIndependencyFlag</code> is <code>0</code> for first <code>UsacFrame</code> inside <code>AudioPreRoll</code>',
@@ -156,7 +156,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         [ 'Crosscheck', ],
-        [ 'Audio_Sample_Rate', ]
+        [ '0013X', ]
     ),
     new Check(
         '<code>usacIndependencyFlag</code> is <code>1</code> but <code>MP4</code> <code>stts</code> or <code>(container format)</code> <code>(container element for independent frame (IF))</code> does not indicate this frame is independent',
@@ -215,7 +215,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>configLen</code> is <code>0</code> but it is recommended to have a preroll config',
@@ -247,7 +247,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         'Extra bytes after the end of the syntax was reached',
@@ -265,7 +265,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         'Extra zero bytes after the end of the syntax was reached',
@@ -283,7 +283,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>AudioPreRoll</code> <code>usacExtElementPresent</code> is <code>1</code> for <code>AudioPreRoll</code> inside <code>AudioPreRoll</code>',
@@ -298,7 +298,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>(preroll count field)</code> is <code>(value)</code> but <code>(expected value)</code> is recommended due to <code>(reason)</code>',
@@ -507,7 +507,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>AudioPreRoll</code> <code>usacExtElementDefaultLengthPresent</code> is <code>1</code> but only <code>0</code> is allowed',
@@ -522,7 +522,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>AudioPreRoll</code> <code>usacExtElementPayloadFrag</code> is <code>1</code> but only <code>0</code> is allowed',
@@ -537,7 +537,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>AudioPreRoll</code> is present in position <code>(value)</code> but only presence in position <code>0</code> is allowed',
@@ -552,7 +552,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         [ 'General_compliance' ],
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>AudioPreRoll</code> <code>usacExtElementUseDefaultLength</code> is <code>1</code> but only <code>0</code> is allowed',
@@ -580,7 +580,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>roll_distance</code> is <code>(roll_distance value)</code> but <code>&gt; 0</code> is required',
@@ -656,7 +656,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>(container format)</code> <code>(container element)</code> <code>(container field)</code> <code>(container value)</code> does not match <code>(content format)</code> <code>(content element)</code> <code>(container value)</code> <code>(content value)</code>',
@@ -798,7 +798,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         [ 'General_compliance', 'Best_practice' ],
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>loudnessInfoCount</code> is <code>0</code>',
@@ -817,7 +817,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         [ 'General_compliance', 'Best_practice' ],
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>loudnessInfoSet</code> is missing',
@@ -836,7 +836,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         [ 'General_compliance', 'Best_practice' ],
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>(effect)</code> isn\'t in at least one DRC',
@@ -851,7 +851,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     null,
     new Check(
@@ -959,7 +959,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>numOutChannels</code> is <code>(value)</code> but the <code>usacElementType</code> sequence contains <code>(value)</code> channels',
@@ -974,7 +974,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         [ 'General_compliance' ],
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>numOutChannels</code> is <code>(value)</code>, it is not recommended that the <code>usacElementType</code> sequence contains <code>(value)</code> channels',
@@ -989,7 +989,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         [ 'General_compliance', 'Best_practice' ],
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>numOutChannels</code> is <code>(value)</code>, it is not recommended that the <code>usacElementType</code> sequence contains <code>(value)</code> channels, especially when only one channel of a CPE is included in numOutChannels',
@@ -1004,7 +1004,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         [ 'General_compliance', 'Best_practice' ],
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>(container format)</code> <code>(container element)</code> <code>(container field)</code> <code>(container value)</code> does not permit that the <code>usacElementType</code> sequence starts with <code>SCE CPE</code>',
@@ -1030,7 +1030,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         [ 'Update_needed' ],
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>(field)</code> is <code>(actual value)</code> but only <code>(expected value)</code> is expected',
@@ -1045,7 +1045,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>(container format)</code> <code>(container element)</code> <code>(container field)</code> <code>(container value)</code> implies a channel layout of <code>L R</code>, a channel layout of <code>(channel layout)</code> is not recommended',
@@ -1088,7 +1088,7 @@ $GLOBALS['dbChecks'] =
             ),
         ],
         null,
-        [ 'Audio_Coding_Syntax', ]
+        [ '0006F', ]
     ),
     new Check(
         '<code>(field)</code> <code>(value)</code> is already used by another <code>(item)</code>',
@@ -3702,18 +3702,7 @@ class Checks
 
     public function listChecks()
     {
-        global $dbChecks;
-        
-        // List
-        foreach ($dbChecks as $checkId => $check) {
-            if ($check) {
-                $list[] = '<span class="checks-id">' . $checkId . '</span><a href="Checks/' . $checkId . '">' . $check->description . '</a>';
-            }
-        }
-        $data [] = (new Conformance())->listFormats();
-        $data [] = [ 'List of checks', [ [ null, $list ] ] ];
-        
-        return $data;
+        return [ (new Conformance())->listFormats() ];
     }
 
     public function listCheckInfo($checkId)
@@ -3764,7 +3753,8 @@ class Checks
         
         // QC.EBU.IO
         foreach ($check->qcEbuIos as $qcEbuIo) {
-            $qcEbuIoList[] = [ null, [ '<a href="../Specs/QC.EBU.IO/' . $qcEbuIo . '">' . str_replace('_', ' ', $qcEbuIo) . '</a> ' ] ];
+            $qcEbuIoItem = (new Conformance())->ebuItem($qcEbuIo);
+            $qcEbuIoList[] = [ null, [ '<a href="../Specs/QC.EBU.IO/' . $qcEbuIo . '">' . $qcEbuIo . ($qcEbuIoItem ? ' ' . htmlspecialchars($qcEbuIoItem[0]) : '') . '</a> ' ] ];
         }
         if (!empty($qcEbuIo)) {
             $data [] = [ 'QC.EBU.IO Test Items', $qcEbuIoList ] ;
@@ -3773,99 +3763,109 @@ class Checks
         return $data;
     }
 
+    /**
+     * The checks of the former database are listed as the messages of the catalog checking the same thing.
+     */
     public static function getSpecChecks($specId)
     {
         global $dbChecks;
         global $dbProfileToSpec;
 
-        // Checks
+        $checkIds = [];
         foreach ($dbChecks as $checkId => $check) {
             foreach ($check->references as $reference) {
                 if ($reference->specId == $specId || $dbProfileToSpec[$reference->specId] == $specId) {
-                    $references[] = '<a href="../Checks/' . $checkId . '">' . $check->description . '</a>' . ($reference->specId == $specId ? '' : (' (' . str_replace('_', ' ', $reference->specId) . ' addition)'));
+                    $checkIds[] = $checkId;
                     break;
                 }
             }
         }
 
-        return $references;
+        return (new Conformance())->legacyLinks($checkIds, '../');
     }
 
     public static function getSpecElementChecks($specId, $elementId, $urlPrefix)
     {
         global $dbChecks;
         global $dbProfileToSpec;
-         
-        // Checks
-        $urlPrefix = '<a href="' . $urlPrefix . 'Checks/';
-        if ($specId =="QC.EBU.IO") {
-            foreach ($dbChecks as $checkID => $check) {
-                foreach ($check->qcEbuIos as $qcEbuIo2) {
-                    if ($qcEbuIo2 == $elementId) {
-                        $checks[] = $urlPrefix . $checkID . '">' . $check->description . '</a>';
-                    }
+
+        $checkIds = [];
+        foreach ($dbChecks as $checkId => $check) {
+            foreach ($specId == "QC.EBU.IO" ? [] : $check->references as $reference) {
+                if (($reference->specId == $specId || $dbProfileToSpec[$reference->specId] == $specId) && $reference->elementId == $elementId) {
+                    $checkIds[] = $checkId;
+                    break;
                 }
             }
-        } else {
-            foreach ($dbChecks as $checkID => $check) {
-                foreach ($check->references as $reference) {
-                    if (($reference->specId == $specId || $dbProfileToSpec[$reference->specId] == $specId) && $reference->elementId == $elementId) {
-                        $checks[] = $urlPrefix . $checkID . '">' . $check->description . '</a>' . ($reference->specId == $specId ? '' : (' (' . str_replace('_', ' ', $reference->specId) . ' addition)'));
-                        break;
-                    }
-                }
+            if ($specId == "QC.EBU.IO" && $check && in_array($elementId, (array) $check->qcEbuIos, true)) {
+                $checkIds[] = $checkId;
             }
         }
-        
-        return $checks;
+
+        return (new Conformance())->legacyLinks($checkIds, $urlPrefix);
     }
 
     public static function getSpecFieldChecks($specId, $elementId, $fieldId, $urlPrefix)
     {
         global $dbChecks;
         global $dbProfileToSpec;
-         
-        // Checks
-        $urlPrefix = '<a href="' . $urlPrefix . 'Checks/';
-        foreach ($dbChecks as $checkID => $check) {
+
+        $checkIds = [];
+        foreach ($dbChecks as $checkId => $check) {
             foreach ($check->references as $reference) {
                 if (($reference->specId == $specId || $dbProfileToSpec[$reference->specId] == $specId) && $reference->elementId == $elementId && $reference->fieldId == $fieldId) {
-                    $checks[] = $urlPrefix . $checkID . '">' . $check->description . '</a>' . ($reference->specId == $specId ? '' : (' (' . str_replace('_', ' ', $reference->specId) . ' addition)'));
+                    $checkIds[] = $checkId;
                     break;
                 }
             }
         }
 
-        return $checks;
+        return (new Conformance())->legacyLinks($checkIds, $urlPrefix);
+    }
+
+    /**
+     * Actions of a check of the former database: [ [ specification, action ] ].
+     */
+    public function getCheckActions($checkId)
+    {
+        global $dbChecks;
+
+        $actions = [];
+        foreach (isset($dbChecks[$checkId]) && $dbChecks[$checkId] ? $dbChecks[$checkId]->references : [] as $reference) {
+            if ($reference->action) {
+                $actions[] = [ $reference->specId, $reference->action ];
+            }
+        }
+
+        return $actions;
+    }
+
+    /**
+     * QC.EBU.IO items of the checks of the former database.
+     */
+    public function getQcEbuIoItems()
+    {
+        global $dbChecks;
+
+        $items = [];
+        foreach ($dbChecks as $check) {
+            $items = array_merge($items, $check && $check->qcEbuIos ? $check->qcEbuIos : []);
+        }
+
+        return array_values(array_unique($items));
     }
 
     public function getGroupChecks($groupId)
     {
         global $dbChecks;
 
-        // Checks
+        $checkIds = [];
         foreach ($dbChecks as $checkId => $check) {
-            foreach ($check->groups as $groupId2) {
-                if ($groupId2 == $groupId) {
-                    $checks[] = '<a href="../Checks/' . $checkId . '">' . $check->description . '</a>';
-                }
-            }
-        }
-        
-        return $checks;
-    }
-
-    public function getSeverityChecks($severityId)
-    {
-        global $dbChecks;
-        
-        // Checks
-        foreach ($dbChecks as $checkId => $check) {
-            if ($check->severityId == $severityId) {
-                $checks[] = '<a href="../Checks/' . $checkId . '">' . $dbChecks[$checkId]->description . '</a>';
+            if ($check && in_array($groupId, (array) $check->groups)) {
+                $checkIds[] = $checkId;
             }
         }
 
-        return $checks;
+        return (new Conformance())->legacyLinks($checkIds, '../');
     }
 }
