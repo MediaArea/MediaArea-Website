@@ -3,8 +3,9 @@
 namespace MediaConchBundle\Lib\Checks;
 
 /**
- * Catalog of the conformance messages of MediaInfoLib (Resources/data/ConformanceList.php, generated), with the specifications,
- * the QC.EBU.IO items and the documentation from the rules of Resources/data/ConformanceRules.php.
+ * Catalog of the conformance messages of MediaInfoLib (Resources/data/ConformanceList.php, generated), with the specifications
+ * and the documentation from the rules of Resources/data/ConformanceRules.php. The QC.EBU.IO items are in ConformanceEbu,
+ * the search of the message of a text of a report in ConformanceMatcher.
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.TooManyMethods)
@@ -14,19 +15,25 @@ class Conformance
 {
     private static $list;
     private static $rules;
-    private static $ebuItems;
     private static $requirements;
-    private static $matchers;
-    private static $cache = [];
 
     private function load()
     {
         if (null === self::$list) {
             self::$list = require __DIR__.'/../../Resources/data/ConformanceList.php';
             self::$rules = require __DIR__.'/../../Resources/data/ConformanceRules.php';
-            self::$ebuItems = require __DIR__.'/../../Resources/data/QcEbuIoItems.php';
             self::$requirements = require __DIR__.'/../../Resources/data/ConformanceRequirements.php';
         }
+    }
+
+    /**
+     * Part of the catalog generated from MediaInfoLib, e.g. "messages" or "ebuPlaces" (see ConformanceList.php).
+     */
+    public function catalog($key)
+    {
+        $this->load();
+
+        return self::$list[$key];
     }
 
     /**
@@ -85,35 +92,6 @@ class Conformance
     }
 
     /**
-     * QC.EBU.IO item: [ name, definition ].
-     */
-    public function ebuItem($itemId)
-    {
-        $this->load();
-
-        return isset(self::$ebuItems[$itemId]) ? self::$ebuItems[$itemId] : null;
-    }
-
-    /**
-     * QC.EBU.IO items used by at least one message.
-     */
-    public function ebuItemsUsed()
-    {
-        if (!isset(self::$cache['ebuItemsUsed'])) {
-            $used = [];
-            foreach ($this->identifiers() as $identifier) {
-                foreach ($this->ebu($identifier) as $itemId) {
-                    $used[$itemId] = true;
-                }
-            }
-            ksort($used);
-            self::$cache['ebuItemsUsed'] = array_keys($used);
-        }
-
-        return self::$cache['ebuItemsUsed'];
-    }
-
-    /**
      * Template of a text or of a field as HTML, arguments shown as "(name)".
      */
     public function html($template)
@@ -169,11 +147,16 @@ class Conformance
     {
         $this->load();
         $specs = $this->fromRules($identifier, 1, 'specs', self::$rules['specNames']);
-        foreach ($this->requirements($identifier) as $requirement) {
-            $specs[] = $requirement[0];
+        $required = array_column($this->requirements($identifier), 0);
+        // Specifications of a group of messages, only for a message having no requirement from one of them
+        $subject = $this->subject($identifier);
+        foreach (self::$rules['specsWithoutRequirement'] as $rule) {
+            if (preg_match($rule[0], $subject) && empty(array_intersect($rule[1], $required))) {
+                $specs = array_merge($specs, $rule[1]);
+            }
         }
 
-        return array_values(array_unique($specs));
+        return array_values(array_unique(array_merge($specs, $required)));
     }
 
     /**
@@ -300,32 +283,16 @@ class Conformance
 
     /**
      * Requirements and specifications of a message for the analysis of a report. The same message is used for the constraints
-     * of several specifications: with the text of the report, only the specification adding the constraint is kept when the
-     * text names it, else the specifications adding constraints (e.g. profiles) are not kept.
+     * of several specifications: with the text of the report, only the specifications adding the constraint are kept when the
+     * text names it, else the specifications adding constraints (e.g. profiles) are not kept (see ConformancePlace::references()).
      */
     private function specReferences($identifier, $urlPrefix, $text, $path)
     {
         $this->load();
-        $place = new ConformancePlace();
-        $constraint = $place->constraintSpec($text, self::$rules['constraints']);
-        $additional = array_values(self::$rules['constraints']);
-        $keep = function ($specId) use ($constraint, $additional) {
-            return null !== $constraint ? $specId === $constraint : !in_array($specId, $additional, true);
-        };
         $requirements = $this->requirements($identifier);
         $specs = array_values(array_diff($this->specs($identifier), array_column($requirements, 0)));
         if (null !== $text) {
-            $kept = [ array_values(array_filter($requirements, function ($requirement) use ($keep) {
-                return $keep($requirement[0]);
-            })), array_values(array_filter($specs, $keep)) ];
-            $kept[0] = $place->requirements($kept[0], $path);
-            if (null !== $constraint && empty($kept[0])) {
-                // No requirement known for this specification: the specification alone
-                $kept[1] = [ $constraint ];
-            }
-            if (!empty($kept[0]) || !empty($kept[1])) {
-                list($requirements, $specs) = $kept;
-            }
+            list($requirements, $specs) = (new ConformancePlace())->references($requirements, $specs, $text, $path, self::$rules);
         }
         $references = $this->requirementItems($identifier, $urlPrefix, $requirements);
         foreach ($specs as $specId) {
@@ -333,134 +300,6 @@ class Conformance
         }
 
         return $references;
-    }
-
-    /**
-     * Lines about the QC.EBU.IO item MediaInfo reports a message in, for the page of the message.
-     */
-    private function ebuReportItems($identifier)
-    {
-        $lines = [];
-        $isFixed = false;
-        foreach ($this->ebuReportLines($identifier) as list($itemId, $argument, $value)) {
-            $isFixed = $isFixed || '' === $argument;
-            $lines[] = ('' === $argument ? '' : 'When <code>('.htmlspecialchars($argument).')</code> is '.htmlspecialchars($value).': ').$this->ebuLink($itemId, '../');
-        }
-        if (!$isFixed) {
-            $places = [];
-            foreach ($this->ebuPlaceNames() as $itemId => $names) {
-                $places[] = $this->ebuLink($itemId, '../').' ('.htmlspecialchars($names).')';
-            }
-            $lines[] = (empty($lines) ? 'Item' : 'Else, item').' of the place of the message: '.implode(', ', $places);
-        }
-
-        return $lines;
-    }
-
-    /**
-     * QC.EBU.IO items of a message.
-     */
-    public function ebu($identifier)
-    {
-        $items = $this->fromRules($identifier, 2, 'ebu', []);
-        foreach ($this->ebuReportLines($identifier) as $line) {
-            if (!in_array($line[0], $items, true)) {
-                $items[] = $line[0];
-            }
-        }
-
-        return $items;
-    }
-
-    /**
-     * QC.EBU.IO items a message is related to, without the items MediaInfo reports it in.
-     */
-    public function ebuRelated($identifier)
-    {
-        return array_values(array_diff($this->fromRules($identifier, 2, 'ebu', []), array_column($this->ebuReportLines($identifier), 0)));
-    }
-
-    /**
-     * QC.EBU.IO items MediaInfo reports a message in, from its EBU QC output: [ [ item, argument or '', value ] ],
-     * nothing when it is the item of the place of the message.
-     */
-    public function ebuReportLines($identifier)
-    {
-        $this->load();
-
-        return isset(self::$list['ebuMessages'][$identifier]) ? self::$list['ebuMessages'][$identifier] : [];
-    }
-
-    /**
-     * QC.EBU.IO item MediaInfo reports a message in, with the values of its arguments when they are known;
-     * null when it is the item of the place of the message.
-     */
-    public function ebuReport($identifier, $arguments = [])
-    {
-        foreach ($this->ebuReportLines($identifier) as list($itemId, $argument, $value)) {
-            if ('' === $argument || (isset($arguments[$argument]) && $arguments[$argument] === $value)) {
-                return $itemId;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * QC.EBU.IO item of the place of a message: kind of the stream it is in (e.g. "Audio") and format of this stream.
-     */
-    public function ebuPlace($streamKind, $format = '')
-    {
-        $this->load();
-        // Messages of the other and menu streams (e.g. time codes) are in the item of the file
-        $streamKind = in_array($streamKind, [ 'Other', 'Menu' ], true) ? 'General' : $streamKind;
-        foreach (self::$list['ebuPlaces'] as list($placeKind, $placeFormat, $itemId)) {
-            if ($placeKind === $streamKind && ('' === $placeFormat || $placeFormat === $format)) {
-                return $itemId;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Places of each QC.EBU.IO item of place, as text: [ item => "file, video streams..." ].
-     */
-    private function ebuPlaceNames()
-    {
-        $this->load();
-        $kinds = [ 'General' => 'file', 'Video' => 'video streams', 'Audio' => 'audio streams', 'Text' => 'text streams', 'Image' => 'image streams' ];
-        $names = [];
-        foreach (self::$list['ebuPlaces'] as list($placeKind, $placeFormat, $itemId)) {
-            $names[$itemId][] = '' !== $placeFormat ? $placeFormat : (isset($kinds[$placeKind]) ? $kinds[$placeKind] : $placeKind);
-        }
-
-        return array_map(function ($list) {
-            return implode(', ', $list);
-        }, $names);
-    }
-
-    /**
-     * Values of the arguments of the sentence of a message, from a text of a report: [ name => value ].
-     */
-    public function arguments($identifier, $text)
-    {
-        $message = $this->get($identifier);
-        $matcher = $message ? $this->matcher($message['text']) : null;
-        // The text may start with the "<specification>: " context, tried without it first
-        $pos = strpos($text, ': ');
-        $values = [];
-        if (!$matcher || !((false !== $pos && preg_match($matcher[0], substr($text, $pos + 2), $values)) || preg_match($matcher[0], $text, $values))) {
-            return [];
-        }
-        $arguments = [];
-        foreach ($matcher[3] as $index => $name) {
-            if (!isset($arguments[$name]) && isset($values[$index + 1])) {
-                $arguments[$name] = $values[$index + 1];
-            }
-        }
-
-        return $arguments;
     }
 
     /**
@@ -480,180 +319,6 @@ class Conformance
         return $found;
     }
 
-    /**
-     * Regular expression matching the texts made from a template, and the count of its literal characters.
-     *
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-     */
-    private function matcher($template)
-    {
-        $sentence = explode('|', $template)[0];
-        $names = [];
-        $regex = '';
-        $literal = 0;
-        $optional = 0;
-        $length = strlen($sentence);
-        for ($pos = 0; $pos < $length; ++$pos) {
-            $two = substr($sentence, $pos, 2);
-            if ('{{' === $two || '}}' === $two) {
-                $regex .= preg_quote($two[0], '/');
-                ++$pos;
-                ++$literal;
-            } elseif ('{' === $sentence[$pos]) {
-                $end = strpos($sentence, '}', $pos);
-                if (false === $end) {
-                    return null;
-                }
-                $regex .= '(.+?)';
-                $names[] = explode(':', substr($sentence, $pos + 1, $end - $pos - 1))[0];
-                $pos = $end;
-            } elseif ('[?' === $two) {
-                $regex .= '(?:';
-                ++$optional;
-                ++$pos;
-            } elseif (']' === $sentence[$pos] && $optional) {
-                $regex .= ')?';
-                --$optional;
-            } else {
-                $regex .= preg_quote($sentence[$pos], '/');
-                ++$literal;
-            }
-        }
-
-        // A short sentence starting with an argument matches about any text, it needs the field of the message too
-        return [ '/^'.$regex.'(?: \(.*)?$/s', $literal, '{' === $sentence[0] && '{{' !== substr($sentence, 0, 2), $names ];
-    }
-
-    /**
-     * Part of a field made of a name followed by an argument, e.g. "zoneExclusion{k}": an element of the path starts with the name.
-     */
-    private function fieldNameScore($part, $path)
-    {
-        $prefix = explode('{', $part)[0];
-        if ($prefix === $part || strlen($prefix) < 3) {
-            return 0;
-        }
-        foreach ($path as $pathKey) {
-            if (0 === strpos($pathKey, $prefix)) {
-                return 1;
-            }
-        }
-
-        return -1;
-    }
-
-    /**
-     * Part of a field without argument: it is an element of the path, the last one for the last part.
-     */
-    private function fieldPartScore($part, $isLast, $path)
-    {
-        if ('' === $part || false !== strpos($part, '{')) {
-            return 0;
-        }
-        $pathLast = end($path);
-        $isGeneral = 'GeneralCompliance' === $part && in_array($pathLast, [ 'General', 'Coherency' ], true);
-        if ($isLast && ($part === $pathLast || $isGeneral)) {
-            return 2;
-        }
-
-        return (int) in_array($part, $path, true);
-    }
-
-    private function fieldScore($field, $path)
-    {
-        $parts = explode(' ', $field);
-        // Without "{path}", the field has one part per element of the path
-        $score = false === strpos($field, '{path}') && count(array_filter($parts, 'strlen')) !== count($path) ? -1 : 0;
-        $last = count($parts) - 1;
-        foreach ($parts as $index => $part) {
-            $score += $this->fieldNameScore($part, $path) + $this->fieldPartScore($part, $index === $last, $path);
-        }
-
-        return $score;
-    }
-
-    /**
-     * Messages with the same sentence differ by their details, e.g. "expected: >={expected}" is "expected >=2" in a text:
-     * count of characters of the fixed beginnings of the details of the template found in the details of the text.
-     */
-    private function detailScore($template, $text)
-    {
-        $score = 0;
-        $pos = strpos($text, ' (');
-        $details = false === $pos ? '' : substr($text, $pos);
-        foreach (array_slice(explode('|', $template), 1) as $detail) {
-            $fixed = str_replace(': ', ' ', explode('{', $detail)[0]);
-            // A detail without argument is the whole detail of the text, "expected <=1" is not in "expected <=118"
-            $end = false === strpos($detail, '{') ? '(?=[,)])' : '';
-            if ('' !== $fixed && preg_match('/[(,] ?'.preg_quote($fixed, '/').$end.'/', $details)) {
-                $score += strlen($fixed);
-            }
-        }
-
-        return $score;
-    }
-
-    /**
-     * Identifier of the message a text of a report comes from.
-     *
-     * @param string $text Text of the message, with or without its details and its context
-     * @param array  $path    Elements the message is in, e.g. [ 'MXF', 'PartitionPack', 'KAGSize' ]
-     * @param array  $formats Formats of the stream the message is in, e.g. [ 'ADM', 'PCM', 'MXF' ]
-     * @param string|null $severity Severity of the message in the report (Error, Warning or Info), if known
-     *
-     * @return string|null
-     *
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-     * @SuppressWarnings(PHPMD.NPathComplexity)
-     */
-    public function match($text, $path = [], $formats = [], $severity = null)
-    {
-        $this->load();
-        if (null === self::$matchers) {
-            self::$matchers = [];
-            foreach (self::$list['messages'] as $identifier => $message) {
-                $matcher = $this->matcher($message[2]);
-                if ($matcher && $matcher[1] >= 8) {
-                    self::$matchers[$identifier] = $matcher;
-                }
-            }
-        }
-
-        // The text may start with the "<specification>: " context: with and without it, the best match is kept
-        // (a template starting with an argument also matches the text with its context)
-        $texts = [ $text ];
-        $pos = strpos($text, ': ');
-        if (false !== $pos) {
-            $texts[] = substr($text, $pos + 2);
-        }
-        $best = null;
-        $bestScore = null;
-        foreach ($texts as $candidate) {
-            foreach (self::$matchers as $identifier => $matcher) {
-                if (!preg_match($matcher[0], $candidate)) {
-                    continue;
-                }
-                // The sentence with the most fixed text is the most specific one, then the hints tell apart the same sentences
-                $score = [
-                    $matcher[1],
-                    $this->fieldScore(self::$list['messages'][$identifier][1], $path),
-                    (int) (self::$list['messages'][$identifier][0] === $severity),
-                    (int) in_array($this->formatName($this->formatOf($identifier)), (array) $formats, true),
-                    $this->detailScore(self::$list['messages'][$identifier][2], $candidate),
-                ];
-                if ($matcher[2] && $score[1] <= 0 && !$score[3] && $matcher[1] < 20) {
-                    continue;
-                }
-                if (null === $bestScore || $score > $bestScore) {
-                    $best = $identifier;
-                    $bestScore = $score;
-                }
-            }
-        }
-
-        return $best;
-    }
-
     private function specLink($specId, $urlPrefix)
     {
         $specs = (new Specs())->getSpecs();
@@ -665,24 +330,7 @@ class Conformance
         return '<a href="'.$urlPrefix.'Specs/'.$specId.'">'.$name.'</a>'.($specs[$specId]->shortName ? ' ('.$specs[$specId]->shortName.')' : '');
     }
 
-    /**
-     * Identifier of a QC.EBU.IO item from the name its page had before the pages were named by identifier, else null.
-     */
-    public function ebuKeyFromOldName($name)
-    {
-        $old = [ 'Audio_Coding_Syntax' => '0006F', 'Audio_Sample_Rate' => '0013X' ];
-
-        return isset($old[$name]) ? $old[$name] : null;
-    }
-
-    private function ebuLink($itemId, $urlPrefix)
-    {
-        $item = $this->ebuItem($itemId);
-
-        return '<a href="'.$urlPrefix.'Specs/QC.EBU.IO/'.$itemId.'">'.$itemId.($item ? ' '.htmlspecialchars($item[0]) : '').'</a>';
-    }
-
-    private function messageLink($identifier, $urlPrefix)
+    public function messageLink($identifier, $urlPrefix)
     {
         return '<a href="'.$urlPrefix.'Checks/'.$identifier.'">'.$this->sentenceHtml($identifier).'</a>';
     }
@@ -802,17 +450,18 @@ class Conformance
         }
 
         // QC.EBU.IO
+        $ebu = new ConformanceEbu();
         $items = [];
-        foreach ($this->ebuRelated($identifier) as $itemId) {
-            $items[] = $this->ebuLink($itemId, '../');
+        foreach ($ebu->related($identifier) as $itemId) {
+            $items[] = $ebu->link($itemId, '../');
         }
         $data = (new ConformancePlace())->withElements($data, $this->legacyElements($identifier, '../'));
 
         // Item MediaInfo reports the message in (same list as its EBU QC output)
-        $data[] = [ 'QC.EBU.IO Test Item in the EBU QC report of MediaInfo', [ [ null, $this->ebuReportItems($identifier) ] ] ];
+        $data[] = [ 'QC.EBU.IO Test Item in the EBU QC report of MediaInfo', [ [ null, $ebu->reportItems($identifier) ] ] ];
         if (!empty($items)) {
             // Items the message is related to, most of them compare a value to a value expected by the user, which the message does not do
-            $data[] = [ 'Related QC.EBU.IO Test Items', [ [ null, $items ] ] ];
+            $data[] = [ 'Related QC.EBU.IO Test Items', [ [ null, array_merge([ 'Items about the same subject: they are in the "RelatedItems" detail of the message in the EBU QC report of MediaInfo, without result, except the item MediaInfo reports the message in (most of them compare a value with a value expected by the user).' ], $items) ] ] ];
         }
 
         // Other messages with the same subject
@@ -922,40 +571,6 @@ class Conformance
     }
 
     /**
-     * Messages of a QC.EBU.IO item, as links.
-     */
-    public function ebuMessages($itemId, $urlPrefix)
-    {
-        $lines = [];
-        foreach ($this->identifiers() as $identifier) {
-            if (in_array($itemId, $this->ebu($identifier), true)) {
-                $lines[] = $this->messageLink($identifier, $urlPrefix);
-            }
-        }
-
-        return $lines;
-    }
-
-    /**
-     * Messages for which no QC.EBU.IO item was found, as links, by format: [ [ format, [ links ] ] ].
-     */
-    public function ebuMissingMessages($urlPrefix)
-    {
-        $groups = [];
-        foreach ($this->identifiers() as $identifier) {
-            if (empty($this->ebu($identifier))) {
-                $groups[$this->formatOf($identifier)][] = $this->messageLink($identifier, $urlPrefix);
-            }
-        }
-        $items = [];
-        foreach ($groups as $format => $lines) {
-            $items[] = [ '<a href="'.$urlPrefix.'Checks/'.$format.'">'.htmlspecialchars($this->formatName($format)).'</a> ('.count($lines).')', $lines ];
-        }
-
-        return $items;
-    }
-
-    /**
      * Formats having messages of a severity, with their count.
      */
     public function severityFormats($severityId, $urlPrefix)
@@ -977,20 +592,25 @@ class Conformance
 
     /**
      * References of a message for the analysis of a report: specifications, QC.EBU.IO items, link to its page.
-     * With the text of the message and the kind and format of its stream, the QC.EBU.IO item MediaInfo reports it in is given.
+     * $report is about the message in the report: 'text' (the specifications of the constraint it names), 'path' (the
+     * elements it is in), 'args' (values of its arguments, from the text if not given), 'kind' and 'format' of its stream
+     * (the QC.EBU.IO item of its place, see conformance_track()) and 'adm' (audio stream with ADM metadata).
      */
-    public function references($identifier, $urlPrefix = '', $text = null, $streamKind = null, $format = '', $path = [])
+    public function references($identifier, $urlPrefix = '', $report = [])
     {
-        $references = $this->specReferences($identifier, $urlPrefix, $text, $path);
+        $report += [ 'text' => null, 'path' => [], 'args' => null, 'kind' => null, 'format' => '', 'adm' => false ];
+        $ebu = new ConformanceEbu();
+        $references = $this->specReferences($identifier, $urlPrefix, $report['text'], $report['path']);
         // Item MediaInfo reports the message in: the one of the message, with the values of its text, else the one of its place
-        $reportItem = $this->ebuReport($identifier, null === $text ? [] : $this->arguments($identifier, $text));
-        $reportItem = null !== $reportItem || null === $streamKind ? $reportItem : $this->ebuPlace($streamKind, $format);
+        $arguments = null !== $report['args'] || null === $report['text'] ? (array) $report['args'] : (new ConformanceMatcher())->arguments($identifier, $report['text']);
+        $reportItem = $ebu->report($identifier, $arguments, null === $report['kind'] ? null : (bool) $report['adm']);
+        $reportItem = null !== $reportItem || null === $report['kind'] ? $reportItem : $ebu->place($report['kind'], $report['format']);
         if (null !== $reportItem) {
-            $references[] = [ 'QC.EBU.IO, item in the EBU QC report of MediaInfo', [ $this->ebuLink($reportItem, $urlPrefix) ] ];
+            $references[] = [ 'QC.EBU.IO, item in the EBU QC report of MediaInfo', [ $ebu->link($reportItem, $urlPrefix) ] ];
         }
         $items = [];
-        foreach (array_diff($this->ebuRelated($identifier), [ $reportItem ]) as $itemId) {
-            $items[] = $this->ebuLink($itemId, $urlPrefix);
+        foreach (array_diff($ebu->related($identifier), [ $reportItem ]) as $itemId) {
+            $items[] = $ebu->link($itemId, $urlPrefix);
         }
         if (!empty($items)) {
             $references[] = [ 'QC.EBU.IO, related items', $items ];

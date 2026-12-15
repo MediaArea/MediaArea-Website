@@ -139,7 +139,40 @@ class ChecksControllerTest extends WebTestCase
         $this->assertContains('Explanation', $titles);
 
         $crawler = $client->request('GET', '/Specs/QC.EBU.IO');
-        $this->assertContains('List of conformance messages without QC.EBU.IO item found', $crawler->filter('h2.checks-title')->last()->text());
+        $this->assertContains('List of conformance messages having no item of their own and no related item', $crawler->filter('h2.checks-title')->last()->text());
+        // The items of the places are explained and listed
+        $this->assertContains('The messages of the other and menu streams', $crawler->filter('body')->text());
+        $this->assertEquals(1, $crawler->filter('a[href="QC.EBU.IO/0072F"]')->count());
+    }
+
+    /**
+     * Page of a QC.EBU.IO item: how MediaInfo uses it, the messages reported in it apart from the related ones.
+     */
+    public function testQcEbuIoItemPage()
+    {
+        $titles = function ($crawler) {
+            return $crawler->filter('h2.checks-title')->each(function ($node) {
+                return $node->text();
+            });
+        };
+        $client = static::createClient();
+        // Messages only citing the item in their "RelatedItems" detail
+        $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0151W');
+        $this->assertNotContains('List of conformance messages MediaInfo reports in this item', $titles($crawler));
+        $this->assertContains('List of conformance messages related to this item', $titles($crawler));
+        $this->assertEquals(1, $crawler->filter('a[href="../../Checks/Mxf_KAGSize_Wrong"]')->count());
+
+        // ADM item: a check or a report of the value read, for an audio stream with ADM metadata
+        $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0198F');
+        $this->assertContains('Use of this item by MediaInfo', $titles($crawler));
+        $this->assertContains('List of conformance messages MediaInfo reports in this item', $titles($crawler));
+        $this->assertContains('audio stream with ADM metadata', $crawler->filter('body')->text());
+        $this->assertEquals(1, $crawler->filter('a[href="../../Checks/Adm_version_NotPermitted"]')->count());
+
+        // Item of a place: its messages are the ones without item of their own, listed with the list of the items
+        $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0020W');
+        $this->assertContains('Use of this item by MediaInfo', $titles($crawler));
+        $this->assertGreaterThan(0, $crawler->filter('section.checks-item a[href="../../Specs/QC.EBU.IO"]')->count());
     }
 
     public function testConformanceLists()

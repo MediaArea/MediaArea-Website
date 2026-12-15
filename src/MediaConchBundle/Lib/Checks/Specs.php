@@ -245,10 +245,10 @@ $GLOBALS['dbSpecs'] =
     'ISO_IEC_23003-3' => new Spec(
         ':2020',
         'USAC',
-        'Information technology — MPEG audio technologies — Part 4: Dynamic range control',
+        'Information technology — MPEG audio technologies — Part 3: Unified speech and audio coding',
         'true',
-        '//www.iso.org/standard/75930.html',
-        'This document specifies technology for loudness and dynamic range control. It is applicable to most MPEG audio technologies. It offers flexible solutions to efficiently support the widespread demand for technologies such as loudness normalization and dynamic range compression for various playback scenarios.',
+        null,
+        'Unified Speech and Audio Coding (USAC) is an audio codec for speech, music and mixed content, from low to medium bitrates, combining tools of speech coding and of transform audio coding. The document defines its bitstream syntax and decoding process, its configuration, the AudioPreRoll() element for the frames decodable independently, and its profiles and levels.',
         [
             'AudioPreRoll' => new Element(
                 'Syntax of AudioPreRoll()',
@@ -444,18 +444,7 @@ $GLOBALS['dbSpecs'] =
         false,
         '//qc.ebu.io',
         'The tests are used by media companies to verify content, for example when exchanging material with other parties, or when migrating archives.<br><br>The QC.EBU.IO collection functions as an industry reference and helps ensure different QC tool implementations give comparable results for the same Tests. This is important, as providers and users of audiovisual material may not use the same QC product. It also helps educate media staff on what can go wrong with material/what errors to look for.<br><br>Besides hosting the collection of existing QC Test Definitions, QC.EBU.IO is also used as an authoring tool to create new QC Test definitions. This is a collaborative effort, taking place in the EBU QC Group.',
-        [
-            '0006F' => new Element(
-                'System shall check if the syntax of the coded audio bitstream is compliant with the codec specification',
-                null,
-                '0006F'
-            ),
-            '0013X' => new Element(
-                'System shall check if the sampling rate in the wrapper and the bitstream comply with each other',
-                null,
-                '0013X'
-            ),
-        ],
+        [],
         1
     ),
     'ITU-R_BS.2076' => new Spec(
@@ -1024,6 +1013,8 @@ foreach ([
     'Harris_NEXIO_LXF' => [ 'LXF', 'NEXIO Video Server File System', null ],
     'SMPTE_RP_2027' => [ 'AVC-Intra', 'AVC Intra-Frame Coding Specification for SSM Card Applications', '//pub.smpte.org/doc/rp2027/' ],
     'ISO_IEC_11172-3' => [ 'MPEG-1 Audio', 'Coding of moving pictures and associated audio for digital storage media at up to about 1,5 Mbit/s — Part 3: Audio', null ],
+    'ISO_IEC_13818-3' => [ 'MPEG-2 Audio', 'Generic coding of moving pictures and associated audio information — Part 3: Audio', null ],
+    'Dolby_Metadata_Guide' => [ null, 'A Guide to Dolby Metadata', null ],
     'ISO_IEC_14496-15' => [ 'AVC file format', 'Coding of audio-visual objects — Part 15: Advanced Video Coding (AVC) file format', null ],
     'ISO_IEC_23008-12' => [ 'HEIF', 'High efficiency coding and media delivery in heterogeneous environments — Part 12: Image File Format', null ],
     'ITU-R_BS.2088' => [ 'BW64', 'Long-form file format for the international exchange of audio programme materials with metadata', '//www.itu.int/rec/R-REC-BS.2088' ],
@@ -1042,11 +1033,9 @@ foreach ([
     $GLOBALS['dbSpecs'][$specId] = new Spec(null, $spec[0], $spec[1], false, $spec[2], null, []);
 }
 
-// QC.EBU.IO items not in the list above; all the items are known by their identifier
+// QC.EBU.IO items, known by their identifier (Resources/data/QcEbuIoItems.php, imported from qc.ebu.io)
 foreach (require __DIR__.'/../../Resources/data/QcEbuIoItems.php' as $itemId => $item) {
-    if (!isset($GLOBALS['dbSpecs']['QC.EBU.IO']->elements[$itemId])) {
-        $GLOBALS['dbSpecs']['QC.EBU.IO']->elements[$itemId] = new Element(htmlspecialchars($item[1]), null, $itemId);
-    }
+    $GLOBALS['dbSpecs']['QC.EBU.IO']->elements[$itemId] = new Element(htmlspecialchars($item[1]), null, $itemId);
 }
 ksort($GLOBALS['dbSpecs']['QC.EBU.IO']->elements);
 
@@ -1113,20 +1102,18 @@ class Specs
         
         // Elements
         $elementsList = [];
-        $qcEbuIoUsed = $specId == "QC.EBU.IO" ? (new Conformance())->ebuItemsUsed() : [];
-        // Items of the checks of the former database
-        $qcEbuIoUsed = $specId == "QC.EBU.IO" ? array_merge($qcEbuIoUsed, (new Checks)->getQcEbuIoItems()) : $qcEbuIoUsed;
+        $qcEbuIoUsed = $specId == "QC.EBU.IO" ? (new ConformanceEbu())->itemsUsed() : [];
         foreach ($spec->elements as $element => $details) {
             $name = $element;
             if ($spec->flags & 1) {
                 $name = str_replace('_', ' ', $element);
             }
             if ($specId == "QC.EBU.IO") {
-                // Item listed if a check or a conformance message uses it
-                if (!in_array($element, $qcEbuIoUsed, true)) {
+                // Item listed if a conformance message uses it
+                if (!in_array((string) $element, $qcEbuIoUsed, true)) {
                     continue;
                 }
-                $name = $element . ' ' . htmlspecialchars((new Conformance())->ebuItem($element)[0]);
+                $name = $element . ' ' . htmlspecialchars((new ConformanceEbu())->item($element)[0]);
             }
             $elementsList[] = '<a href="' . $specId . '/' . $element . '">' . $name . '</a>';
         }
@@ -1140,9 +1127,9 @@ class Specs
             $data [] = [ 'List of conformance messages involving this specification', [ [ null, $messages ] ] ];
         }
         if ($specId == "QC.EBU.IO") {
-            $missing = (new Conformance())->ebuMissingMessages('../');
-            if (!empty($missing)) {
-                $data [] = [ 'List of conformance messages without QC.EBU.IO item found', $missing ];
+            $placeOnly = (new ConformanceEbu())->placeOnlyMessages('../');
+            if (!empty($placeOnly)) {
+                $data [] = [ 'List of conformance messages having no item of their own and no related item', $placeOnly ];
             }
         }
 
@@ -1167,8 +1154,9 @@ class Specs
         if ($spec->flags & 1) {
             $shortName = str_replace('_', ' ', $shortName);
         }
-        if ($specId == "QC.EBU.IO" && (new Conformance())->ebuItem($element->deepLink)) {
-            $shortName = $element->deepLink . ' ' . htmlspecialchars((new Conformance())->ebuItem($element->deepLink)[0]);
+        if ($specId == "QC.EBU.IO" && (new ConformanceEbu())->item($element->deepLink)) {
+            // Text, not HTML: it is the heading of the page
+            $shortName = $element->deepLink . ' ' . (new ConformanceEbu())->item($element->deepLink)[0];
         }
         $data [] = [ 'Name of this element', [ [ null, [ $shortName ] ] ] ] ;
 
@@ -1191,11 +1179,13 @@ class Specs
             $data [] = [ 'List of fields with at least one conformance message', [ [ null, $fieldsList ] ] ] ;
         }
 
-        // Conformance messages of MediaInfo, with the ones of the checks of the former database
-        $messages = $specId == "QC.EBU.IO" ? (new Conformance())->ebuMessages($element->deepLink, $urlPrefix) : [];
-        $messages = array_values(array_unique(array_merge($messages, (new Checks)->getSpecElementChecks($specId, $elementId, $urlPrefix))));
+        // Conformance messages of MediaInfo: reported in or related to a QC.EBU.IO item, or the ones of the checks of the former database
+        if ($specId == "QC.EBU.IO") {
+            return array_merge($data, (new ConformanceEbu())->itemBlocks($element->deepLink, $urlPrefix));
+        }
+        $messages = (new Checks)->getSpecElementChecks($specId, $elementId, $urlPrefix);
         if (!empty($messages)) {
-            $data [] = [ 'List of conformance messages involving this ' . ($specId == "QC.EBU.IO" ? 'item' : 'element'), [ [ null, $messages ] ] ];
+            $data [] = [ 'List of conformance messages involving this element', [ [ null, $messages ] ] ];
         }
         
         return $data;

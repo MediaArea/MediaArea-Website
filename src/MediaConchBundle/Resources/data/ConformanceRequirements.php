@@ -20,6 +20,7 @@ return [
         'Dolby_Atmos_Master_ADM_Profile' => 'v1.1',
         'Dolby_E_ADM_Profile' => 'v1.2',
         'Dolby_E_ADM_Profile_Guide' => 'v1.5',
+        'Dolby_Metadata_Guide' => 'Issue 3 (2005)',
         'Dolby_Vision_Metadata_Levels' => 'web page, 4 December 2026',
         'Dolby_Vision_Profiles_and_Levels' => 'v1.5',
         'Dolby_Vision_Streams_Within_ISOBMFF' => 'v2.7.1',
@@ -32,6 +33,7 @@ return [
         'Harris_NEXIO_LXF' => 'revision 23 (2010)',
         'IBM_Microsoft_RIFF_1.0' => 'August 1991',
         'ISO_IEC_11172-3' => '1993',
+        'ISO_IEC_13818-3' => '1994',
         'ISO_IEC_13818-7' => '2004',
         'ISO_IEC_14496-1' => '2001 with amendments 1 to 8 (2004)',
         'ISO_IEC_14496-12' => '2015',
@@ -1825,6 +1827,8 @@ return [
         'Mxf_Property_Wrong' => [
             [ 'ARD_ZDF_HDF01a', '3.5', 'Property Specifications', 'ARD/ZDF profiles: the table of MXF file properties gives for each property the value required in the file, either one concrete value, a list of permitted values in square brackets, or a range. A file matches the profile only when all the listed properties have such a value.' ],
             [ 'SMPTE_ST_2067-21', '7.2.1.1', 'General', 'IMF Application #2E: the items of the Generic Picture Essence Descriptor are constrained as listed in Table 7 (and the following tables for the RGBA and CDCI descriptors and the JPEG 2000 sub-descriptor), which give the permitted values.' ],
+            [ 'SMPTE_ST_2067-201', '5.9', 'IAB Essence Descriptor Constraints', 'IMF IAB plug-in: when the IAB Essence Descriptor carries an Electro-Spatial Formulation item, its value is 15, the multi-channel mode default.' ],
+            [ 'SMPTE_ST_2067-203', '5.5.1', 'MGA Sound Essence Descriptor constraints', 'IMF MGA S-ADM plug-in (Table 1): when the MGA Sound Essence Descriptor carries an Electro-Spatial Formulation item, its value is 15, the multi-channel mode default.' ],
         ],
         'Mxf_Property_MissingExpected' => [
             [ 'ARD_ZDF_HDF01a', '3.4', 'Handling of Header Metadata', 'ARD/ZDF profiles: an item which is optional in SMPTE ST 377-1 but listed in the table of properties of the profile is present with its right value, at the latest in the Header Metadata of the Footer Partition, and already in the Header Partition when its status is Closed, Complete.' ],
@@ -3265,6 +3269,13 @@ return [
             [ 'ISO_IEC_11172-3', '2.4.2.3', 'Header', 'padding_bit 1 means that the frame has one more slot than the base length, including for the last frame of a file: when the last frame announces padding, its extra slot (1 byte in Layers II and III) is in the file.' ],
             [ 'ISO_IEC_11172-3', '2.4.3.1', 'General', 'The padding bit is 0 for a frame of N slots and 1 for a frame of N+1 slots, N being 12 (Layer I) or 144 (Layers II, III) * bit_rate / sampling_frequency, truncated.' ],
         ],
+        'Mpega_DecoderSpecificInfo_Malformed' => [
+            [ 'ISO_IEC_11172-3', '2.4.2.3', 'Header', 'An MPEG Audio frame header opens with the syncword, the 12 bits 1111 1111 1111; Layer "00" is a reserved value ("11" is Layer I, "10" Layer II, "01" Layer III), and sampling_frequency \'11\' is reserved too.' ],
+        ],
+        'Mpega_objectTypeIndication_NotPermittedID' => [
+            [ 'ISO_IEC_14496-1', 'Table 8', 'ObjectTypeIndication Values', 'objectTypeIndication of the DecoderConfigDescriptor tells which standard the audio stream follows: 0x6B for Audio ISO/IEC 11172-3 (MPEG-1 Audio), 0x69 for Audio ISO/IEC 13818-3 (MPEG-2 Audio).' ],
+            [ 'ISO_IEC_13818-3', '2.4.2.3', 'Header', 'ID of an MPEG Audio frame header is \'1\' for a stream of ISO/IEC 11172-3 (MPEG-1) and \'0\' for the ISO/IEC 13818-3 extension to lower sampling frequencies (16, 22.05 and 24 kHz).' ],
+        ],
         'Riff_BroadcastMetadata_Mismatch' => [
             [ 'ITU-R_BS.2088', '11', 'Generating XML broadcast metadata', 'In BW64, the broadcast metadata of the BWF bext or ubxt chunk (Originator, OriginatorReference, Description, OriginationDate, OriginationTime, TimeReference, CodingHistory, UMID) can be carried as XML in the axml, bxml or sxml chunk, with the XML structure of this clause.' ],
             [ 'ITU-R_BS.2088', '10', 'Compatibility with Recommendation ITU-R BS.1352', 'The axml, bxml or sxml chunk is what BW64 uses for the broadcast metadata which would be in a bext or ubxt chunk of BWF; when a bext or ubxt chunk is read, its content is converted to the corresponding XML.' ],
@@ -3534,6 +3545,10 @@ return [
         ],
         'Usac_PeakLevel_Missing' => [
             [ 'ISO_IEC_23003-4', 'Table I.5', 'Specification of metadata sets', 'Basic Loudness Metadata: in addition to the required program or anchor loudness, the loudnessInfo with drcSetId 0 is recommended to give a peak level, bsTruePeakLevel or bsSamplePeakLevel.' ],
+        ],
+        'Usac_sgpd_NotPermittedRoll' => [
+            [ 'ISO_IEC_23003-3', 'H.1', 'Requirements for signalling of stream access points and roll samples', 'USAC in ISO base media files: frames using AudioPreRoll() (immediate play-out frames) are sync samples; independently decodable frames (usacIndependencyFlag 1), when signalled, use the AudioPreRollEntry of ISO/IEC 14496-12 (grouping type \'prol\'). Sync samples and AudioPreRollEntry members are disjoint sets.' ],
+            [ 'ISO_IEC_14496-12', '10.1.1.1', 'Definition (roll recovery sample groups)', 'AudioRollRecoveryEntry (\'roll\') is for audio streams where every sample is decodable on its own and only the output needs pre-roll; AudioPreRollEntry (\'prol\') is for audio streams where not every sample is a sync sample, decoding starting at a sync sample found after backing up by the pre-roll distance.' ],
         ],
         'Usac_roll_distance_Wrong' => [
             [ 'ISO_IEC_14496-12', '10.1.1.3', 'Semantics (roll recovery sample groups)', 'roll_distance (signed 16 bits) is the number of samples to decode for the output to be correct. A positive value counts samples after the group member, a negative value counts samples before it. 0 is not a valid value: a point needing no roll is a sync sample.' ],
@@ -4071,6 +4086,10 @@ return [
         'Adm_profile_Duplicate' => [
             [ 'ITU-R_BS.2168', '2.1.10', 'profileList sub-element requirements', 'AdvSS Emission profile, profileList: profile, Min Qty 1. No two profile sub-elements shall be identical. One or more profile sub-elements shall conform to clause 2.1.10.1; others may not conform to it.' ],
             [ 'ITU-R_BS.2168', 'Table 48', 'profileList sub-element requirements', 'AdvSS Emission profile, profileList of frameHeader: profile, Min Qty 1. No two profile sub-elements shall be identical. One or more profile sub-elements shall conform to clause 2.1.10.1; others may not conform to it.' ],
+        ],
+        'Adm_ElementValueLength_MoreThan32' => [
+            [ 'Dolby_Metadata_Guide', '5.1', 'Universal Parameters', 'Program Description Text (supported by Dolby E) is an ASCII text field of 32 characters, so a description of the programme (name, source or language) has at most 32 characters.' ],
+            [ 'Dolby_E_ADM_Profile_Guide', 'Table 2', 'AC-3 extended BSI sub-segment to DBMD parameter mapping', 'In the DBMD metadataSegment with ID 3, each ac3Program (one per AC-3 programme of the Dolby E stream, 0 to 7) has a programDescriptionText sub-element that holds the Dolby E parameter program_description_text.' ],
         ],
         'Adm_numIDs_MismatchNumTracks' => [
             [ 'ITU-R_BS.2168', '4.1.5', 'transportTrackFormat attribute and sub-element requirements', 'AdvSS Emission profile, transportTrackFormat: the value of numTracks shall be equal to the value of numIDs. numIDs shall not be set to "0" and shall not be larger than the count of audioTrackUID elements in audioFormatExtended.' ],
@@ -5252,6 +5271,9 @@ return [
         ],
         'Adm_LayerAudioContent_NotReferenced' => [
             [ 'EBU_Tech_3393', '4.2.1', 'Number of audioObjects per Layer', 'EBU ADM Production profile, Layers, audioProgramme rule: the new audioProgramme defined for each new Layer must reference all the audioContents of the same Layer.' ],
+        ],
+        'Adm_TrackCount_NotRecommendedMoreThanMaximum' => [
+            [ 'EBU_Tech_3392', '2.4', 'File-based specific', 'For file-based systems such as BW64, the audio file is recommended to have no more tracks than trackCount, the level dependent maximum of Table 3: 32 tracks at level 1, 64 at level 2, 128 at level 3, no limit at level 4.' ],
         ],
     ],
 ];
