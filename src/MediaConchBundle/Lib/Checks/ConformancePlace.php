@@ -10,11 +10,18 @@ namespace MediaConchBundle\Lib\Checks;
 class ConformancePlace
 {
     /**
-     * Place of a requirement in its specification (HTML), e.g. "clause 5.4 Title" or "Table 22 Title".
+     * Place of a requirement in its specification (HTML), e.g. "clause 5.4 Title" or "Table 22 Title", linked to the
+     * section for an RFC (each section of an RFC has an anchor on the IETF site).
      */
     private function clause($requirement)
     {
-        return htmlspecialchars(trim((preg_match('/^[0-9A-Z][0-9.]*$/', $requirement[1]) ? 'clause ' : '').$requirement[1].' '.$requirement[2]));
+        $html = htmlspecialchars(trim((preg_match('/^[0-9A-Z][0-9.]*$/', $requirement[1]) ? 'clause ' : '').$requirement[1].' '.$requirement[2]));
+        $rfc = [];
+        if (preg_match('/^RFC_(\d+)$/', $requirement[0], $rfc) && preg_match('/^\d+(\.\d+)*$/', $requirement[1])) {
+            return '<a href="//datatracker.ietf.org/doc/html/rfc'.$rfc[1].'#section-'.$requirement[1].'">'.$html.'</a>';
+        }
+
+        return $html;
     }
 
     /**
