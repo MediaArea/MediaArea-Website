@@ -95,6 +95,32 @@ class ChecksControllerTest extends WebTestCase
         $this->assertEquals(1, $crawler->filter('a[href="Mxf"]')->count());
     }
 
+    /**
+     * Item of the place of a message without item of its own: only the places of its format, e.g. not the items of the DCP
+     * and IMF files for an MXF message of the ARD ZDF profiles.
+     */
+    public function testConformanceMessagePlace()
+    {
+        $block = function ($crawler) {
+            return $crawler->filter('section.checks-item')->reduce(function ($node) {
+                return 'QC.EBU.IO Test Item in the EBU QC report of MediaInfo' === $node->filter('h2.checks-title')->text();
+            });
+        };
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/Checks/Mxf_EssenceIndexTable_MissingInHeaderPartition');
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals(1, $block($crawler)->count());
+        $this->assertEquals(1, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO/0020W"]')->count());
+        foreach ([ '0405W', '0404W', '0402W', '0036F', '0006F', '0072F' ] as $itemId) {
+            $this->assertEquals(0, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO/'.$itemId.'"]')->count(), $itemId);
+        }
+        $this->assertEquals(1, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO"]')->count());
+
+        $crawler = $client->request('GET', '/Checks/DcpCpl_EditRate_MismatchMainImage');
+        $this->assertEquals(1, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO/0405W"]')->count());
+        $this->assertEquals(0, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO/0020W"]')->count());
+    }
+
     public function testRequirementTabs()
     {
         $client = static::createClient();
