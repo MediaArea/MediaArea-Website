@@ -218,8 +218,23 @@ return [
         'Oesterreichische_Mediathek' => [
             'Österreichische Mediathek',
             '//www.mediathek.at',
-            // Synchronization, malformed bitstreams and sizes of the boxes, elements and files
-            [ '/^General_(Synchronization|ElementSize|FileSize|Bitstream)_/' ],
+            [
+                // Basic detection of potentially corrupted files: synchronization (lost in MPEG-PS, MPEG-TS and MPEG
+                // Audio), malformed bitstreams, sizes of the boxes, elements and files, values more than what their
+                // element can contain, durations less than expected
+                '/^General_(Synchronization|ElementSize|ElementValue|FileSize|Duration|Bitstream)_/',
+                // AVC/H.264 and AAC in MP4/MOV, HEVC in MP4, AVI/WAV, MPEG-PS, MPEG-TS, raw MPEG Audio including MP3
+                // (MPEG-PS and MPEG-TS have no message of their own yet: their checks are the ones of synchronization
+                // and file size above)
+                '/^(Avc|Aac|Mpeg4|Hevc|Riff|MpegPs|MpegTs|Mpega)_/',
+            ],
+            [],
+        ],
+        'PREFORMA' => [
+            'PREFORMA project',
+            '//cordis.europa.eu/project/id/619568',
+            // Matroska, FFV1 and FLAC
+            [ '/^(Mk|Ffv1|Flac)_/' ],
             [],
         ],
     ],
