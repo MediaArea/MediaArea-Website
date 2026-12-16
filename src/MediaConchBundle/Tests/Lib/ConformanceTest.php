@@ -111,6 +111,34 @@ class ConformanceTest extends TestCase
         $this->assertEquals('Missing', (new Conformance())->problem('Mxf_PartitionPack_MissingInFooterPartition'));
     }
 
+    /**
+     * Item of the place of a message without item of its own, on its page: only the items of the places of its format
+     * (the items related to all the messages of the format in MediaInfoLib), else the item of the stream it is in.
+     */
+    public function testEbuPlaces()
+    {
+        $ebu = new ConformanceEbu();
+        $this->assertEquals([ '0020W' ], $ebu->formatPlaces('Mxf'));
+        $this->assertEquals([ '0405W' ], $ebu->formatPlaces('DcpCpl'));
+        $this->assertEquals([ '0006F' ], $ebu->formatPlaces('Usac'));
+        // No place given for the messages of all formats
+        $this->assertEquals([], $ebu->formatPlaces('General'));
+
+        // An MXF message of the ARD ZDF profiles is not in the items of the DCP and IMF files nor of the streams
+        $lines = implode("\n", $ebu->reportItems('Mxf_EssenceIndexTable_MissingInHeaderPartition'));
+        $this->assertContains('QC.EBU.IO/0020W"', $lines);
+        $this->assertContains('most of the MXF messages', $lines);
+        foreach ([ '0405W', '0404W', '0402W', '0036F', '0006F', '0072F' ] as $itemId) {
+            $this->assertNotContains('QC.EBU.IO/'.$itemId.'"', $lines);
+        }
+        $lines = implode("\n", $ebu->reportItems('DcpCpl_EditRate_MismatchMainImage'));
+        $this->assertContains('QC.EBU.IO/0405W"', $lines);
+        $this->assertNotContains('QC.EBU.IO/0020W"', $lines);
+        // Item of the message for some values of an argument, else the item of the stream (no place given for ADM)
+        $lines = $ebu->reportItems('Adm_ElementCount_LessThanMinimum');
+        $this->assertStringStartsWith('Else: Item of the place of the message: the item of the stream the message is in', end($lines));
+    }
+
     public function testRequirements()
     {
         $data = require __DIR__.'/../../Resources/data/ConformanceRequirements.php';

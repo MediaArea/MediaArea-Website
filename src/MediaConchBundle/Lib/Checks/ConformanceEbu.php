@@ -128,11 +128,24 @@ class ConformanceEbu
     }
 
     /**
-     * Places of each QC.EBU.IO item of place, as text: [ item => "DCP CPL files, IMF CPL files" ].
+     * QC.EBU.IO items of the places of the messages of a format (e.g. "Mxf"): the items MediaInfoLib relates to all the
+     * messages of the format which are items of a place, MediaInfoLib saying that most of these messages are in them
+     * (EBUQC_RELATED_FORMAT lines); none when it gives none (e.g. for the messages of all formats).
      */
-    public function placeNames()
+    public function formatPlaces($format)
     {
-        $kinds = [ 'General' => 'files of the other formats', 'Video' => 'video streams', 'Audio' => 'audio streams', 'Text' => 'text streams', 'Image' => 'image streams' ];
+        $formats = $this->catalog('ebuRelatedFormats');
+
+        return array_values(array_intersect(isset($formats[$format]) ? $formats[$format] : [], array_column($this->catalog('ebuPlaces'), 2)));
+    }
+
+    /**
+     * Places of each QC.EBU.IO item of place, as text: [ item => "DCP CPL files, IMF CPL files" ]; $file is the name of
+     * the place of the General stream of the files of the formats without place of their own.
+     */
+    public function placeNames($file = 'files of the other formats')
+    {
+        $kinds = [ 'General' => $file, 'Video' => 'video streams', 'Audio' => 'audio streams', 'Text' => 'text streams', 'Image' => 'image streams' ];
         $names = [];
         foreach ($this->catalog('ebuPlaces') as list($placeKind, $placeFormat, $itemId)) {
             $name = isset($kinds[$placeKind]) ? $kinds[$placeKind] : $placeKind;
@@ -145,16 +158,26 @@ class ConformanceEbu
     }
 
     /**
-     * Sentence about the items of the places, HTML.
+     * Sentence about the items of the places, HTML: all of them, or for a message of a format, only the items of the
+     * places of this format when MediaInfoLib gives them (else the item depends only on the stream the message is in).
      */
-    private function placesSentence($urlPrefix)
+    private function placesSentence($urlPrefix, $format = null)
     {
+        $names = null === $format ? $this->placeNames() : $this->placeNames('the file');
+        $itemIds = null === $format ? array_keys($names) : $this->formatPlaces($format);
         $places = [];
-        foreach ($this->placeNames() as $itemId => $names) {
-            $places[] = $this->link($itemId, $urlPrefix).' ('.htmlspecialchars($names).')';
+        foreach ($itemIds as $itemId) {
+            $places[] = $this->link((string) $itemId, $urlPrefix).' ('.htmlspecialchars($names[$itemId]).')';
+        }
+        if (null === $format) {
+            return 'Item of the place of the message: '.implode(', ', $places).'. The messages of the other and menu streams (e.g. time codes) are in the item of the file.';
+        }
+        $stream = 'the item of the stream the message is in (<a href="'.$urlPrefix.'Specs/QC.EBU.IO">items of the places</a>), the one of the file for the other and menu streams (e.g. time codes).';
+        if (empty($places)) {
+            return 'Item of the place of the message: '.$stream;
         }
 
-        return 'Item of the place of the message: '.implode(', ', $places).'. The messages of the other and menu streams (e.g. time codes) are in the item of the file.';
+        return 'Item of the place of the message: '.implode(', ', $places).' for most of the '.htmlspecialchars((new Conformance())->formatName($format)).' messages, else '.$stream;
     }
 
     /**
@@ -171,7 +194,9 @@ class ConformanceEbu
             $lines[] = $when.$this->link($itemId, '../').($isAdm ? ', for an audio stream with ADM metadata' : '');
         }
         if (!$isFixed) {
-            $lines[] = (empty($lines) ? '' : 'Else: ').$this->placesSentence('../');
+            // Item of the place: only the items MediaInfoLib gives for the places of the format of the message, not the
+            // items of all the places (e.g. of a DCP or IMF CPL for an MXF message)
+            $lines[] = (empty($lines) ? '' : 'Else: ').$this->placesSentence('../', (new Conformance())->formatOf($identifier));
         }
 
         return $lines;
