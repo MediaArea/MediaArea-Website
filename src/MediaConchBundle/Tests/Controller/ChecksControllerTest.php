@@ -43,6 +43,7 @@ class ChecksControllerTest extends WebTestCase
             ['/Severities/Info', 'Info', ['Severities']],
             ['/ChecksSponsors', 'Sponsors', []],
             ['/ChecksSponsors/Oesterreichische_Mediathek', 'Österreichische Mediathek', ['Sponsors']],
+            ['/ChecksSponsors/PREFORMA', 'PREFORMA project', ['Sponsors']],
             ['/ChecksSponsors/Anonymous', 'Anonymous', ['Sponsors']],
             // Conformance messages of MediaInfo
             ['/Checks/Mxf', 'MXF conformance messages', ['Checks']],

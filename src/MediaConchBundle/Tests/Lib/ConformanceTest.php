@@ -180,12 +180,20 @@ class ConformanceTest extends TestCase
         $this->assertEquals([ 'EBU' ], $conformance->sponsors('Adm_audioObject_NotPermittedBothReferences'));
         $this->assertEquals([ 'Oesterreichische_Mediathek' ], $conformance->sponsors('General_Synchronization_Lost'));
         $this->assertEquals([ 'Oesterreichische_Mediathek' ], $conformance->sponsors('General_Bitstream_Malformed'));
+        $this->assertEquals([ 'Oesterreichische_Mediathek' ], $conformance->sponsors('General_ElementValue_MoreThanPermitted'));
+        $this->assertEquals([ 'Oesterreichische_Mediathek' ], $conformance->sponsors('Avc_AVCProfileIndication_MismatchProfileIdc'));
+        $this->assertEquals([ 'Oesterreichische_Mediathek' ], $conformance->sponsors('Mpega_PaddingBit_Wrong'));
+        $this->assertEquals([ 'Anonymous' ], $conformance->sponsors('General_FileExtension_NotExpected'));
+        $this->assertEquals([ 'Anonymous' ], $conformance->sponsors('Usac_Bitstream_Malformed'));
+        $this->assertEquals([ 'PREFORMA' ], $conformance->sponsors('Ffv1_slice_crc_parity_Wrong'));
+        $this->assertEquals([ 'PREFORMA' ], $conformance->sponsors('Mk_StringElement_NotPermittedCharacters'));
         $this->assertEquals([ 'Anonymous' ], $conformance->sponsors('DcpAm_VolumeCount_Wrong'));
         $this->assertEquals('Österreichische Mediathek', $conformance->sponsorName('Oesterreichische_Mediathek'));
+        $this->assertEquals('PREFORMA project', $conformance->sponsorName('PREFORMA'));
         $this->assertNull($conformance->listSponsorInfo('Unknown'));
         // Every message is on the page of a sponsor
         $count = 0;
-        foreach ([ 'Dolby', 'EBU', 'Oesterreichische_Mediathek', 'Anonymous' ] as $sponsorId) {
+        foreach ([ 'Dolby', 'EBU', 'Oesterreichische_Mediathek', 'PREFORMA', 'Anonymous' ] as $sponsorId) {
             foreach ($conformance->listSponsorInfo($sponsorId)[2][1] as $group) {
                 $count += count($group[1]);
             }
