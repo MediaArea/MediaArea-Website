@@ -440,10 +440,10 @@ $GLOBALS['dbSpecs'] =
     'QC.EBU.IO' => new Spec(
         null,
         null,
-        'QC.EBU.IO basically is a database of definitions of Quality Control tests for audio-visual material. It also hosts reference and example test material (audio and/or video sequences)',
+        'EBU Quality Control test definitions',
         false,
         '//qc.ebu.io',
-        'The tests are used by media companies to verify content, for example when exchanging material with other parties, or when migrating archives.<br><br>The QC.EBU.IO collection functions as an industry reference and helps ensure different QC tool implementations give comparable results for the same Tests. This is important, as providers and users of audiovisual material may not use the same QC product. It also helps educate media staff on what can go wrong with material/what errors to look for.<br><br>Besides hosting the collection of existing QC Test Definitions, QC.EBU.IO is also used as an authoring tool to create new QC Test definitions. This is a collaborative effort, taking place in the EBU QC Group.',
+        'QC.EBU.IO basically is a database of definitions of Quality Control tests for audio-visual material. It also hosts reference and example test material (audio and/or video sequences).<br><br>The tests are used by media companies to verify content, for example when exchanging material with other parties, or when migrating archives.<br><br>The QC.EBU.IO collection functions as an industry reference and helps ensure different QC tool implementations give comparable results for the same Tests. This is important, as providers and users of audiovisual material may not use the same QC product. It also helps educate media staff on what can go wrong with material/what errors to look for.<br><br>Besides hosting the collection of existing QC Test Definitions, QC.EBU.IO is also used as an authoring tool to create new QC Test definitions. This is a collaborative effort, taking place in the EBU QC Group.',
         [],
         1
     ),
@@ -917,7 +917,7 @@ $GLOBALS['dbSpecs'] =
     'Dolby_Atmos_Master_ADM_Profile' => new Spec(
         " v1.1",
         null,
-        'This documentation specifies requirements, recommendations, and constraints for the Dolby Atmos Master ADM Profile',
+        null,
         false,
         '//professionalsupport.dolby.com/s/article/Dolby-Atmos-ADM-Profile-specification',
         'This documentation specifies a required subset of ADM to define a Dolby Atmos master ADM profile. The profile is intended to support easier use and implementation of ADM and ensure interoperability among ADM-capable systems ingesting or outputting Dolby Atmos content. Check <a href="./ITU-R_BS.2076">ITU-R BS.2076 (ADM)</a> page for the list of checked elements.',
@@ -1046,17 +1046,49 @@ ksort($GLOBALS['dbSpecs']['QC.EBU.IO']->elements);
  */
 class Specs
 {
+    /**
+     * Families of the specifications, a tab each in the list of the specifications: name => pattern of the identifiers,
+     * in the order of the tabs; the other specifications are in the last tab, "Other"
+     */
+    const FAMILIES = [
+        'ARD/ZDF' => '/^ARD_ZDF_/',
+        'Dolby' => '/^Dolby_/',
+        'EBU' => '/^(EBU_|QC\.EBU\.IO$)/',
+        'ETSI' => '/^ETSI_/',
+        'IETF' => '/^RFC_/',
+        'ISO/IEC' => '/^ISO_IEC_/',
+        'ITU' => '/^ITU-[RT]_/',
+        'SMPTE' => '/^SMPTE_/',
+    ];
+
     public static function listSpecs()
     {
         global $dbSpecs;
-        
-        // List
-        foreach ($dbSpecs as $specId => $spec) {
-            $list[] = '<a href="Specs/' . $specId . '">' . str_replace('_', ' ', $specId) . '</a>' . ($spec->shortName ? (': ' . $spec->shortName) : '');
+
+        // In alphabetical order, the numbers by their value (e.g. ISO/IEC 14496-3 before ISO/IEC 14496-12), with a tab per family
+        $specIds = array_keys($dbSpecs);
+        natcasesort($specIds);
+        $list = [];
+        $tabs = array_fill_keys(array_keys(self::FAMILIES), []) + [ 'Other' => [] ];
+        foreach ($specIds as $specId) {
+            // Named by the short name, else by the full name (e.g. the ARD/ZDF profiles)
+            $name = $dbSpecs[$specId]->shortName ?: $dbSpecs[$specId]->longName;
+            $line = '<a href="Specs/' . $specId . '">' . str_replace('_', ' ', $specId) . '</a>' . ($name ? (': ' . $name) : '');
+            $list[] = $line;
+            $family = 'Other';
+            foreach (self::FAMILIES as $name => $pattern) {
+                if (preg_match($pattern, $specId)) {
+                    $family = $name;
+                    break;
+                }
+            }
+            $tabs[$family][] = $line;
         }
-        $data [] = [ 'List of specifications with at least 1 test supported', [ [ null, $list ] ] ];
-        
-        return $data;
+        $tabs = array_map(function ($lines) {
+            return [ [ null, $lines ] ];
+        }, array_filter($tabs));
+
+        return [ [ 'List of specifications with at least 1 test supported', [ [ null, $list ] ], $tabs ] ];
     }
 
     public static function listSpecInfo($specId)

@@ -117,6 +117,48 @@ class ChecksControllerTest extends WebTestCase
         $this->assertNotContains('Elements of the specifications', $crawler->filter('body')->text());
     }
 
+    public function testSpecsTabs()
+    {
+        $client = static::createClient();
+        // The specifications in a tab per family, in alphabetical order with the numbers by their value
+        $crawler = $client->request('GET', '/Specs');
+        $tabs = $crawler->filter('div.checks-tabs > label.checks-tab');
+        $names = $tabs->each(function ($node) {
+            return preg_replace('/\s+\d+$/', '', trim($node->text()));
+        });
+        $this->assertEquals(['ARD/ZDF', 'Dolby', 'EBU', 'ETSI', 'IETF', 'ISO/IEC', 'ITU', 'SMPTE', 'Other'], $names);
+        $panes = $crawler->filter('div.checks-tabs > div.checks-pane');
+        $this->assertEquals($tabs->count(), $panes->count());
+        $this->assertEquals(1, $crawler->filter('div.checks-tabs > input[checked]')->count());
+        // The count of a tab is its number of specifications
+        $panes->each(function ($pane, $i) use ($tabs) {
+            $this->assertEquals($pane->filter('a[href^="Specs/"]')->count(), (int) $tabs->eq($i)->filter('span.checks-tab-count')->text());
+        });
+        $pane = function ($name) use ($names, $panes) {
+            return $panes->eq(array_search($name, $names, true));
+        };
+        $iso = $pane('ISO/IEC')->text();
+        $this->assertLessThan(strpos($iso, 'ISO IEC 14496-12'), strpos($iso, 'ISO IEC 14496-3'));
+        $smpte = $pane('SMPTE')->text();
+        $this->assertLessThan(strpos($smpte, 'SMPTE ST 326'), strpos($smpte, 'SMPTE ST 12-1'));
+        $this->assertLessThan(strpos($smpte, 'SMPTE ST 2001-1'), strpos($smpte, 'SMPTE ST 326'));
+        $this->assertEquals(1, $pane('Dolby')->filter('a[href="Specs/Dolby_Vision_Metadata_Levels"]')->count());
+        $this->assertEquals(1, $pane('ARD/ZDF')->filter('a[href="Specs/ARD_ZDF_HDF01a"]')->count());
+        $this->assertEquals(1, $pane('Other')->filter('a[href="Specs/Apple_QuickTime_File_Format"]')->count());
+        $this->assertEquals(0, $pane('Other')->filter('a[href^="Specs/Dolby_"], a[href^="Specs/ARD_ZDF_"], a[href^="Specs/SMPTE_"]')->count());
+        // Each specification is named after its identifier, by its short name else by its full name, never by a
+        // description; the identifier of Dolby Atmos Master ADM Profile is its name
+        $lines = $panes->filter('div.checks-line')->each(function ($line) {
+            return trim($line->text());
+        });
+        $this->assertEquals(['Dolby Atmos Master ADM Profile'], array_values(array_filter($lines, function ($line) {
+            return strpos($line, ': ') === false;
+        })));
+        $this->assertContains('SMPTE ST 377-4: MXF MCA', $lines);
+        $this->assertContains('ARD ZDF HDF01a: ARD/ZDF MXF Profile with XDCAM HD422, 1080i/25 and 8 mono AES3 audio tracks', $lines);
+        $this->assertContains('QC.EBU.IO: EBU Quality Control test definitions', $lines);
+    }
+
     public function testConformanceMessageRequirements()
     {
         $client = static::createClient();

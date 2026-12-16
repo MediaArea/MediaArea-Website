@@ -27,8 +27,12 @@
     {% set tabsId = 'checks-tabs-' ~ loop.index %}
     <div class="checks-tabs">
         {% for name, list in item[2] %}
+        {# Count of the tab: its groups having a title (e.g. the requirements, after the line of their specification), else
+           its lines (e.g. the specifications of a family) #}
+        {% set titled = list|filter(group => group is not null and group[0] is not null)|length %}
+        {% set count = titled ?: list|reduce((total, group) => total + (group is null ? 0 : group[1]|default([])|length), 0) %}
         <input type="radio" class="checks-tab-input" name="{{ tabsId }}" id="{{ tabsId }}-{{ loop.index }}"{{ loop.first ? ' checked' }}>
-        <label class="checks-tab" for="{{ tabsId }}-{{ loop.index }}">{{ name }} <span class="checks-tab-count">{{ item[1]|length ? list|length - 1 : '' }}</span></label>
+        <label class="checks-tab" for="{{ tabsId }}-{{ loop.index }}">{{ name }} <span class="checks-tab-count">{{ count }}</span></label>
         <div class="checks-pane">
             {{ checks.groups(list) }}
         </div>
