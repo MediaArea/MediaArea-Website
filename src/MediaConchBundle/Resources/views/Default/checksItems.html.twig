@@ -17,13 +17,19 @@
     {% endfor %}
 {% endmacro %}
 {% import _self as checks %}
+{# Names of the tabs in the addresses, for a link to a tab (e.g. Specs#EBU): the name of the tab with underscores for its
+   spaces and slashes (e.g. ISO_IEC, or EBU_Tech_3393 as the specification), unique in the page #}
+{% set anchors = [] %}
 {% for item in items %}
 {% set isList = item[0] starts with 'List of' %}
 <section class="checks-item{{ isList ? ' checks-item-list' }}">
     <h2 class="checks-title">{{ item[0]|raw }}</h2>
     {% if item[2]|default([]) is not empty %}
     {# A long list from several specifications: one tab per specification, [ name => groups ]. The tabs are made by the
-       style sheet only (a radio button, its label then its pane, per tab), so a browser without style sheet shows everything #}
+       style sheet only (a radio button, its label then its pane, per tab), so a browser without style sheet shows everything;
+       the script of the page (checks.html.twig) shows the tab named in the address and puts the tab chosen in the address.
+       The target of a link to a tab is an empty element before its radio button: a target gets the focus if it can, a
+       radio button with the focus would take the keys used to scroll the page #}
     {% set tabsId = 'checks-tabs-' ~ loop.index %}
     <div class="checks-tabs">
         {% for name, list in item[2] %}
@@ -31,8 +37,12 @@
            its lines (e.g. the specifications of a family) #}
         {% set titled = list|filter(group => group is not null and group[0] is not null)|length %}
         {% set count = titled ?: list|reduce((total, group) => total + (group is null ? 0 : group[1]|default([])|length), 0) %}
-        <input type="radio" class="checks-tab-input" name="{{ tabsId }}" id="{{ tabsId }}-{{ loop.index }}"{{ loop.first ? ' checked' }}>
-        <label class="checks-tab" for="{{ tabsId }}-{{ loop.index }}">{{ name }} <span class="checks-tab-count">{{ count }}</span></label>
+        {% set anchor = name|replace({' ': '_', '/': '_'}) %}
+        {% set anchor = anchor in anchors ? tabsId ~ '-' ~ loop.index : anchor %}
+        {% set anchors = anchors|merge([anchor]) %}
+        <span class="checks-tab-anchor" id="{{ anchor }}"></span>
+        <input type="radio" class="checks-tab-input" name="{{ tabsId }}" id="checks-tab-{{ anchor }}"{{ loop.first ? ' checked' }}>
+        <label class="checks-tab" for="checks-tab-{{ anchor }}">{{ name }} <span class="checks-tab-count">{{ count }}</span></label>
         <div class="checks-pane">
             {{ checks.groups(list) }}
         </div>

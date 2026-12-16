@@ -5,6 +5,7 @@ namespace MediaConchBundle\Tests\Controller;
 use MediaConchBundle\Lib\Checks\Checks;
 use MediaConchBundle\Lib\Checks\Conformance;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 class ChecksControllerTest extends WebTestCase
 {
@@ -170,6 +171,35 @@ class ChecksControllerTest extends WebTestCase
         $this->assertEquals(1, $first->filter('a[href="../Specs/ITU-R_BS.2076"]')->count());
         $this->assertContains('Elements the message is about', $first->text());
         $this->assertNotContains('Elements of the specifications', $crawler->filter('body')->text());
+        // A tab has the identifier of its specification, for a link to it (e.g. Checks/Adm_Attribute_Missing#EBU_Tech_3393)
+        $this->assertEquals('ITU-R_BS.2076', $crawler->filter('div.checks-tabs > span.checks-tab-anchor')->first()->attr('id'));
+        $this->assertContains('EBU Tech 3393', $crawler->filter('div.checks-tabs > label[for="checks-tab-EBU_Tech_3393"]')->text());
+    }
+
+    public function testTabAnchors()
+    {
+        // The name of a tab in the address is its name with underscores for its spaces and slashes, unique in the page:
+        // not the name for a tab of the same name in another block; it is the identifier of the target of the links to the
+        // tab, before the radio button and its label
+        static::bootKernel();
+        $html = static::$kernel->getContainer()->get('twig')->render('@MediaConch/Default/checksItems.html.twig', ['items' => [
+            ['List of A', [], ['ISO/IEC' => [[null, ['a']]], 'EBU Tech 3393' => [[null, ['b']]]]],
+            ['List of B', [], ['ISO/IEC' => [[null, ['c']]]]],
+        ]]);
+        $crawler = new Crawler($html);
+        $anchors = ['ISO_IEC', 'EBU_Tech_3393', 'checks-tabs-2-1'];
+        $this->assertEquals($anchors, $crawler->filter('span.checks-tab-anchor')->each(function ($node) {
+            return $node->attr('id');
+        }));
+        $inputs = array_map(function ($anchor) {
+            return 'checks-tab-'.$anchor;
+        }, $anchors);
+        $this->assertEquals($inputs, $crawler->filter('span.checks-tab-anchor + input.checks-tab-input')->each(function ($node) {
+            return $node->attr('id');
+        }));
+        $this->assertEquals($inputs, $crawler->filter('input.checks-tab-input + label.checks-tab')->each(function ($node) {
+            return $node->attr('for');
+        }));
     }
 
     public function testSpecsTabs()
@@ -182,6 +212,24 @@ class ChecksControllerTest extends WebTestCase
             return preg_replace('/\s+\d+$/', '', trim($node->text()));
         });
         $this->assertEquals(['ARD/ZDF', 'Dolby', 'EBU', 'ETSI', 'IETF', 'ISO/IEC', 'ITU', 'SMPTE', 'Other'], $names);
+        // A tab has its name in the address, with underscores for the slashes, for a link to it (e.g. Specs#EBU), and the
+        // script of the page shows the tab named in the address
+        $anchors = $crawler->filter('div.checks-tabs > span.checks-tab-anchor')->each(function ($node) {
+            return $node->attr('id');
+        });
+        $this->assertEquals(['ARD_ZDF', 'Dolby', 'EBU', 'ETSI', 'IETF', 'ISO_IEC', 'ITU', 'SMPTE', 'Other'], $anchors);
+        $ids = $crawler->filter('div.checks-tabs > input.checks-tab-input')->each(function ($node) {
+            return $node->attr('id');
+        });
+        $this->assertEquals(array_map(function ($anchor) {
+            return 'checks-tab-'.$anchor;
+        }, $anchors), $ids);
+        $this->assertEquals($ids, $tabs->each(function ($node) {
+            return $node->attr('for');
+        }));
+        $this->assertEquals(1, $crawler->filter('script')->reduce(function ($node) {
+            return false !== strpos($node->text(), 'checks-tab-input');
+        })->count());
         $panes = $crawler->filter('div.checks-tabs > div.checks-pane');
         $this->assertEquals($tabs->count(), $panes->count());
         $this->assertEquals(1, $crawler->filter('div.checks-tabs > input[checked]')->count());

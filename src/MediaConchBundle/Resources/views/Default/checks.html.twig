@@ -36,4 +36,58 @@
     <h1 class="checks-heading">{{ heading }}</h1>
     {% include '@MediaConch/Default/checksItems.html.twig' with { 'items': skipFirst ? items|slice(1) : items } %}
 </div>
+{# Script right after the tabs, not in the javascripts block (after the scripts of the site): a tab chosen while those load
+   would be changed back by it #}
+<script>
+// Links to a tab (checksItems.html.twig): the tab named in the address is shown (e.g. Specs#EBU, also with spaces or
+// slashes as in its name and in any case, e.g. Specs#iso/iec), the first tabs without name in the address (e.g. back to
+// the address without name), and the tab chosen is put in the address
+(function () {
+    var prefix = 'checks-tab-'; // Of the identifier of the radio button of a tab, before the name of the tab
+    var key = function (text) {
+        return text.replace(/[\s\/]/g, '_').toLowerCase();
+    };
+    var show = function () {
+        var fragment = window.location.hash.slice(1);
+        var i;
+        if (!fragment) {
+            var inputs = document.querySelectorAll('.checks-tab-input');
+            for (i = 0; i < inputs.length; i++) {
+                if (inputs[i].defaultChecked) {
+                    inputs[i].checked = true;
+                }
+            }
+            return;
+        }
+        var name;
+        try {
+            name = key(decodeURIComponent(fragment));
+        } catch (e) {
+            return;
+        }
+        var anchors = document.querySelectorAll('.checks-tab-anchor');
+        for (i = 0; i < anchors.length; i++) {
+            if (key(anchors[i].id) === name) {
+                document.getElementById(prefix + anchors[i].id).checked = true;
+                if (anchors[i].id !== fragment) {
+                    // Not found by the browser: navigation to the exact name in place of this one, as with a link to it
+                    window.location.replace('#' + anchors[i].id);
+                }
+                return;
+            }
+        }
+    };
+    show();
+    window.addEventListener('hashchange', show);
+    document.addEventListener('change', function (event) {
+        var input = event.target;
+        if (input.classList.contains('checks-tab-input')) {
+            window.history.replaceState(null, '', '#' + input.id.slice(prefix.length));
+            // The label of the tab chosen is shown, e.g. after a key: the browser shows the radio button, which has the
+            // focus, and it is at the end of the row above for a label starting a row
+            input.nextElementSibling.scrollIntoView({ block: 'nearest' });
+        }
+    });
+})();
+</script>
 {% endblock %}
