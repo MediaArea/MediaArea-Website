@@ -108,7 +108,26 @@ class ConformanceTest extends TestCase
             $conformance->arguments('Adm_ElementCount_MoreThanMaximum', 'Some Profile: audioObject element count is not permitted (actual 127)')
         );
         $this->assertEquals('NotConstant', (new Conformance())->problem('Mxf_PartitionPackKAGSize_NotConstant'));
-        $this->assertEquals('Missing', (new Conformance())->problem('Mxf_PartitionPack_MissingInFooterPartition'));
+        // The longest problem starting the last part of the identifier as whole words, e.g. about the place of an item
+        $this->assertEquals('MissingIn', (new Conformance())->problem('Mxf_PartitionPack_MissingInFooterPartition'));
+        $this->assertEquals('MissingAt', (new Conformance())->problem('Mxf_FooterPartition_MissingAtRandomIndexPackOffset'));
+        $this->assertEquals('PresentIn', (new Conformance())->problem('Mxf_EssenceIndexTable_PresentInHeaderPartition'));
+        $this->assertEquals('WrongPosition', (new Conformance())->problem('Mxf_PrimerPack_WrongPosition'));
+        $this->assertEquals('Wrong', (new Conformance())->problem('Mxf_KAGSize_Wrong'));
+        $this->assertEquals('Present', (new Conformance())->problem('Mxf_DisplayF2Offset_PresentWithProgressive'));
+        $this->assertEquals('Missing', (new Conformance())->problem('Mxf_PartitionPack_MissingIndex'));
+    }
+
+    /**
+     * Sentence of a message as text, the heading of its page: "<" and ">" kept, arguments shown as "(name)".
+     */
+    public function testSentenceText()
+    {
+        $conformance = new Conformance();
+        $this->assertEquals('<bxml> RIFF Chunk referenced by the Sound Track is not permitted', $conformance->sentenceText('Mxf_bxmlRIFFChunk_NotPermitted'));
+        $this->assertEquals('coordinate=="(coordinate)" element is not present', $conformance->sentenceText('Adm_coordinate_Missing'));
+        $this->assertEquals('Video bitstream field (name) is not permitted', $conformance->sentenceText('Mxf_VideoBitstreamField_Wrong'));
+        $this->assertEquals('[More conformance errors...]', $conformance->sentenceText('General_Messages_MoreThanLimit'));
     }
 
     /**
@@ -127,7 +146,7 @@ class ConformanceTest extends TestCase
         // An MXF message of the ARD ZDF profiles is not in the items of the DCP and IMF files nor of the streams
         $lines = implode("\n", $ebu->reportItems('Mxf_EssenceIndexTable_MissingInHeaderPartition'));
         $this->assertContains('QC.EBU.IO/0020W"', $lines);
-        $this->assertContains('most of the MXF messages', $lines);
+        $this->assertContains('like most of the messages of this format', $lines);
         foreach ([ '0405W', '0404W', '0402W', '0036F', '0006F', '0072F' ] as $itemId) {
             $this->assertNotContains('QC.EBU.IO/'.$itemId.'"', $lines);
         }
@@ -136,7 +155,18 @@ class ConformanceTest extends TestCase
         $this->assertNotContains('QC.EBU.IO/0020W"', $lines);
         // Item of the message for some values of an argument, else the item of the stream (no place given for ADM)
         $lines = $ebu->reportItems('Adm_ElementCount_LessThanMinimum');
-        $this->assertStringStartsWith('Else: Item of the place of the message: the item of the stream the message is in', end($lines));
+        $this->assertStringStartsWith('Else: the item of the stream MediaInfo puts the message in', end($lines));
+
+        // MediaInfo does not cite a related item of a place when it reports the message in it
+        $lines = $ebu->relatedLines('Mxf_EssenceIndexTable_MissingInHeaderPartition', '../');
+        $this->assertStringEndsWith('Apart from the items of a place, most of them compare a value with a value expected by the user.', $lines[0]);
+        $this->assertStringEndsWith(', item of a place, cited only when MediaInfo reports the message in another item', $lines[1]);
+        $this->assertContains('QC.EBU.IO/0020W"', $lines[1]);
+        $this->assertContains('<a href="../Specs/QC.EBU.IO/0064W">0064W Index Table Location</a>', $lines);
+        // Only an item of a place: no item compares a value with a value expected by the user
+        $lines = $ebu->relatedLines('DcpCpl_Id_MismatchAssetMap', '../');
+        $this->assertStringEndsWith('in its EBU QC report.', $lines[0]);
+        $this->assertCount(2, $lines);
     }
 
     public function testRequirements()
@@ -205,6 +235,9 @@ class ConformanceTest extends TestCase
     {
         $this->assertEquals('<code>(name)</code> is &lt;= <code>(max)</code>', (new Conformance())->html('{name} is <= {max:04X}'));
         $this->assertEquals('count: <code>(count)</code> <code>(count_percent)</code>%', (new Conformance())->html('count: {count}[? {count_percent}%]'));
+        // Brackets which are not the marks of an optional part are text
+        $this->assertEquals('expected: [1..<code>(levels_max)</code>]', (new Conformance())->html('expected: [1..{levels_max}]'));
+        $this->assertEquals('[More conformance errors...]', (new Conformance())->html('[More conformance errors...]'));
     }
 
     /**

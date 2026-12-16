@@ -47,7 +47,10 @@ class ChecksControllerTest extends WebTestCase
             ['/ChecksSponsors/Anonymous', 'Anonymous', ['Sponsors']],
             // Conformance messages of MediaInfo
             ['/Checks/Mxf', 'MXF conformance messages', ['Checks']],
-            ['/Checks/Mxf_PrimerPack_WrongPosition', 'Mxf_PrimerPack_WrongPosition', ['Checks']],
+            // Heading of a message: its sentence, with "<" and ">" and with the arguments shown as "(name)"
+            ['/Checks/Mxf_PrimerPack_WrongPosition', 'Header Metadata does not start with the Primer Pack', ['Checks']],
+            ['/Checks/Mxf_bxmlRIFFChunk_NotPermitted', '<bxml> RIFF Chunk referenced by the Sound Track is not permitted', ['Checks']],
+            ['/Checks/Usac_drcSetEffect_MissingInAllDRC', '(name) is not present in any DRC', ['Checks']],
             ['/Specs/SMPTE_ST_377-4', 'SMPTE ST 377-4 (MXF MCA)', ['Specifications']],
             ['/Specs/QC.EBU.IO/0020W', '0020W Wrapper Format Structure', ['Specifications', 'QC.EBU.IO']],
         ];
@@ -81,13 +84,16 @@ class ChecksControllerTest extends WebTestCase
             return $node->text();
         });
 
-        $this->assertContains('Description of the issue', $titles);
+        // The sentence of the message is the heading of the page, the identifier is only in the URL
+        $this->assertEquals('MCAContent is not in the controlled vocabulary', $crawler->filter('h1.checks-heading')->text());
+        $this->assertEquals('MCAContent is not in the controlled vocabulary - MediaConch', $crawler->filter('title')->text());
+        $this->assertNotContains('Mxf_MCAContent_NotExpected', $crawler->filter('div.checks-page')->text());
+        $this->assertNotContains('Description of the issue', $titles);
         $this->assertContains('Explanation', $titles);
         $this->assertContains('Requirements of the specifications', $titles);
         $this->assertContains('Other specifications', $titles);
         $this->assertContains('QC.EBU.IO Test Item in the EBU QC report of MediaInfo', $titles);
         $this->assertContains('Related QC.EBU.IO Test Items', $titles);
-        $this->assertContains('MCAContent is not in the controlled vocabulary', $crawler->filter('section.checks-item')->first()->text());
         $this->assertEquals(1, $crawler->filter('a[href="../Specs/SMPTE_ST_377-4"]')->count());
         // A short list of requirements has no tab
         $this->assertEquals(0, $crawler->filter('div.checks-tabs')->count());
@@ -116,10 +122,32 @@ class ChecksControllerTest extends WebTestCase
             $this->assertEquals(0, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO/'.$itemId.'"]')->count(), $itemId);
         }
         $this->assertEquals(1, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO"]')->count());
+        $this->assertContains('0020W Wrapper Format Structure (the file), like most of the messages of this format.', $block($crawler)->text());
+
+        // Related items: MediaInfo does not cite the item of a place when it reports the message in it
+        $lines = function ($crawler, $title) {
+            return $crawler->filter('section.checks-item')->reduce(function ($node) use ($title) {
+                return $title === $node->filter('h2.checks-title')->text();
+            })->filter('div.checks-line')->each(function ($node) {
+                return trim($node->text());
+            });
+        };
+        $related = $lines($crawler, 'Related QC.EBU.IO Test Items');
+        $this->assertContains('0020W Wrapper Format Structure, item of a place, cited only when MediaInfo reports the message in another item', $related);
+        $this->assertContains('0064W Index Table Location', $related);
+        $this->assertContains('Apart from the items of a place, most of them compare a value with a value expected by the user.', $related[0]);
+        // The item may be in the file but somewhere else
+        $this->assertEquals([ 'Fix the tool which created the file so it writes this item where the specification requires or recommends it, then create the file again.' ], $lines($crawler, 'Possible solution/action'));
 
         $crawler = $client->request('GET', '/Checks/DcpCpl_EditRate_MismatchMainImage');
         $this->assertEquals(1, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO/0405W"]')->count());
         $this->assertEquals(0, $block($crawler)->filter('a[href="../Specs/QC.EBU.IO/0020W"]')->count());
+
+        // Only the item of a place as related item: no item compares a value with a value expected by the user
+        $crawler = $client->request('GET', '/Checks/DcpCpl_Id_MismatchAssetMap');
+        $related = $lines($crawler, 'Related QC.EBU.IO Test Items');
+        $this->assertEquals('0405W CPL Validation, item of a place, cited only when MediaInfo reports the message in another item', end($related));
+        $this->assertNotContains('expected by the user', $related[0]);
     }
 
     public function testRequirementTabs()
@@ -242,6 +270,12 @@ class ChecksControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0020W');
         $this->assertContains('Use of this item by MediaInfo', $titles($crawler));
         $this->assertGreaterThan(0, $crawler->filter('section.checks-item a[href="../../Specs/QC.EBU.IO"]')->count());
+        // The item of the place of a file also has the messages of its other and menu streams, not the item of a stream
+        $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0405W');
+        $this->assertContains('with the messages of their other and menu streams', $crawler->filter('body')->text());
+        $crawler = $client->request('GET', '/Specs/QC.EBU.IO/0036F');
+        $this->assertContains('MediaInfo reports in this item the messages of the video streams', $crawler->filter('body')->text());
+        $this->assertNotContains('with the messages of their other and menu streams', $crawler->filter('body')->text());
     }
 
     public function testConformanceLists()

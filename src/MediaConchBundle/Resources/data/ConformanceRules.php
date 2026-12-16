@@ -87,7 +87,8 @@ return [
         [ '/^Adm_.*\| ADM \(EBU Tech 3392 and EBU Tech 3393 profiles\)$/', [ 'EBU_Tech_3392', 'EBU_Tech_3393' ] ],
     ],
 
-    // Documentation from the problem of a message (last part of the identifier): [ meaning, possible action ]
+    // Documentation from the problem of a message (last part of the identifier, the longest problem starting it as whole
+    // words, e.g. "MissingIn" for "MissingInHeaderPartition"): [ meaning, possible action ]
     'problems' => [
         'Missing' => [
             'An item required by the specification, or needed to read the content, is not in the file.',
@@ -164,6 +165,28 @@ return [
         'Wrong' => [
             'The value or the item is not the one the specification requires there.',
             'Fix the tool which created the file so it writes the required value, then create the file again.',
+        ],
+        // Problems about the place of an item, more precise than the problem they start with (e.g. the item may be in the
+        // file, but somewhere else)
+        'MissingIn' => [
+            'An item which the specification requires or recommends in a given place is not there: it is not present at all, or it is somewhere else.',
+            'Fix the tool which created the file so it writes this item where the specification requires or recommends it, then create the file again.',
+        ],
+        'MissingAt' => [
+            'An item which the specification requires or recommends in a given place is not there: it is not present at all, or it is somewhere else.',
+            'Fix the tool which created the file so it writes this item where the specification requires or recommends it, then create the file again.',
+        ],
+        'PresentIn' => [
+            'An item is in a place where it shall not or should not be.',
+            'Fix the tool which created the file so it does not write this item there, then create the file again.',
+        ],
+        'WrongLocation' => [
+            'An item is not where the specification requires it (e.g. it is in another part of the file or in another order), or it is also somewhere else.',
+            'Fix the tool which created the file so it writes this item at the place the specification requires, and only at the places it permits, then create the file again.',
+        ],
+        'WrongPosition' => [
+            'An item is not where the specification requires it (e.g. it is in another part of the file or in another order), or it is also somewhere else.',
+            'Fix the tool which created the file so it writes this item at the place the specification requires, and only at the places it permits, then create the file again.',
         ],
     ],
 
