@@ -133,6 +133,16 @@ class ConformanceTest extends TestCase
         $this->assertEquals([], (new Conformance())->requirements('General_Messages_MoreThanLimit'));
     }
 
+    public function testRequirementPlaces()
+    {
+        $link = function ($specId) {
+            return $specId;
+        };
+        $items = (new ConformancePlace())->items([ [ 'RFC_9043', '4.2.1', 'version', 'Text' ], [ 'SMPTE_ST_429-9', '6.4', 'ChunkList', 'Text' ] ], [], $link);
+        $this->assertEquals('RFC_9043, <a href="//datatracker.ietf.org/doc/html/rfc9043#section-4.2.1">clause 4.2.1 version</a>', $items[0][0]);
+        $this->assertEquals('SMPTE_ST_429-9, clause 6.4 ChunkList', $items[1][0]);
+    }
+
     public function testSponsors()
     {
         $conformance = new Conformance();
