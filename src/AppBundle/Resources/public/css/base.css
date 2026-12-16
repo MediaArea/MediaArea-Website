@@ -1854,6 +1854,7 @@ h1.checks-heading {
 }
 
 section.checks-item {
+    position: relative;
     margin: 0 0 14px 0;
     padding: 10px 14px;
     border: 1px solid #e6e6e6;
@@ -1896,9 +1897,25 @@ h2.checks-title {
     margin-top: 4px;
 }
 
-.checks-tab-input {
+/* Target of a link to a tab (e.g. Specs#EBU), at the top of the block (section.checks-item): the title of the block and
+   the tabs are shown below the fixed navigation bar */
+.checks-tab-anchor {
     position: absolute;
+    top: 0;
+    scroll-margin-top: 70px;
+}
+
+/* The radio button is not seen and takes no room, just before its label in the rows of tabs: it does not take the clicks
+   on the labels, and the focus it gets on a click on its label is just before the label, or at the end of the row above
+   for a label starting a row (the script of the page then shows the label), so the page is not scrolled to the start of
+   the tabs. ".checks-tabs >" for a selector more specific than the one of the margin of the radio buttons in Bootstrap */
+.checks-tabs > input.checks-tab-input {
+    width: 0;
+    height: 0;
+    margin: 0;
     opacity: 0;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 label.checks-tab {
