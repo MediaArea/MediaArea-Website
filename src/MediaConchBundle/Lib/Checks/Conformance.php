@@ -455,6 +455,7 @@ class Conformance
         foreach ($ebu->related($identifier) as $itemId) {
             $items[] = $ebu->link($itemId, '../');
         }
+        $items = array_merge($items, $ebu->relatedWhen($identifier, '../'));
         $data = (new ConformancePlace())->withElements($data, $this->legacyElements($identifier, '../'));
 
         // Item MediaInfo reports the message in (same list as its EBU QC output)
@@ -609,7 +610,7 @@ class Conformance
             $references[] = [ 'QC.EBU.IO, item in the EBU QC report of MediaInfo', [ $ebu->link($reportItem, $urlPrefix) ] ];
         }
         $items = [];
-        foreach (array_diff($ebu->related($identifier), [ $reportItem ]) as $itemId) {
+        foreach (array_diff($ebu->related($identifier, $arguments), [ $reportItem ]) as $itemId) {
             $items[] = $ebu->link($itemId, $urlPrefix);
         }
         if (!empty($items)) {

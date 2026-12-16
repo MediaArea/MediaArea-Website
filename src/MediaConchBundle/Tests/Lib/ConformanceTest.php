@@ -198,6 +198,32 @@ class ConformanceTest extends TestCase
     }
 
     /**
+     * QC.EBU.IO items related to a message only for a value of an argument (EBUQC_RELATED_ARG of MediaInfoLib), e.g. the
+     * item of the MXF property a generic message is about.
+     */
+    public function testEbuRelatedArguments()
+    {
+        $ebu = new ConformanceEbu();
+        $this->assertContains('0032W', $ebu->items('Mxf_Property_Missing'));
+        $this->assertNotContains('0032W', $ebu->related('Mxf_Property_Missing'));
+        $this->assertContains('0032W', $ebu->related('Mxf_Property_Missing', [ 'name' => 'Component Depth' ]));
+        $this->assertNotContains('0032W', $ebu->related('Mxf_Property_Missing', [ 'name' => 'Horizontal Subsampling' ]));
+        $this->assertContains('0020W', $ebu->related('Mxf_Property_Missing', [ 'name' => 'Component Depth' ]));
+        $this->assertContains('When <code>(name)</code> is Component Depth: <a href="../Specs/QC.EBU.IO/0032W">', implode("\n", $ebu->relatedWhen('Mxf_Property_Missing', '../')));
+        $this->assertEquals([], $ebu->relatedWhen('Mxf_PartitionPackKAGSize_NotConstant', '../'));
+
+        // Page of the item: the message with its condition
+        $lines = implode("\n", array_merge(...array_column(array_merge(...array_column($ebu->itemBlocks('0032W', '../../'), 1)), 1)));
+        $this->assertRegExp('~href="\.\./\.\./Checks/Mxf_Property_Missing">[^\n]*</a> \(when <code>\(name\)</code> is Component Depth\)~', $lines);
+
+        // Analysis of a report: the item of the property named in the text of the message
+        $references = json_encode((new Conformance())->references('Mxf_Property_Missing', '', [ 'text' => 'Component Depth is not present' ]));
+        $this->assertContains('QC.EBU.IO\/0032W', $references);
+        $references = json_encode((new Conformance())->references('Mxf_Property_Missing', '', [ 'text' => 'Black Ref Level is not present' ]));
+        $this->assertNotContains('QC.EBU.IO\/0032W', $references);
+    }
+
+    /**
      * A text made from the template of a message is found again, with or without the context added by MediaInfo.
      */
     public function testMatch()
