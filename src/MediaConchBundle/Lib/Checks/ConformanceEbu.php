@@ -65,32 +65,93 @@ class ConformanceEbu
     }
 
     /**
-     * QC.EBU.IO items related to a message in MediaInfoLib: the ones of its format, then the ones of the message.
+     * QC.EBU.IO items related to a message in MediaInfoLib only when one of its arguments has a value (e.g. the name of
+     * an MXF property): [ [ item, argument, value ] ].
+     */
+    public function relatedArgumentLines($identifier)
+    {
+        $lines = $this->catalog('ebuRelatedArguments');
+
+        return isset($lines[$identifier]) ? $lines[$identifier] : [];
+    }
+
+    /**
+     * QC.EBU.IO items related to a message in MediaInfoLib: the ones of its format, then the ones of the message, then,
+     * with the values of its arguments when they are known, the ones for these values: the items of EbuQc_Related_Get(),
+     * which lists the ones of the message and the ones for a value together, in the order of the lines of the header.
      * They are in the "RelatedItems" detail of the message in the EBU QC output of MediaInfo, without result.
      */
-    public function linked($identifier)
+    public function linked($identifier, $arguments = [])
     {
         $formats = $this->catalog('ebuRelatedFormats');
         $messages = $this->catalog('ebuRelated');
         $format = (new Conformance())->formatOf($identifier);
+        $items = array_merge(isset($formats[$format]) ? $formats[$format] : [], isset($messages[$identifier]) ? $messages[$identifier] : []);
+        foreach ($this->relatedArgumentLines($identifier) as list($itemId, $argument, $value)) {
+            if (isset($arguments[$argument]) && (string) $arguments[$argument] === $value) {
+                $items[] = $itemId;
+            }
+        }
 
-        return array_values(array_unique(array_merge(isset($formats[$format]) ? $formats[$format] : [], isset($messages[$identifier]) ? $messages[$identifier] : [])));
+        return array_values(array_unique($items));
     }
 
     /**
-     * QC.EBU.IO items of a message: the related ones, then the ones MediaInfo reports it in.
+     * QC.EBU.IO items of a message: the related ones, including the ones for a value of an argument, then the ones
+     * MediaInfo reports it in.
      */
     public function items($identifier)
     {
-        return array_values(array_unique(array_merge($this->linked($identifier), array_column($this->reportLines($identifier), 0))));
+        return array_values(array_unique(array_merge($this->linked($identifier), array_column($this->relatedArgumentLines($identifier), 0), array_column($this->reportLines($identifier), 0))));
     }
 
     /**
-     * QC.EBU.IO items a message is related to, without the items MediaInfo reports it in.
+     * QC.EBU.IO items a message is related to, without the items MediaInfo reports it in; with the values of its
+     * arguments, the ones for these values too.
      */
-    public function related($identifier)
+    public function related($identifier, $arguments = [])
     {
-        return array_values(array_diff($this->linked($identifier), array_column($this->reportLines($identifier), 0)));
+        return array_values(array_diff($this->linked($identifier, $arguments), array_column($this->reportLines($identifier), 0)));
+    }
+
+    /**
+     * Condition on an argument (HTML), e.g. "<code>(name)</code> is Component Depth", several values separated by commas,
+     * the last one by "or".
+     */
+    private function condition($argument, $values)
+    {
+        $values = array_map('htmlspecialchars', $values);
+        $last = array_pop($values);
+
+        return '<code>('.htmlspecialchars($argument).')</code> is '.(empty($values) ? '' : implode(', ', $values).' or ').$last;
+    }
+
+    /**
+     * Values of an argument for which a message is related to each item: [ item => [ argument => [ values ] ] ].
+     */
+    private function relatedValues($identifier)
+    {
+        $values = [];
+        foreach ($this->relatedArgumentLines($identifier) as list($itemId, $argument, $value)) {
+            $values[$itemId][$argument][] = $value;
+        }
+
+        return $values;
+    }
+
+    /**
+     * Lines about the QC.EBU.IO items a message is related to for a value of an argument, for the page of the message.
+     */
+    public function relatedWhen($identifier, $urlPrefix)
+    {
+        $lines = [];
+        foreach ($this->relatedValues($identifier) as $itemId => $arguments) {
+            foreach ($arguments as $argument => $values) {
+                $lines[] = 'When '.$this->condition($argument, $values).': '.$this->link((string) $itemId, $urlPrefix);
+            }
+        }
+
+        return $lines;
     }
 
     /**
@@ -167,7 +228,7 @@ class ConformanceEbu
         foreach ($this->reportLines($identifier) as list($itemId, $argument, $value)) {
             $isAdm = in_array($itemId, self::ADM_ITEMS, true);
             $isFixed = $isFixed || ('' === $argument && !$isAdm);
-            $when = '' === $argument ? '' : 'When <code>('.htmlspecialchars($argument).')</code> is '.htmlspecialchars($value).': ';
+            $when = '' === $argument ? '' : 'When '.$this->condition($argument, [ $value ]).': ';
             $lines[] = $when.$this->link($itemId, '../').($isAdm ? ', for an audio stream with ADM metadata' : '');
         }
         if (!$isFixed) {
@@ -203,7 +264,7 @@ class ConformanceEbu
         foreach ($this->catalog('ebuMessages') as $identifier => $reportLines) {
             foreach ($reportLines as list($lineItemId, $argument, $value)) {
                 if ($lineItemId === $itemId) {
-                    $when = '' === $argument ? '' : ' (when <code>('.htmlspecialchars($argument).')</code> is '.htmlspecialchars($value).')';
+                    $when = '' === $argument ? '' : ' (when '.$this->condition($argument, [ $value ]).')';
                     $lines[] = (new Conformance())->messageLink($identifier, $urlPrefix).$when;
                 }
             }
@@ -213,7 +274,7 @@ class ConformanceEbu
     }
 
     /**
-     * Messages related to an item (not reported in it), as links.
+     * Messages related to an item (not reported in it), as links, with the condition on an argument if any.
      */
     private function relatedMessages($itemId, $urlPrefix)
     {
@@ -221,6 +282,10 @@ class ConformanceEbu
         foreach ((new Conformance())->identifiers() as $identifier) {
             if (in_array($itemId, $this->related($identifier), true)) {
                 $lines[] = (new Conformance())->messageLink($identifier, $urlPrefix);
+            }
+            $values = $this->relatedValues($identifier);
+            foreach (isset($values[$itemId]) ? $values[$itemId] : [] as $argument => $list) {
+                $lines[] = (new Conformance())->messageLink($identifier, $urlPrefix).' (when '.$this->condition($argument, $list).')';
             }
         }
 

@@ -10,8 +10,10 @@
  * src/MediaConchBundle/Resources/data/ConformanceList.php, to run again for each release of MediaInfoLib.
  * It also reads the EBUQC_PLACE(Stream, Format, Item) and EBUQC_MESSAGE(Identifier, Item, Argument, Value) lines
  * of the second file: the QC.EBU.IO item MediaInfo reports each message in, the same list as its EBU QC output.
- * And its EBUQC_RELATED_FORMAT(Format, Item) and EBUQC_RELATED(Identifier, Item) lines, if any: the QC.EBU.IO items
- * related to all the messages of a format (the beginning of the identifier, before the first "_") or to a message.
+ * And its EBUQC_RELATED_FORMAT(Format, Item), EBUQC_RELATED(Identifier, Item) and EBUQC_RELATED_ARG(Identifier, Item,
+ * Argument, Value) lines, if any: the QC.EBU.IO items related to all the messages of a format (the beginning of the
+ * identifier, before the first "_"), to a message, or to a message when its argument Argument has the value Value (the
+ * line is not imported if the message has no such argument, so the import fails).
  * The hand-written part (specifications, documentation) is in ConformanceRules.php, in the data directory.
  */
 
@@ -33,6 +35,14 @@ function c_string_value($literals)
     }
 
     return $value;
+}
+
+/**
+ * Whether a message (imported line) has an argument: "{name}" or "{name:format}" in its field or its text.
+ */
+function has_argument($message, $argument)
+{
+    return '' !== $argument && 1 === preg_match('/\{'.preg_quote($argument, '/').'[}:]/', $message[1].' '.$message[2]);
 }
 
 $levels = [ 'Conformance_Error' => 'Error', 'Conformance_Warning' => 'Warning', 'Conformance_Information' => 'Info' ];
@@ -71,6 +81,7 @@ $places = [];
 $items = [];
 $relatedFormats = [];
 $related = [];
+$relatedArguments = [];
 $expected = 0;
 foreach (preg_split('/\r?\n/', file_get_contents($argv[2])) as $line) {
     if (0 !== strpos($line, 'EBUQC_')) {
@@ -86,11 +97,14 @@ foreach (preg_split('/\r?\n/', file_get_contents($argv[2])) as $line) {
         $relatedFormats[c_string_value($match[1])][] = c_string_value($match[2]);
     } elseif (preg_match('/^EBUQC_RELATED\(\s*(\w+)\s*,\s*("[^"]*")\s*\)/', $line, $match) && isset($messages[$match[1]])) {
         $related[$match[1]][] = c_string_value($match[2]);
+    } elseif (preg_match('/^EBUQC_RELATED_ARG\(\s*(\w+)\s*,\s*("[^"]*")\s*,\s*("[^"]*")\s*,\s*("[^"]*")\s*\)/', $line, $match) && isset($messages[$match[1]])
+        && has_argument($messages[$match[1]], c_string_value($match[3])) && '' !== c_string_value($match[4])) {
+        $relatedArguments[$match[1]][] = [ c_string_value($match[2]), c_string_value($match[3]), c_string_value($match[4]) ];
     } else {
         fwrite(STDERR, 'Not imported: '.$line."\n");
     }
 }
-$imported = count($places) + array_sum(array_map('count', $items)) + array_sum(array_map('count', $relatedFormats)) + array_sum(array_map('count', $related));
+$imported = count($places) + array_sum(array_map('count', $items)) + array_sum(array_map('count', $relatedFormats)) + array_sum(array_map('count', $related)) + array_sum(array_map('count', $relatedArguments));
 if ($imported !== $expected || empty($places)) {
     fwrite(STDERR, "QC.EBU.IO items not all imported\n");
     exit(1);
@@ -101,7 +115,8 @@ $output .= "// 'messages': identifier => [ severity, field, text, index of the s
 $output .= "// 'ebuPlaces': [ kind of stream, format of the stream or '' for any, QC.EBU.IO item ], the first matching line is used\n";
 $output .= "// 'ebuMessages': identifier => [ [ QC.EBU.IO item, argument or '' for all, value of the argument ] ], else the item of the place\n";
 $output .= "// 'ebuRelatedFormats': format (beginning of the identifier, before the first \"_\") => [ QC.EBU.IO items related to all its messages ]\n";
-$output .= "// 'ebuRelated': identifier => [ QC.EBU.IO items related to the message ]\n\n";
+$output .= "// 'ebuRelated': identifier => [ QC.EBU.IO items related to the message ]\n";
+$output .= "// 'ebuRelatedArguments': identifier => [ [ QC.EBU.IO item, argument, value ] ], related to the message when its argument has this value\n\n";
 $output .= "return [\n    'sections' => [\n";
 foreach ($sections as $section) {
     $output .= '        '.var_export($section, true).",\n";
@@ -130,8 +145,16 @@ foreach ([ 'ebuRelatedFormats' => $relatedFormats, 'ebuRelated' => $related ] as
         }, $list)));
     }
 }
+$output .= "    ],\n    'ebuRelatedArguments' => [\n";
+foreach ($relatedArguments as $identifier => $lines) {
+    $output .= sprintf("        %s => [\n", var_export($identifier, true));
+    foreach ($lines as $item) {
+        $output .= sprintf("            [ %s, %s, %s ],\n", var_export($item[0], true), var_export($item[1], true), var_export($item[2], true));
+    }
+    $output .= "        ],\n";
+}
 $output .= "    ],\n];\n";
 
 $target = dirname(__DIR__).'/data/ConformanceList.php';
 file_put_contents($target, $output);
-printf("%d messages in %d sections, QC.EBU.IO items of %d places and %d messages (%d lines), related items of %d formats and %d messages (%d lines) written to %s\n", count($messages), count($sections), count($places), count($items), array_sum(array_map('count', $items)), count($relatedFormats), count($related), array_sum(array_map('count', $related)), $target);
+printf("%d messages in %d sections, QC.EBU.IO items of %d places and %d messages (%d lines), related items of %d formats and %d messages (%d lines) and of %d messages for a value of an argument (%d lines) written to %s\n", count($messages), count($sections), count($places), count($items), array_sum(array_map('count', $items)), count($relatedFormats), count($related), array_sum(array_map('count', $related)), count($relatedArguments), array_sum(array_map('count', $relatedArguments)), $target);
