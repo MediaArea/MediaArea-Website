@@ -5,7 +5,7 @@ namespace MediaConchBundle\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Route;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Template;
-use MediaConchBundle\Lib\Checks\Conformance;
+use MediaConchBundle\Lib\Checks\ConformanceEbu;
 use MediaConchBundle\Lib\Checks\Specs;
 
 /**
@@ -42,7 +42,7 @@ class SpecsController extends Controller
     public function specs2Action(Specs $specs, $specId, $specId2)
     {
         // Pages of the QC.EBU.IO items formerly named by the name of the item
-        $itemId = 'QC.EBU.IO' === $specId ? (new Conformance())->ebuKeyFromOldName($specId2) : null;
+        $itemId = 'QC.EBU.IO' === $specId ? (new ConformanceEbu())->keyFromOldName($specId2) : null;
         if ($itemId) {
             return $this->redirectToRoute('specs_2', [ 'specId' => $specId, 'specId2' => $itemId ], 301);
         }

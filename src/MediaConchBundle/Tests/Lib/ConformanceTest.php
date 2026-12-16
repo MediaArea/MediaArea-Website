@@ -2,7 +2,11 @@
 
 namespace MediaConchBundle\Tests\Lib;
 
+use MediaConchBundle\Lib\Checks\Checks;
 use MediaConchBundle\Lib\Checks\Conformance;
+use MediaConchBundle\Lib\Checks\ConformanceEbu;
+use MediaConchBundle\Lib\Checks\ConformanceMatcher;
+use MediaConchBundle\Lib\Checks\ConformancePlace;
 use MediaConchBundle\Lib\Checks\Specs;
 use PHPUnit\Framework\TestCase;
 
@@ -47,24 +51,24 @@ class ConformanceTest extends TestCase
             foreach ((new Conformance())->specs($identifier) as $specId) {
                 $this->assertArrayHasKey($specId, $specs, $identifier.': unknown specification');
             }
-            foreach ((new Conformance())->ebu($identifier) as $itemId) {
-                $this->assertNotNull((new Conformance())->ebuItem($itemId), $identifier.': unknown QC.EBU.IO item');
+            foreach ((new ConformanceEbu())->items($identifier) as $itemId) {
+                $this->assertNotNull((new ConformanceEbu())->item($itemId), $identifier.': unknown QC.EBU.IO item');
             }
         }
 
         $this->assertEquals([ 'SMPTE_ST_377-1', 'SMPTE_ST_377-4', 'SMPTE_ST_377-41' ], (new Conformance())->specs('Mxf_MCAContent_NotExpected'));
-        $this->assertEquals([ '0020W', '0063W', '0151W' ], (new Conformance())->ebu('Mxf_PartitionPackKAGSize_NotConstant'));
+        $this->assertEquals([ '0020W', '0063W', '0151W' ], (new ConformanceEbu())->items('Mxf_PartitionPackKAGSize_NotConstant'));
         // ADM: the count items are about the elements of the whole document, not about the references inside an element
         $counts = [ '0181F', '0182F', '0183F', '0184F', '0185F', '0186F', '0187F', '0229F' ];
-        $this->assertEquals($counts, (new Conformance())->ebu('Adm_ElementCount_MoreThanMaximum'));
-        $this->assertEquals($counts, (new Conformance())->ebu('Adm_ElementCount_LessThanMinimum'));
-        $this->assertEquals([], (new Conformance())->ebu('Adm_audioTrackUIDRefCount_NotPermitted'));
-        $this->assertEquals([], (new Conformance())->ebu('Adm_ElementCount_MoreThan8'));
+        $this->assertEquals($counts, (new ConformanceEbu())->items('Adm_ElementCount_MoreThanMaximum'));
+        $this->assertEquals($counts, (new ConformanceEbu())->items('Adm_ElementCount_LessThanMinimum'));
+        $this->assertEquals([], (new ConformanceEbu())->items('Adm_audioTrackUIDRefCount_NotPermitted'));
+        $this->assertEquals([], (new ConformanceEbu())->items('Adm_ElementCount_MoreThan8'));
         // ADM: signaling of the profiles only
-        $this->assertEquals([ '0180F' ], (new Conformance())->ebu('Adm_profile_NotPermitted'));
-        $this->assertEquals([], (new Conformance())->ebu('Adm_typeLabel_NotPermittedInProfileTypes'));
+        $this->assertEquals([ '0180F' ], (new ConformanceEbu())->items('Adm_profile_NotPermitted'));
+        $this->assertEquals([], (new ConformanceEbu())->items('Adm_typeLabel_NotPermittedInProfileTypes'));
         // SMPTE ST 337 data bursts are not the AES3 interface
-        $this->assertEquals([ '0006F' ], (new Conformance())->ebu('SmpteSt0337_Pf_Wrong'));
+        $this->assertEquals([ '0006F' ], (new ConformanceEbu())->items('SmpteSt0337_Pf_Wrong'));
     }
 
     /**
@@ -72,18 +76,31 @@ class ConformanceTest extends TestCase
      */
     public function testEbuReport()
     {
-        $conformance = new Conformance();
-        $this->assertEquals('0198F', $conformance->ebuReport('Adm_version_NotPermitted'));
-        $this->assertNull($conformance->ebuReport('Adm_ElementCount_MoreThanMaximum'));
-        $this->assertEquals('0185F', $conformance->ebuReport('Adm_ElementCount_MoreThanMaximum', [ 'name' => 'audioChannelFormat' ]));
-        $this->assertNull($conformance->ebuReport('Adm_ElementCount_MoreThanMaximum', [ 'name' => 'audioContentLabel' ]));
-        $this->assertNull($conformance->ebuReport('Adm_typeLabel_NotPermittedInProfileTypes'));
+        $conformance = new ConformanceEbu();
+        $this->assertEquals('0198F', $conformance->report('Adm_version_NotPermitted'));
+        // ADM items only for an audio stream with ADM metadata, else the item of the place
+        $this->assertNull($conformance->report('Adm_version_NotPermitted', [], false));
+        $this->assertNull($conformance->report('Adm_ElementCount_MoreThanMaximum'));
+        $this->assertEquals('0185F', $conformance->report('Adm_ElementCount_MoreThanMaximum', [ 'name' => 'audioChannelFormat' ]));
+        $this->assertNull($conformance->report('Adm_ElementCount_MoreThanMaximum', [ 'name' => 'audioContentLabel' ]));
+        $this->assertNull($conformance->report('Adm_typeLabel_NotPermittedInProfileTypes'));
 
-        $this->assertEquals('0020W', $conformance->ebuPlace('General', 'MXF'));
-        $this->assertEquals('0405W', $conformance->ebuPlace('General', 'IMF OPL'));
-        $this->assertEquals('0006F', $conformance->ebuPlace('Audio', 'PCM'));
-        $this->assertEquals('0020W', $conformance->ebuPlace('Other', 'SMPTE TC'));
-        $this->assertNull($conformance->ebuPlace(null));
+        $this->assertEquals('0020W', $conformance->place('General', 'MXF'));
+        $this->assertEquals('0405W', $conformance->place('General', 'IMF OPL'));
+        $this->assertEquals('0006F', $conformance->place('Audio', 'PCM'));
+        $this->assertEquals('0405W', $conformance->place('Other', 'IMF CPL'));
+        $this->assertNull($conformance->place(null));
+        // Items of the places are used, the 0072F item is the one of the text streams only
+        $this->assertContains('0072F', $conformance->itemsUsed());
+        $this->assertContains('0020W', $conformance->itemsUsed());
+
+        // Stream of the messages of a track: the other and menu streams have the format of the file
+        class_exists(Checks::class);
+        $general = json_decode('{"@type":"General","Format":"IMF CPL"}');
+        $this->assertEquals([ 'kind' => 'Other', 'format' => 'IMF CPL', 'adm' => false ], \MediaConchBundle\Lib\Checks\conformance_track(json_decode('{"@type":"Other","Format":"SMPTE TC"}'), $general));
+        $this->assertEquals([ 'kind' => 'Audio', 'format' => 'PCM', 'adm' => true ], \MediaConchBundle\Lib\Checks\conformance_track(json_decode('{"@type":"Audio","Format":"PCM","extra":{"Metadata_Format":"S-ADM, Version 1 / ADM, Version 3"}}'), $general));
+        $this->assertEquals([ 'kind' => 'Audio', 'format' => 'PCM', 'adm' => false ], \MediaConchBundle\Lib\Checks\conformance_track(json_decode('{"@type":"Audio","Format":"PCM","extra":{"Metadata_Format":"S-ADM, Version 1"}}'), $general));
+        $conformance = new ConformanceMatcher();
 
         $this->assertEquals([ 'name' => 'audioObject' ], $conformance->arguments('Adm_ElementCount_MoreThanMaximum', 'audioObject element count is not permitted (actual 127, expected <=123)'));
         $this->assertEquals(
@@ -154,16 +171,119 @@ class ConformanceTest extends TestCase
             $text = preg_replace('/\{(\w+)(?::[^}]*)?\}/', 'X1', str_replace([ '[?', ']' ], '', $sentence)).' (actual 1, expected 2)';
             $path = explode(' ', preg_replace('/\{\w+\}/', 'X1', $message['field']));
             $formats = [ (new Conformance())->formatName((new Conformance())->formatOf($identifier)) ];
-            $match = (new Conformance())->match($text, $path, $formats);
+            $match = (new ConformanceMatcher())->match($text, $path, $formats);
             if ($match && explode('|', (new Conformance())->get($match)['text'])[0] === $sentence) {
                 ++$found;
-                $this->assertEquals($match, (new Conformance())->match('Some Profile: '.$text.' (additional constraint from Some Specification) (ID 2)', $path, $formats), $identifier);
+                $this->assertEquals($match, (new ConformanceMatcher())->match('Some Profile: '.$text.' (additional constraint from Some Specification) (ID 2)', $path, $formats), $identifier);
             }
         }
         // Some messages have a sentence too close to another one, or only arguments
         $this->assertGreaterThan(0.97 * count((new Conformance())->identifiers()), $found);
 
-        $this->assertEquals('Adm_cartesian_Missing', (new Conformance())->match('cartesian element is not present', [ 'cartesian' ], [ 'ADM', 'PCM' ]));
-        $this->assertNull((new Conformance())->match('Something unknown is missing here', [ 'Unknown' ], [ 'PCM' ]));
+        $this->assertEquals('Adm_cartesian_Missing', (new ConformanceMatcher())->match('cartesian element is not present', [ 'cartesian' ], [ 'ADM', 'PCM' ]));
+        $this->assertNull((new ConformanceMatcher())->match('Something unknown is missing here', [ 'Unknown' ], [ 'PCM' ]));
+    }
+
+    /**
+     * Messages with the same sentence are told apart by their details: the fixed ones, the text around an argument, the ones
+     * not in the text; the optional parts of a sentence are not used for its specificity; then by the subject of the identifier.
+     */
+    public function testMatchDetails()
+    {
+        $matcher = new ConformanceMatcher();
+        $general = [ [ 'GeneralCompliance' ], [ 'MXF' ], 'Error' ];
+        $mxf = [ [ 'MXF', 'MxfProfile' ], [ 'MXF' ], 'Error' ];
+        $packages = [ [ 'MXF', 'ContentStorage', 'Packages' ], [ 'MXF' ], 'Error' ];
+        foreach ([
+            [ 'General_FileSize_LessThanNeeded', 'File size is less than expected size (actual 1000, offset 0x3E8)', $general ],
+            [ 'General_FileSize_LessThanExpected', 'File size is less than expected size (actual 1000, expected 2000, 50%)', $general ],
+            [ 'General_FileSize_LessThanMinimum', 'File size is less than expected size (actual 1000, expected >=2000)', $general ],
+            [ 'Mxf_IndexEntryArray_Missing', 'Index Entry Array is not present', $mxf ],
+            [ 'Mxf_IndexEntryArray_MissingEmptyExpected', 'Index Entry Array is not present (expected present and empty)', $mxf ],
+            [ 'Mxf_Jp2kCODSize_Mismatch', 'JPEG 2000 codestream: byte size of the COD marker segment is not the one of its content (actual 12, expected 14)', $mxf ],
+            [ 'Mxf_Package_NotReferenced', 'Package is not referenced by a Content Storage (actual 1 Package)', $packages ],
+            [ 'Mxf_Package_NotReferencedPackages', 'Package is not referenced by a Content Storage (actual 3 Packages)', $packages ],
+            [ 'Mxf_ADMSoundfieldGroupLabelItem_Missing', 'MCATagName of ADMSoundfieldGroupLabelSubDescriptor 1 is not present', $mxf ],
+            [ 'Mxf_MGASoundfieldGroupLabelItem_Missing', 'MCATagName of MGASoundfieldGroupLabelSubDescriptor 1 is not present', $mxf ],
+        ] as list($identifier, $text, $hints)) {
+            $this->assertEquals($identifier, $matcher->match($text, $hints[0], $hints[1], $hints[2]), $text);
+        }
+    }
+
+    /**
+     * The messages of the section of the EBU profiles have the profile of their requirements, both without requirement.
+     */
+    public function testSpecsWithoutRequirement()
+    {
+        $conformance = new Conformance();
+        $ebu = [ 'EBU_Tech_3392', 'EBU_Tech_3393' ];
+        $own = 0;
+        foreach ($conformance->identifiers() as $identifier) {
+            if (false === strpos($conformance->get($identifier)['section'], 'EBU Tech 3392 and EBU Tech 3393 profiles')) {
+                continue;
+            }
+            $required = array_values(array_intersect($ebu, array_column($conformance->requirements($identifier), 0)));
+            $specs = array_values(array_intersect($ebu, $conformance->specs($identifier)));
+            // Both without requirement, else at least the ones of the requirements (other rules may add the other one)
+            $this->assertEquals(empty($required) ? $ebu : $required, array_values(array_intersect($required ?: $ebu, $specs)), $identifier);
+            $own += 1 === count($required) && $specs === $required ? 1 : 0;
+        }
+        $this->assertGreaterThan(50, $own);
+        $this->assertNotContains('EBU_Tech_3392', $conformance->specs('Adm_LayerAudioProgramme_Missing'));
+        $this->assertEquals($ebu, array_values(array_intersect($ebu, $conformance->specs('Adm_TimingAttribute_PresentInStaticChannelFormat'))));
+        $this->assertContains('RFC_5646', $conformance->specs('Mxf_RFC5646SpokenLanguage_Missing'));
+    }
+
+    /**
+     * Specifications adding the constraint named in the text of a message of a report, as MediaInfoLib writes them.
+     */
+    public function testConstraints()
+    {
+        $rules = require __DIR__.'/../../Resources/data/ConformanceRules.php';
+        $place = new ConformancePlace();
+        $this->assertEquals([ 'SMPTE ST 2067-21', [ 'SMPTE_ST_2067-21', 'SMPTE_ST_2067-5' ] ], $place->constraintSpecs('Text (actual 1, additional constraint from SMPTE ST 2067-21)', $rules['constraints']));
+        $this->assertEquals([ 'SMPTE ST 2067-2', [ 'SMPTE_ST_2067-2', 'SMPTE_ST_2067-5' ] ], $place->constraintSpecs('Text (additional constraint from SMPTE ST 2067-2)', $rules['constraints']));
+        $this->assertEquals('ARD_ZDF_HDF02a', $place->constraintSpecs('Text (additional constraint from ARD_ZDF_HDF-03b)', $rules['constraints'])[1][0]);
+        $this->assertEquals([ 'Dolby_E_ADM_Profile' ], $place->constraintSpecs('Text (additional constraint from Dolby E Profile for emission v1.2)', $rules['constraints'])[1]);
+        $this->assertNull($place->constraintSpecs('Text (additional constraint from Unknown)', $rules['constraints']));
+        // Each specification is known, the ones only adding constraints too
+        $specs = (new Specs())->getSpecs();
+        foreach (array_merge($rules['constraintsOnly'], ...array_values($rules['constraints'])) as $specId) {
+            $this->assertArrayHasKey($specId, $specs);
+        }
+
+        // ARD/ZDF: the requirements about the profile named
+        foreach ([
+            [ 'ARD_ZDF_HDF-02b', 'HDF01, SDF01 and XDF profiles: KAG Size is 512.', false ],
+            [ 'ARD_ZDF_HDF-02b', 'HDF02, HDF03 and SDF02 profiles: KAG Size is 1.', true ],
+            [ 'ARD_ZDF_HDF-03a', 'ARD_ZDF_HDF02a/b and HDF03a/b (AVC-I 100): Single Index Location is True.', true ],
+            [ 'ARD_ZDF_XDF-01', 'XDF-01, Multiple Essence Location Style: one Index Table Segment per Body Partition.', true ],
+            [ 'ARD_ZDF_XDF-01', 'XDF-02: no Body Partition.', false ],
+            [ 'ARD_ZDF_SDF-02', 'HDF and SDF profiles: the Body Partitions contain no Header Metadata.', true ],
+            [ 'ARD_ZDF_XDF-02', 'ARD/ZDF profiles: the Random Index Pack is present.', true ],
+        ] as list($profile, $text, $expected)) {
+            $this->assertEquals($expected, $place->isAboutProfile([ 'ARD_ZDF_HDF01a', '3.5', '', $text ], $profile), $profile.' '.$text);
+        }
+        $requirements = (new Conformance())->requirements('Mxf_KAGSize_Wrong');
+        list($kept) = $place->references($requirements, [], 'KAG size is wrong (actual 512, expected 1, additional constraint from ARD_ZDF_HDF-02b)', [], $rules);
+        $this->assertNotEmpty($kept);
+        foreach ($kept as $requirement) {
+            $this->assertNotContains('HDF01, SDF01 and XDF profiles', $requirement[3]);
+        }
+        // Without constraint, not the requirements of the profiles
+        list($kept) = $place->references($requirements, [], 'KAG size is wrong (actual 512, expected 1)', [], $rules);
+        $this->assertEmpty(array_intersect(array_column($kept, 0), $rules['constraintsOnly']));
+    }
+
+    /**
+     * Markers of the limit of messages of MediaInfo, not messages.
+     */
+    public function testLimitMarkers()
+    {
+        class_exists(Checks::class);
+        $this->assertEquals('element', \MediaConchBundle\Lib\Checks\conformance_limit('[...]'));
+        $this->assertEquals('element', \MediaConchBundle\Lib\Checks\conformance_limit('[...] (additional constraint from EBU Tech 3392)'));
+        $this->assertEquals('stream', \MediaConchBundle\Lib\Checks\conformance_limit('[More conformance errors...]'));
+        $this->assertNull(\MediaConchBundle\Lib\Checks\conformance_limit('[...] is not a marker'));
     }
 }

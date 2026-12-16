@@ -1,44 +1,44 @@
 <?php
 
 // Hand-written rules for the conformance messages of ConformanceList.php (generated from MediaInfoLib):
-// formats, specifications, QC.EBU.IO items and documentation. The catalog has no link to a specification, they come
-// from the rules below. The QC.EBU.IO item MediaInfo reports a message in comes from MediaInfoLib (ConformanceList.php);
-// the items of the rules below are the items a message is related to, for documentation.
+// formats, specifications and documentation. The catalog has no link to a specification, they come from the rules
+// below. The QC.EBU.IO items all come from MediaInfoLib (ConformanceList.php): the item MediaInfo reports a message in
+// and the items a message is related to; a change of them is to do there, not here.
 //
 // A rule is [ regular expression, values ]; the expression is tested on "<identifier> | <field> | <text>"
 // of a message, all the matching rules are used.
 
 return [
-    // Format (prefix of the identifiers) => [ name, specifications, QC.EBU.IO items ]
+    // Format (prefix of the identifiers) => [ name, specifications ]
     'formats' => [
-        'General' => [ 'All supported formats', [], [] ],
-        'Mxf' => [ 'MXF', [ 'SMPTE_ST_377-1' ], [ '0020W' ] ],
-        'DcpAm' => [ 'IMF and DCP Asset Map', [ 'SMPTE_ST_429-9', 'SMPTE_ST_2067-2' ], [ '0402W' ] ],
-        'DcpPkl' => [ 'IMF and DCP Packing List', [ 'SMPTE_ST_429-8', 'SMPTE_ST_2067-2' ], [ '0404W' ] ],
-        'DcpCpl' => [ 'IMF and DCP Composition Playlist, IMF Output Profile List', [], [] ],
-        'Adm' => [ 'ADM', [ 'ITU-R_BS.2076' ], [] ],
-        'Usac' => [ 'USAC', [ 'ISO_IEC_23003-3' ], [ '0006F' ] ],
-        'Aac' => [ 'AAC', [ 'ISO_IEC_14496-3' ], [ '0006F' ] ],
-        'Ac3' => [ 'AC-3', [ 'ETSI_TS_102_366' ], [ '0006F' ] ],
-        'Mpega' => [ 'MPEG Audio', [], [ '0006F' ] ],
-        'DtsUhd' => [ 'DTS-UHD', [], [ '0006F' ] ],
-        'SmpteSt0337' => [ 'SMPTE ST 337', [ 'SMPTE_ST_337' ], [ '0006F' ] ],
-        'Pcm' => [ 'PCM', [], [] ],
-        'DolbyVision' => [ 'Dolby Vision', [], [] ],
-        'Ffv1' => [ 'FFV1', [ 'RFC_9043' ], [ '0036F' ] ],
-        'Avc' => [ 'AVC', [], [ '0036F' ] ],
-        'Hevc' => [ 'HEVC', [], [ '0036F' ] ],
-        'Av2' => [ 'AV2', [], [ '0036F' ] ],
-        'Dirac' => [ 'Dirac', [ 'SMPTE_ST_2042-1' ], [ '0036F' ] ],
-        'Jpeg' => [ 'JPEG', [], [ '0036F' ] ],
-        'T35' => [ 'ITU-T T.35', [ 'ITU-T_T.35' ], [] ],
-        'Mpeg4' => [ 'MPEG-4', [ 'ISO_IEC_14496-12' ], [ '0020W' ] ],
-        'Mk' => [ 'Matroska', [ 'RFC_9559' ], [ '0020W' ] ],
-        'Riff' => [ 'RIFF', [], [ '0020W' ] ],
-        'Gxf' => [ 'GXF', [ 'SMPTE_ST_360' ], [ '0020W' ] ],
-        'Nsv' => [ 'NSV', [], [ '0020W' ] ],
-        'Dat' => [ 'DAT', [], [] ],
-        'Tags' => [ 'Tags', [], [] ],
+        'General' => [ 'All supported formats', [] ],
+        'Mxf' => [ 'MXF', [ 'SMPTE_ST_377-1' ] ],
+        'DcpAm' => [ 'IMF and DCP Asset Map', [ 'SMPTE_ST_429-9', 'SMPTE_ST_2067-2' ] ],
+        'DcpPkl' => [ 'IMF and DCP Packing List', [ 'SMPTE_ST_429-8', 'SMPTE_ST_2067-2' ] ],
+        'DcpCpl' => [ 'IMF and DCP Composition Playlist, IMF Output Profile List', [] ],
+        'Adm' => [ 'ADM', [ 'ITU-R_BS.2076' ] ],
+        'Usac' => [ 'USAC', [ 'ISO_IEC_23003-3' ] ],
+        'Aac' => [ 'AAC', [ 'ISO_IEC_14496-3' ] ],
+        'Ac3' => [ 'AC-3', [ 'ETSI_TS_102_366' ] ],
+        'Mpega' => [ 'MPEG Audio', [] ],
+        'DtsUhd' => [ 'DTS-UHD', [] ],
+        'SmpteSt0337' => [ 'SMPTE ST 337', [ 'SMPTE_ST_337' ] ],
+        'Pcm' => [ 'PCM', [] ],
+        'DolbyVision' => [ 'Dolby Vision', [] ],
+        'Ffv1' => [ 'FFV1', [ 'RFC_9043' ] ],
+        'Avc' => [ 'AVC', [] ],
+        'Hevc' => [ 'HEVC', [] ],
+        'Av2' => [ 'AV2', [] ],
+        'Dirac' => [ 'Dirac', [ 'SMPTE_ST_2042-1' ] ],
+        'Jpeg' => [ 'JPEG', [] ],
+        'T35' => [ 'ITU-T T.35', [ 'ITU-T_T.35' ] ],
+        'Mpeg4' => [ 'MPEG-4', [ 'ISO_IEC_14496-12' ] ],
+        'Mk' => [ 'Matroska', [ 'RFC_9559' ] ],
+        'Riff' => [ 'RIFF', [] ],
+        'Gxf' => [ 'GXF', [ 'SMPTE_ST_360' ] ],
+        'Nsv' => [ 'NSV', [] ],
+        'Dat' => [ 'DAT', [] ],
+        'Tags' => [ 'Tags', [] ],
     ],
 
     // Specifications named in the text of a message, e.g. "... of SMPTE ST 377-41": text => specification
@@ -46,21 +46,14 @@ return [
         '/SMPTE ST 377-41\b/' => 'SMPTE_ST_377-41',
         '/SMPTE ST 377-42\b/' => 'SMPTE_ST_377-42',
         '/SMPTE ST 377-4\b/' => 'SMPTE_ST_377-4',
-        '/SMPTE ST 377-1\b/' => 'SMPTE_ST_377-1',
-        '/SMPTE ST 379-2\b/' => 'SMPTE_ST_379-2',
-        '/SMPTE ST 337\b/' => 'SMPTE_ST_337',
         '/SMPTE ST 12-1\b/' => 'SMPTE_ST_12-1',
-        '/SMPTE ST 2067-204\b/' => 'SMPTE_ST_2067-204',
         '/SMPTE ST 2067-21\b/' => 'SMPTE_ST_2067-21',
         '/SMPTE ST 2067-2\b/' => 'SMPTE_ST_2067-2',
         '/SMPTE ST 2131\b|_ST2131\b/' => 'SMPTE_ST_2131',
-        '/ISO\/IEC 23003-3\b/' => 'ISO_IEC_23003-3',
         '/ISO\/IEC 15444-15\b/' => 'ISO_IEC_15444-15',
         '/ISO\/IEC 15444-1\b/' => 'ISO_IEC_15444-1',
         '/ITU-R BS\.2094\b/' => 'ITU-R_BS.2094',
         '/ITU-R BS\.2051\b/' => 'ITU-R_BS.2051',
-        '/ITU-T T\.35\b/' => 'ITU-T_T.35',
-        '/RFC ?5646\b/' => 'RFC_5646',
         '/AdvSS ?Emission/' => 'ITU-R_BS.2168',
     ],
 
@@ -79,83 +72,19 @@ return [
         [ '/^DcpCpl_\w+ \| OPL\b/', [ 'SMPTE_ST_2067-100' ] ],
         [ '/^Usac_\w+ \| (loudnessInfo|uniDrc|drcInstructions)/', [ 'ISO_IEC_23003-4' ] ],
         [ '/^Mk_\w+ \| EBML\b/', [ 'RFC_8794' ] ],
-        [ '/^Adm_.*\| ADM \(EBU Tech 3392 and EBU Tech 3393 profiles\)$/', [ 'EBU_Tech_3392', 'EBU_Tech_3393' ] ],
+        [ '/^Mxf_RFC5646/', [ 'RFC_5646' ] ],
+        // Levels of the Dolby Vision metadata compared with the video (e.g. Level 6 MaxCLL and MaxFALL, Level 254 CM version)
+        [ '/^DolbyVision_Metadata\w*_MismatchVideo /', [ 'Dolby_Vision_Metadata_Levels' ] ],
         // Generic ADM messages (about any element or attribute at any place: the field is a path and the sentence starts with
         // the name, both arguments; and the count of the elements of a type): the same message is used for the constraints of
         // ITU-R BS.2076 and of each profile, the report names the profile adding the constraint
         [ '/^Adm_(\w+ \| \{path\}[^|]* \| \{name\} |ElementCount_(MoreThanMaximum|LessThanMinimum|MoreThanMaximumWithoutCommonDefinitions) )/', [ 'ITU-R_BS.2168', 'EBU_Tech_3392', 'EBU_Tech_3393', 'Dolby_E_ADM_Profile', 'Dolby_Atmos_Master_ADM_Profile' ] ],
     ],
 
-    // QC.EBU.IO items from the subject of a message, in addition to the ones of the format
-    'ebu' => [
-        // MXF structure
-        [ '/^Mxf_\w+ \| MXF KLV /', [ '0011W' ] ],
-        [ '/^Mxf_\w+ \| MXF PartitionPack/', [ '0063W' ] ],
-        [ '/^Mxf_\w*KAGSize/', [ '0151W' ] ],
-        [ '/^Mxf_\w+ \| MXF RandomIndexPack/', [ '0118W' ] ],
-        [ '/^Mxf_\w+ \| MXF IndexTableSegment|^Mxf_Index(Table|Entry|Segment)/', [ '0064W' ] ],
-        [ '/^Mxf_\w*IndexEditRate/', [ '0201W' ] ],
-        [ '/^Mxf_\w+ \| MXF OperationalPattern|^Mxf_OperationalPattern/', [ '0025W' ] ],
-        [ '/^Mxf_\w+ \| MXF MCA |^Mxf_\w*ChannelAssignment/', [ '0160W' ] ],
-        [ '/^Mxf_\w*RFC5646|^Mxf_\w*SpokenLanguage/', [ '0094W' ] ],
-        [ '/^Mxf_\w*EssenceContainer/', [ '0212W' ] ],
-        [ '/^Mxf_\w*(File|Picture|Sound|Data|CDCI|RGBA|Wave|AES3|VBI|ANC|Essence)\w*Descriptor/', [ '0157W' ] ],
-        [ '/^Mxf_\w*(PackageUID|UMID)/', [ '0058W' ] ],
-        [ '/^Mxf_\w*SystemItem/', [ '0152W' ] ],
-        [ '/^Mxf_\w*(Timecode|TimeCode)/', [ '0026W' ] ],
-        [ '/^Mxf_(Track)?EditRate/', [ '0211W' ] ],
-        [ '/^Mxf_\w*MaterialPackage/', [ '0029W' ] ],
-        [ '/^Mxf_\w*SourcePackage/', [ '0030W' ] ],
-        [ '/^Mxf_\w*(DescriptiveMetadata|DMS)/', [ '0097W' ] ],
-        [ '/^Mxf_\w+ \| Crosscheck AdmProfile|^Mxf_\w*AdmProfile/', [ '0180W' ] ],
-        // MXF essence descriptors
-        [ '/^Mxf_QuantizationBits/', [ '0003W' ] ],
-        [ '/^Mxf_(Audio)?SamplingRate/', [ '0013W' ] ],
-        [ '/^Mxf_ChannelCount/', [ '0004W' ] ],
-        [ '/^Mxf_FrameLayout/', [ '0214W' ] ],
-        [ '/^Mxf_TransferCharacteristic/', [ '0215W' ] ],
-        [ '/^Mxf_(ColorPrimaries|CodingEquations)/', [ '0083W' ] ],
-        [ '/^Mxf_AspectRatio/', [ '0069W' ] ],
-        [ '/^Mxf_Stored(Width|Height)/', [ '0070W' ] ],
-        [ '/^Mxf_Sampled(Width|Height)/', [ '0163W' ] ],
-        [ '/^Mxf_Display(Width|Height)/', [ '0043W' ] ],
-        [ '/^Mxf_VideoLineMap/', [ '0159W' ] ],
-        [ '/^Mxf_ComponentDepth/', [ '0032W' ] ],
-        [ '/^Mxf_HorizontalSubsampling/', [ '0222W' ] ],
-        [ '/^Mxf_VerticalSubsampling/', [ '0223W' ] ],
-        [ '/^Mxf_BlackRefLevel/', [ '0219W' ] ],
-        [ '/^Mxf_WhiteRefLevel/', [ '0220W' ] ],
-        [ '/^Mxf_ColorRange/', [ '0221W' ] ],
-        [ '/^Mxf_ColorSiting/', [ '0217W' ] ],
-        [ '/^Mxf_PaddingBits/', [ '0218W' ] ],
-        [ '/^Mxf_ImageStartOffset/', [ '0216W' ] ],
-        [ '/^Mxf_ImageEndOffset/', [ '0237W' ] ],
-        [ '/^Mxf_SignalStandard/', [ '0162W' ] ],
-        [ '/^Mxf_BlockAlign/', [ '0234W' ] ],
-        [ '/^Mxf_AvgBps/', [ '0235W' ] ],
-        [ '/^Mxf_ChannelStatusMode/', [ '0236W' ] ],
-        [ '/^Mxf_FixedChannelStatusData/', [ '0146W' ] ],
-        [ '/^Mxf_SoundEssenceCoding/', [ '0230W' ] ],
-        [ '/^Mxf_PictureEssenceCoding/', [ '0105W' ] ],
-        [ '/^Mxf_\w*(Jp2k|VideoBitstream|VideoPicTimingSEI)/', [ '0036F' ] ],
-        // IMF and DCP
-        [ '/^DcpCpl_\w+ \| CPL\b/', [ '0405W' ] ],
-        [ '/^DcpCpl_ApplicationIdentification/', [ '0443W', '0408W' ] ],
-        [ '/^DcpCpl_EssenceDescriptor/', [ '0409W' ] ],
-        [ '/^DcpCpl_EditRate/', [ '0447W' ] ],
-        [ '/^DcpCpl_ContentTitle/', [ '0435W' ] ],
-        [ '/^DcpCpl_ContentOriginator/', [ '0436W' ] ],
-        [ '/^DcpCpl_ContentKind/', [ '0439W' ] ],
-        [ '/^DcpCpl_Issuer/', [ '0438W' ] ],
-        [ '/^DcpCpl_Creator/', [ '0434W' ] ],
-        [ '/^DcpCpl_LocaleList/', [ '0440W' ] ],
-        [ '/^DcpPkl_\w*Hash/', [ '0418W' ] ],
-        [ '/^DcpPkl_\w*Size/', [ '0417W' ] ],
-        [ '/^Dcp(Pkl|Cpl)_\w*MismatchAssetMap/', [ '0410X' ] ],
-        // ADM
-        // ADM Profile & Level (0180F) and the ADM element counts (0181F to 0187F, 0229F) come from MediaInfoLib (ConformanceList.php)
-        // Other formats
-        [ '/^Gxf_\w+ \| TimeAddress/', [ '0026W' ] ],
+    // Specifications of a group of messages, only for a message having no requirement from one of them: e.g. the messages of
+    // the section of the EBU profiles are each checked for one of the profiles or for both, as their requirements say
+    'specsWithoutRequirement' => [
+        [ '/^Adm_.*\| ADM \(EBU Tech 3392 and EBU Tech 3393 profiles\)$/', [ 'EBU_Tech_3392', 'EBU_Tech_3393' ] ],
     ],
 
     // Documentation from the problem of a message (last part of the identifier): [ meaning, possible action ]
@@ -386,14 +315,43 @@ return [
         86 => [ 'Adm_widthHeightDepth_MissingOne' ],
         87 => [ 'Adm_widthHeightDepth_Mismatch' ],
     ],
-    // Specification adding a constraint, named in the text of a message of a report ("additional constraint from <name>",
-    // the name may be followed by a version): beginning of the name => specification
+    // Specifications adding a constraint, named in the text of a message of a report ("additional constraint from <name>",
+    // the name may be followed by a version), as MediaInfoLib writes them: beginning of the name => specifications, the first
+    // one being the specification named (the longest beginning is used)
     'constraints' => [
-        'Dolby Atmos Master ADM Profile' => 'Dolby_Atmos_Master_ADM_Profile',
-        'AdvSS Emission' => 'ITU-R_BS.2168',
-        'Dolby E Profile for emission' => 'Dolby_E_ADM_Profile',
-        'EBU Tech 3392' => 'EBU_Tech_3392',
-        'EBU Tech 3393' => 'EBU_Tech_3393',
+        // ADM profiles (File_Adm.cpp)
+        'Dolby Atmos Master ADM Profile' => [ 'Dolby_Atmos_Master_ADM_Profile' ],
+        'AdvSS Emission' => [ 'ITU-R_BS.2168' ],
+        'Dolby E Profile for emission' => [ 'Dolby_E_ADM_Profile' ],
+        'EBU Tech 3392' => [ 'EBU_Tech_3392' ],
+        'EBU Tech 3393' => [ 'EBU_Tech_3393' ],
+        // IMF (File_Mxf.cpp, File_DcpCpl.cpp): the checks of the core constraints, of an application and of a plug-in
+        // include the ones of the track files of SMPTE ST 2067-5
+        'SMPTE ST 2067-2' => [ 'SMPTE_ST_2067-2', 'SMPTE_ST_2067-5' ],
+        'SMPTE ST 2067-5' => [ 'SMPTE_ST_2067-5' ],
+        'SMPTE ST 2067-21' => [ 'SMPTE_ST_2067-21', 'SMPTE_ST_2067-5' ],
+        'SMPTE ST 2067-50' => [ 'SMPTE_ST_2067-50', 'SMPTE_ST_2067-5' ],
+        'SMPTE ST 2067-201' => [ 'SMPTE_ST_2067-201', 'SMPTE_ST_2067-5' ],
+        'SMPTE ST 2067-202' => [ 'SMPTE_ST_2067-202', 'SMPTE_ST_2067-5' ],
+        'SMPTE ST 2067-203' => [ 'SMPTE_ST_2067-203', 'SMPTE_ST_2067-5' ],
+        'SMPTE ST 2067-204' => [ 'SMPTE_ST_2067-204', 'SMPTE_ST_2067-5' ],
+        // ARD/ZDF profiles (File_Mxf.cpp, e.g. "ARD_ZDF_HDF-01a"): a requirement may be about several profiles, it is filed
+        // under one of them and names the profiles it is about (only the ones about the profile named are kept); the
+        // profiles HDF-03a and HDF-03b have no document of their own here, their requirements are with HDF-02
+        'ARD_ZDF_HDF-01' => [ 'ARD_ZDF_HDF01a', 'ARD_ZDF_HDF02a', 'ARD_ZDF_SDF01', 'ARD_ZDF_SDF02', 'ARD_ZDF_XDF-01', 'ARD_ZDF_XDF-02' ],
+        'ARD_ZDF_HDF-02' => [ 'ARD_ZDF_HDF02a', 'ARD_ZDF_HDF01a', 'ARD_ZDF_SDF01', 'ARD_ZDF_SDF02', 'ARD_ZDF_XDF-01', 'ARD_ZDF_XDF-02' ],
+        'ARD_ZDF_HDF-03' => [ 'ARD_ZDF_HDF02a', 'ARD_ZDF_HDF01a', 'ARD_ZDF_SDF01', 'ARD_ZDF_SDF02', 'ARD_ZDF_XDF-01', 'ARD_ZDF_XDF-02' ],
+        'ARD_ZDF_SDF-01' => [ 'ARD_ZDF_SDF01', 'ARD_ZDF_HDF01a', 'ARD_ZDF_HDF02a', 'ARD_ZDF_SDF02', 'ARD_ZDF_XDF-01', 'ARD_ZDF_XDF-02' ],
+        'ARD_ZDF_SDF-02' => [ 'ARD_ZDF_SDF02', 'ARD_ZDF_HDF01a', 'ARD_ZDF_HDF02a', 'ARD_ZDF_SDF01', 'ARD_ZDF_XDF-01', 'ARD_ZDF_XDF-02' ],
+        'ARD_ZDF_XDF-01' => [ 'ARD_ZDF_XDF-01', 'ARD_ZDF_HDF01a', 'ARD_ZDF_HDF02a', 'ARD_ZDF_SDF01', 'ARD_ZDF_SDF02', 'ARD_ZDF_XDF-02' ],
+        'ARD_ZDF_XDF-02' => [ 'ARD_ZDF_XDF-02', 'ARD_ZDF_HDF01a', 'ARD_ZDF_HDF02a', 'ARD_ZDF_SDF01', 'ARD_ZDF_SDF02', 'ARD_ZDF_XDF-01' ],
+    ],
+    // Specifications only adding constraints (profiles, applications), not used for a message of a report whose text does
+    // not name them; without requirement for the constraint named, the specification is shown alone
+    'constraintsOnly' => [
+        'Dolby_Atmos_Master_ADM_Profile', 'ITU-R_BS.2168', 'Dolby_E_ADM_Profile', 'EBU_Tech_3392', 'EBU_Tech_3393',
+        'SMPTE_ST_2067-21', 'SMPTE_ST_2067-50', 'SMPTE_ST_2067-201', 'SMPTE_ST_2067-202', 'SMPTE_ST_2067-203', 'SMPTE_ST_2067-204',
+        'ARD_ZDF_HDF01a', 'ARD_ZDF_HDF02a', 'ARD_ZDF_SDF01', 'ARD_ZDF_SDF02', 'ARD_ZDF_XDF-01', 'ARD_ZDF_XDF-02',
     ],
     'severities' => [
         'Error' => 'A requirement of the specification ("shall") is not met.',

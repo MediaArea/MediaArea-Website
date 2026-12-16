@@ -317,4 +317,113 @@ class MoreInfoControllerTest extends WebTestCase
         $this->assertEquals('Something unknown is missing here', $crawler->filter('.moreinfo-message')->text());
         $this->assertEquals(0, $crawler->filter('a')->count());
     }
+
+    /**
+     * Structured output of MediaInfo (Conformance_Output=Structured): each message is an object with its identifier, its text
+     * and the values of its arguments, used instead of the search of the message from its text.
+     */
+    public function testStructuredReport()
+    {
+        $report = '{"media":{"track":[{"@type":"General","Format":"MXF","extra":{"ConformanceWarnings":[{"MXF":[{"MCA":[{"MCAContent":['
+            .'{"id":"Mxf_MCAContent_NotExpected","text":"MCAContent is not in the controlled vocabulary (actual \\"ABC\\")","actual":"ABC","args":{"actual":"ABC"},"stream_id":"2","location":[{"offset":"0x100"}]}'
+            .']}]}]}]}},{"@type":"Audio","Format":"PCM","extra":{"Metadata_Format":"ADM, Version 2","ConformanceErrors":[{"audioChannelFormat":['
+            .'{"id":"Adm_ElementCount_MoreThanMaximum","text":"audioChannelFormat element count is not permitted (actual 130, expected <=128)","actual":"130","expected":"<=128",'
+            .'"args":{"name":"audioChannelFormat","actual":"130","expected":"128"},"additional_constraint":"EBU Tech 3392"},'
+            .'{"audioBlockFormat":[{"id":"Adm_Messages_MoreThanLimit","text":"[...]","additional_constraint":"EBU Tech 3392"}]}]}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        // The members of a message are not elements
+        $headings = $crawler->filter('h2')->each(function ($node) {
+            return trim($node->text());
+        });
+        $this->assertEquals([ 'MXF/MCA/MCAContent', '(General compliance) audioChannelFormat' ], array_slice($headings, 0, 2));
+        $this->assertEquals([ 'MCAContent is not in the controlled vocabulary (actual "ABC", ID 2)', 'audioChannelFormat element count is not permitted (actual 130, expected <=128, additional constraint from EBU Tech 3392)' ], $crawler->filter('.moreinfo-message')->each(function ($node) {
+            return $node->text();
+        }));
+        $this->assertEquals(1, $crawler->filter('a[href="Checks/Mxf_MCAContent_NotExpected"]')->count());
+        $groups = $crawler->filter('section.moreinfo-group');
+        // Item of the message from the value of its argument, specification of the constraint
+        $this->assertEquals(1, $groups->eq(1)->filter('a[href="Checks/Adm_ElementCount_MoreThanMaximum"]')->count());
+        $this->assertEquals(1, $groups->eq(1)->filter('a[href="Specs/QC.EBU.IO/0185F"]')->count());
+        $this->assertGreaterThan(0, $groups->eq(1)->filter('a[href="Specs/EBU_Tech_3392"]')->count());
+        $this->assertEquals(0, $groups->eq(1)->filter('a[href="Specs/EBU_Tech_3393"]')->count());
+        // The limit marker is not a message
+        $this->assertEquals(1, $crawler->filter('.moreinfo-limited')->count());
+    }
+
+    /**
+     * Markers of the limit of messages with details and of a stream.
+     */
+    public function testLimitMarkers()
+    {
+        $report = '{"media":{"track":[{"@type":"Audio","Format":"PCM","extra":{"Metadata_Format":"ADM, Version 1","ConformanceErrors":[{"audioObject":[{'
+            .'"importance":"importance attribute is not present (additional constraint from EBU Tech 3393) / [...] (additional constraint from EBU Tech 3393)"}]}],'
+            .'"ConformanceWarnings":[{"GeneralCompliance":"[More conformance errors...]"}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals([ 'importance attribute is not present (additional constraint from EBU Tech 3393)' ], $crawler->filter('.moreinfo-message')->each(function ($node) {
+            return $node->text();
+        }));
+        $this->assertEquals([ 'More messages of this element are not in the report (limit of messages of MediaInfo reached).', 'More messages of this stream are not in the report (limit of messages of MediaInfo reached).' ], $crawler->filter('.moreinfo-limited')->each(function ($node) {
+            return trim($node->text());
+        }));
+        $this->assertEquals(0, $crawler->filter('a[href="Checks/General_Messages_MoreThanLimit"], a[href="Checks/Adm_Messages_MoreThanLimit"]')->count());
+    }
+
+    /**
+     * QC.EBU.IO item of the place: the messages of the other streams are in the item of the file, the ADM items are only for
+     * an audio stream with ADM metadata.
+     */
+    public function testEbuPlaceOfTheStream()
+    {
+        $report = '{"media":{"track":[{"@type":"General","Format":"IMF CPL"},{"@type":"Other","Format":"SMPTE TC","extra":{"ConformanceErrors":[{'
+            .'"GeneralCompliance":"Bitstream synchronization is lost (byte count 10, 1%)"}]}},{"@type":"Audio","Format":"PCM","extra":{"ConformanceErrors":[{'
+            .'"audioObject":[{"GeneralCompliance":"audioObject element count is not permitted (actual 127, expected <=123)"}]}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $groups = $crawler->filter('section.moreinfo-group');
+        $this->assertEquals(2, $groups->count());
+        $this->assertEquals(1, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/0405W"]')->count());
+        $this->assertEquals(0, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/0020W"]')->count());
+        $this->assertEquals(1, $groups->eq(1)->filter('a[href="Specs/QC.EBU.IO/0006F"]')->count());
+        $this->assertEquals(0, $groups->eq(1)->filter('a[href="Specs/QC.EBU.IO/0183F"]')->count());
+    }
+
+    /**
+     * Constraints of IMF (with the ones of the track files) and of the ARD/ZDF profiles, named as in MediaInfo.
+     */
+    public function testImfAndArdZdfConstraints()
+    {
+        $report = '{"media":{"track":[{"@type":"General","Format":"MXF","extra":{"ConformanceErrors":[{"MXF":[{"MxfProfile":'
+            .'"Header Partition is not present (additional constraint from SMPTE ST 2067-21) / KAG size is wrong (actual 512, expected 1, additional constraint from ARD_ZDF_HDF-02b)"}]}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $groups = $crawler->filter('section.moreinfo-group');
+        $this->assertEquals(2, $groups->count());
+        $this->assertEquals(1, $groups->eq(0)->filter('a[href="Checks/Mxf_HeaderPartition_Missing"]')->count());
+        $this->assertGreaterThan(0, $groups->eq(0)->filter('a[href="Specs/SMPTE_ST_2067-5"]')->count());
+        $this->assertEquals(0, $groups->eq(0)->filter('a[href="Specs/ARD_ZDF_HDF01a"]')->count());
+        $this->assertContains('HDF02, HDF03 and SDF02 profiles', $groups->eq(1)->text());
+        $this->assertNotContains('HDF01, SDF01 and XDF profiles', $groups->eq(1)->text());
+        $this->assertNotContains('IMF Essence Component', $groups->eq(1)->text());
+    }
+
+    /**
+     * A report of several files.
+     */
+    public function testSeveralFiles()
+    {
+        $file = '{"media":{"track":[{"@type":"General","Format":"MXF","extra":{"ConformanceErrors":[{"MXF":[{"MCA":[{"MCAContent":"MCAContent is not in the controlled vocabulary (actual %s)"}]}]}]}}]}}';
+        $report = '['.sprintf($file, 'A').','.sprintf($file, 'B').']';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(2, $crawler->filter('.moreinfo-message')->count());
+    }
 }

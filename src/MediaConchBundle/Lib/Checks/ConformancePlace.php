@@ -4,6 +4,8 @@ namespace MediaConchBundle\Lib\Checks;
 
 /**
  * Place of a conformance message in a report: the specification its text names and the element it is about.
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class ConformancePlace
 {
@@ -92,20 +94,84 @@ class ConformancePlace
 
     /**
      * Specification adding the constraint a message of a report is about, named in its text
-     * ("... (additional constraint from EBU Tech 3393)"), else null; $constraints is name in the text => specification.
+     * ("... (additional constraint from EBU Tech 3393)"), else null: [ name in the text, [ specifications ] ];
+     * $constraints is beginning of the name in the text => specifications, the longest beginning is used
+     * (e.g. "SMPTE ST 2067-21" and not "SMPTE ST 2067-2").
      */
-    public function constraintSpec($text, $constraints)
+    public function constraintSpecs($text, $constraints)
     {
         if (!preg_match('/additional constraint from ([^,)]+)/', (string) $text, $match)) {
             return null;
         }
-        foreach ($constraints as $name => $specId) {
-            if (0 === strpos($match[1], $name)) {
-                return $specId;
+        $found = null;
+        foreach (array_keys($constraints) as $name) {
+            if (0 === strpos($match[1], $name) && (null === $found || strlen($name) > strlen($found))) {
+                $found = $name;
             }
         }
 
-        return null;
+        return null === $found ? null : [ trim($match[1]), $constraints[$found] ];
+    }
+
+    /**
+     * Whether a requirement is about a profile named as in MediaInfo (e.g. "ARD_ZDF_HDF-02b"): the requirements of
+     * the ARD/ZDF profiles start with the profiles they are about, e.g. "HDF02 and HDF03 profiles: ...",
+     * "XDF-01: ...", "HDF and SDF profiles: ...", nothing named meaning all the profiles.
+     */
+    public function isAboutProfile($requirement, $profile)
+    {
+        $scope = strstr($requirement[3], ':', true);
+        if (!preg_match('/_([A-Z]DF)-?(\d\d)/', $profile, $wanted) || false === $scope) {
+            return true;
+        }
+        // "ARD/ZDF" and the prefix of the names are not profiles
+        if (!preg_match_all('/\b([A-Z]DF)(\d\d)?/', str_replace([ 'ARD_ZDF_', 'ARD/ZDF', '-' ], '', $scope), $names, PREG_SET_ORDER)) {
+            return true;
+        }
+        foreach ($names as $name) {
+            if ($name[1] === $wanted[1] && (!isset($name[2]) || $name[2] === $wanted[2])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Requirements and specifications of a message of a report ([ requirements, specifications ]). The same message is
+     * used for the constraints of several specifications: only the ones of the specifications adding the constraint
+     * named in the text are kept (the requirements about the profile named for a profile, e.g. of ARD/ZDF), else the
+     * ones of the specifications only adding constraints ($rules['constraintsOnly'], e.g. profiles) are not kept.
+     */
+    public function references($requirements, $specs, $text, $path, $rules)
+    {
+        $constraint = $this->constraintSpecs($text, $rules['constraints']);
+        $keep = function ($specId) use ($constraint, $rules) {
+            return null !== $constraint ? in_array($specId, $constraint[1], true) : !in_array($specId, $rules['constraintsOnly'], true);
+        };
+        $kept = array_values(array_filter($requirements, function ($requirement) use ($keep, $constraint) {
+            return $keep($requirement[0]) && (null === $constraint || $this->isAboutProfile($requirement, $constraint[0]));
+        }));
+        $kept = [ $this->requirements($kept, $path), array_values(array_filter($specs, $keep)) ];
+        if (null !== $constraint && empty($kept[0])) {
+            $kept = $this->unknownConstraint($requirements, $specs, $path, $rules, $constraint[1]);
+        }
+
+        return !empty($kept[0]) || !empty($kept[1]) ? $kept : [ $requirements, $specs ];
+    }
+
+    /**
+     * No requirement known for the constraint named in the text: the specification alone for a profile, else the
+     * requirements of the other specifications with the specifications of the constraint.
+     */
+    private function unknownConstraint($requirements, $specs, $path, $rules, $constraintSpecs)
+    {
+        if (in_array($constraintSpecs[0], $rules['constraintsOnly'], true)) {
+            return [ [], [ $constraintSpecs[0] ] ];
+        }
+        $kept = $this->references($requirements, $specs, null, $path, $rules);
+
+        return [ $kept[0], array_values(array_unique(array_merge($kept[1], $constraintSpecs))) ];
     }
 
     /**

@@ -10,15 +10,13 @@ class Check
     public $severityId;
     public $references;
     public $groups;
-    public $qcEbuIos;
     
-    public function __construct($description, $severityId = null, $references = null, $groups = null, $qcEbuIos = null)
+    public function __construct($description, $severityId = null, $references = null, $groups = null)
     {
         $this->description = $description;
         $this->severityId = $severityId;
         $this->references = $references;
         $this->groups = $groups;
-        $this->qcEbuIos = $qcEbuIos;
     }
 }
 
@@ -70,9 +68,7 @@ $GLOBALS['dbChecks'] =
                 'UsacFrame',
                 'usacIndependencyFlag'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>usacIndependencyFlag</code> is <code>0</code> for first <code>UsacFrame</code> inside <code>AudioPreRoll</code>',
@@ -155,8 +151,7 @@ $GLOBALS['dbChecks'] =
                 'Fix the encoder in order to correctly fill <code>bsSampleRate</code> with the right sampling rate, then reencode the content.'
             ),
         ],
-        [ 'Crosscheck', ],
-        [ '0013X', ]
+        [ 'Crosscheck', ]
     ),
     new Check(
         '<code>usacIndependencyFlag</code> is <code>1</code> but <code>MP4</code> <code>stts</code> or <code>(container format)</code> <code>(container element for independent frame (IF))</code> does not indicate this frame is independent',
@@ -213,9 +208,7 @@ $GLOBALS['dbChecks'] =
                 'Common sense, <code>auLen</code> is <code>AccessUnit</code> length, and <code>AccessUnit</code> uses <code>UsacFrame</code> which can not be empty',
                 'Fix the encoder in order to correctly fill <code>auLen</code> in the <code>AudioPreRoll</code> element, then reencode the content.'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>configLen</code> is <code>0</code> but it is recommended to have a preroll config',
@@ -245,9 +238,7 @@ $GLOBALS['dbChecks'] =
                 'ISO_IEC_23003-3',
                 'UsacFrame'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         'Extra bytes after the end of the syntax was reached',
@@ -263,9 +254,7 @@ $GLOBALS['dbChecks'] =
                 'ISO_IEC_23003-3',
                 'UsacFrame'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         'Extra zero bytes after the end of the syntax was reached',
@@ -281,9 +270,7 @@ $GLOBALS['dbChecks'] =
                 'ISO_IEC_23003-3',
                 'UsacFrame'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>AudioPreRoll</code> <code>usacExtElementPresent</code> is <code>1</code> for <code>AudioPreRoll</code> inside <code>AudioPreRoll</code>',
@@ -296,9 +283,7 @@ $GLOBALS['dbChecks'] =
                 '"The pre-roll frames with index “0” shall be independently decodable, i.e., usacIndependencyFlag shall be set to “1”."',
                 'Fix the encoder in order to avoid <code>usacExtElementPresent</code> value of <code>1</code> when inside <code>AudioPreRoll</code>, then reencode the content.'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>(preroll count field)</code> is <code>(value)</code> but <code>(expected value)</code> is recommended due to <code>(reason)</code>',
@@ -505,9 +490,7 @@ $GLOBALS['dbChecks'] =
                 '"In order to use AudioPreRoll() for both random access and bitrate adaptation the following restrictions apply: [...] Setup of UsacExtElementConfig() for AudioPreRoll() [...] usacExtElementConfigLength [...] 0"',
                 'Fix the encoder in order to set <code>usacExtElementConfigLength</code> value to <code>0</code> when used for <code>AudioPreRoll</code>, then reencode the content.'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>AudioPreRoll</code> <code>usacExtElementDefaultLengthPresent</code> is <code>1</code> but only <code>0</code> is allowed',
@@ -520,9 +503,7 @@ $GLOBALS['dbChecks'] =
                 '"In order to use AudioPreRoll() for both random access and bitrate adaptation the following restrictions apply: [...] Setup of UsacExtElementConfig() for AudioPreRoll() [...] usacExtElementDefaultLengthPresent [...] 0"',
                 'Fix the encoder in order to set <code>usacExtElementDefaultLengthPresent</code> value to <code>0</code> when used for <code>AudioPreRoll</code>, then reencode the content.'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>AudioPreRoll</code> <code>usacExtElementPayloadFrag</code> is <code>1</code> but only <code>0</code> is allowed',
@@ -535,9 +516,7 @@ $GLOBALS['dbChecks'] =
                 '"In order to use AudioPreRoll() for both random access and bitrate adaptation the following restrictions apply: [...] Setup of UsacExtElementConfig() for AudioPreRoll() [...] usacExtElementPayloadFrag [...] 0"',
                 'Fix the encoder in order to set <code>usacExtElementPayloadFrag</code> value to <code>0</code> when used for <code>AudioPreRoll</code>, then reencode the content.'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>AudioPreRoll</code> is present in position <code>(value)</code> but only presence in position <code>0</code> is allowed',
@@ -551,8 +530,7 @@ $GLOBALS['dbChecks'] =
                 'Fix the encoder in order to put <code>AudioPreRoll</code> element first, then reencode the content.'
             ),
         ],
-        [ 'General_compliance' ],
-        [ '0006F', ]
+        [ 'General_compliance' ]
     ),
     new Check(
         '<code>AudioPreRoll</code> <code>usacExtElementUseDefaultLength</code> is <code>1</code> but only <code>0</code> is allowed',
@@ -578,9 +556,7 @@ $GLOBALS['dbChecks'] =
                 '"numPreRollFrames [...] Shall not be larger than 3"',
                 'Fix the encoder in order to set <code>numPreRollFrames</code> value to <code>&lt;= 3</code>, then reencode the content.'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>roll_distance</code> is <code>(roll_distance value)</code> but <code>&gt; 0</code> is required',
@@ -654,9 +630,7 @@ $GLOBALS['dbChecks'] =
                 'UsacConfig/UsacDecoderConfig',
                 'usacElementType'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>(container format)</code> <code>(container element)</code> <code>(container field)</code> <code>(container value)</code> does not match <code>(content format)</code> <code>(content element)</code> <code>(container value)</code> <code>(content value)</code>',
@@ -797,8 +771,7 @@ $GLOBALS['dbChecks'] =
                 'loudnessInfoSet'
             ),
         ],
-        [ 'General_compliance', 'Best_practice' ],
-        [ '0006F', ]
+        [ 'General_compliance', 'Best_practice' ]
     ),
     new Check(
         '<code>loudnessInfoCount</code> is <code>0</code>',
@@ -816,8 +789,7 @@ $GLOBALS['dbChecks'] =
                 'loudnessInfoSet'
             ),
         ],
-        [ 'General_compliance', 'Best_practice' ],
-        [ '0006F', ]
+        [ 'General_compliance', 'Best_practice' ]
     ),
     new Check(
         '<code>loudnessInfoSet</code> is missing',
@@ -835,8 +807,7 @@ $GLOBALS['dbChecks'] =
                 'loudnessInfoSet'
             ),
         ],
-        [ 'General_compliance', 'Best_practice' ],
-        [ '0006F', ]
+        [ 'General_compliance', 'Best_practice' ]
     ),
     new Check(
         '<code>(effect)</code> isn\'t in at least one DRC',
@@ -849,9 +820,7 @@ $GLOBALS['dbChecks'] =
                 '"Specification of metadata sets [...] Required metadata [...] Instructions for one or more DRCs where each DRC has a drcSetEffect field in which the following bits can be set to the value 1 with the restriction that each bit shall be set to the value 1 in at least one of the DRCs: (1-based) Bit position 1 (“Late night” effect), Bit position 2 (“Noisy environment” effect), Bit position 3 (“Limited Playback Range” effect), Bit position 6 (“General compression” effect)"',
                 'Fix the encoder in order to set at least 1 instance of <code>(effect)</code> in <code>drcInstructions</code>, then reencode the content.'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     null,
     new Check(
@@ -957,9 +926,7 @@ $GLOBALS['dbChecks'] =
                 'drcInstructionsUniDrcCount',
                 '"Supported in-stream payload processing for each profile [...] drcInstructionsUniDrc [...]" (no x)'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>numOutChannels</code> is <code>(value)</code> but the <code>usacElementType</code> sequence contains <code>(value)</code> channels',
@@ -973,8 +940,7 @@ $GLOBALS['dbChecks'] =
                 'Fix the encoder to fill <code>numOutChannels</code> with the correct count of channels computed from the <code>usacElementType</code> sequence, then reencode the content.'
             ),
         ],
-        [ 'General_compliance' ],
-        [ '0006F', ]
+        [ 'General_compliance' ]
     ),
     new Check(
         '<code>numOutChannels</code> is <code>(value)</code>, it is not recommended that the <code>usacElementType</code> sequence contains <code>(value)</code> channels',
@@ -988,8 +954,7 @@ $GLOBALS['dbChecks'] =
                 'Fix the encoder to fill <code>numOutChannels</code> with the correct count of channels computed from the <code>usacElementType</code> sequence, then reencode the content.'
             ),
         ],
-        [ 'General_compliance', 'Best_practice' ],
-        [ '0006F', ]
+        [ 'General_compliance', 'Best_practice' ]
     ),
     new Check(
         '<code>numOutChannels</code> is <code>(value)</code>, it is not recommended that the <code>usacElementType</code> sequence contains <code>(value)</code> channels, especially when only one channel of a CPE is included in numOutChannels',
@@ -1003,8 +968,7 @@ $GLOBALS['dbChecks'] =
                 'Fix the encoder to fill <code>numOutChannels</code> with the correct count of channels computed from the <code>usacElementType</code> sequence of use a SCE for the last element rather that a CPE, then reencode the content.'
             ),
         ],
-        [ 'General_compliance', 'Best_practice' ],
-        [ '0006F', ]
+        [ 'General_compliance', 'Best_practice' ]
     ),
     new Check(
         '<code>(container format)</code> <code>(container element)</code> <code>(container field)</code> <code>(container value)</code> does not permit that the <code>usacElementType</code> sequence starts with <code>SCE CPE</code>',
@@ -1029,8 +993,7 @@ $GLOBALS['dbChecks'] =
                 'UsacLfeElement'
             ),
         ],
-        [ 'Update_needed' ],
-        [ '0006F', ]
+        [ 'Update_needed' ]
     ),
     new Check(
         '<code>(field)</code> is <code>(actual value)</code> but only <code>(expected value)</code> is expected',
@@ -1043,9 +1006,7 @@ $GLOBALS['dbChecks'] =
                 '"The exact bit pattern used for fill_byte should be \'10100101\'"',
                 'Fix the encoder to fill <code>fill_byte</code> with \'10100101\', then reencode the content.'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>(container format)</code> <code>(container element)</code> <code>(container field)</code> <code>(container value)</code> implies a channel layout of <code>L R</code>, a channel layout of <code>(channel layout)</code> is not recommended',
@@ -1086,9 +1047,7 @@ $GLOBALS['dbChecks'] =
                 '"All entries in the array bsOutputChannelPos shall be mutually distinct"',
                 'Fix the encoder to correctly fill <code>bsOutputChannelPos</code>, then reencode the content.'
             ),
-        ],
-        null,
-        [ '0006F', ]
+        ]
     ),
     new Check(
         '<code>(field)</code> <code>(value)</code> is already used by another <code>(item)</code>',
@@ -3117,13 +3076,46 @@ function get_message_complexity($messageParts)
     return $countOfChars;
 }
 
+// Added by MediaInfo when the count of messages reaches its limit, not messages: "[...]" at the end of the messages of a
+// field (Adm_Messages_MoreThanLimit, the text may have details, e.g. the specification adding the constraint) and
+// "[More conformance errors...]" at the end of the messages of a stream (General_Messages_MoreThanLimit)
+const CONFORMANCE_LIMIT_MARKERS = [ '[...]' => 'element', '[More conformance errors...]' => 'stream' ];
+
+/**
+ * Limit of messages reached, if a text of a report is a marker of it: "element" or "stream", else null.
+ */
+function conformance_limit($message)
+{
+    $text = preg_replace('/ \(.*\)$/s', '', htmlspecialchars_decode((string) $message));
+    $markers = CONFORMANCE_LIMIT_MARKERS;
+
+    return isset($markers[$text]) ? $markers[$text] : null;
+}
+
+/**
+ * Identifier of the message of the catalog of MediaInfo a text of a report comes from, with the values of its arguments
+ * when the report has them (structured output of MediaInfo, see normalize_structured_conformance()), else null.
+ */
+function conformance_identifier($formats, $path, $elementId, $fieldId, $message)
+{
+    global $conformanceSeverity;
+
+    // A marker of the limit of messages is not a message, also in the structured output
+    if (null !== conformance_limit($message)) {
+        return [ null, null ];
+    }
+    $data = get_conformance_data($elementId, $fieldId, $message);
+    if (null !== $data && (new Conformance())->get($data->id)) {
+        return [ $data->id, isset($data->args) && is_object($data->args) ? array_filter((array) $data->args, 'is_scalar') : [] ];
+    }
+
+    return [ (new ConformanceMatcher())->match($message, $path, $formats, $conformanceSeverity), null ];
+}
+
 /**
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.NPathComplexity)
  */
-// Added by MediaInfo at the end of the messages of a field when their count reaches its limit
-const CONFORMANCE_LIMIT_MARKER = '[...]';
-
 function map_message_to_references($formats, $groupId, $elementId, $fieldId, $message)
 {
     if (!is_string($elementId) || (isset($fieldId) && !is_string($fieldId)) || !is_string($message) || (isset($groupId) && !is_string($groupId))) {
@@ -3132,7 +3124,6 @@ function map_message_to_references($formats, $groupId, $elementId, $fieldId, $me
 
     global $dbChecks;
     global $dbChecksSplitDescription;
-    global $conformanceSeverity;
     global $conformanceTrack;
 
     // Text from the report, shown as HTML
@@ -3141,9 +3132,9 @@ function map_message_to_references($formats, $groupId, $elementId, $fieldId, $me
     // The group is the first part of the field of the crosscheck messages of the catalog
     $path = array_merge('Crosscheck' === $groupId ? [ $groupId ] : [], explode('/', $elementId), [ 'General_compliance' === $groupId ? 'GeneralCompliance' : $fieldId ]);
     $path = array_values(array_filter($path, 'strlen'));
-    $identifier = (new Conformance())->match($message, $path, $formats, $conformanceSeverity);
+    list($identifier, $arguments) = conformance_identifier($formats, $path, $elementId, $fieldId, $message);
     $previousCheckId = null;
-    foreach ($identifier ? [] : $dbChecksSplitDescription as $checkId => $checkItem) {
+    foreach ($identifier || null !== conformance_limit($message) ? [] : $dbChecksSplitDescription as $checkId => $checkItem) {
         // Check match between message and check item
         $pos = false;
         $shouldBeEnd = true;
@@ -3206,18 +3197,51 @@ function map_message_to_references($formats, $groupId, $elementId, $fieldId, $me
     }
 
     if ($identifier) {
-        array_push($errorsList, ...(new Conformance())->references($identifier, '', $message, $conformanceTrack[0], $conformanceTrack[1], $path));
+        array_push($errorsList, ...(new Conformance())->references($identifier, '', (array) $conformanceTrack + [ 'text' => $message, 'path' => $path, 'args' => $arguments ]));
     }
 
     return [ $errorKey, $errorsList, get_conformance_locations($elementId, $fieldId, $message) ];
 }
 
 /**
- * Kind and format of a stream, for the QC.EBU.IO item of the place of its messages.
+ * Value of a field of a track or of its "extra" part, '' if it is not a text.
  */
-function conformance_track($track)
+function track_text($track, $name)
 {
-    return [ isset($track->{'@type'}) && is_string($track->{'@type'}) ? $track->{'@type'} : null, isset($track->Format) && is_string($track->Format) ? $track->Format : '' ];
+    $value = isset($track->$name) ? $track->$name : (isset($track->extra->$name) ? $track->extra->$name : null);
+
+    return is_string($value) ? $value : '';
+}
+
+/**
+ * Stream of the messages of a track, as in the EBU QC output of MediaInfo (Export_EbuQc.cpp): kind and format of the
+ * stream for the QC.EBU.IO item of the place of its messages (the messages of the other and menu streams are in the item
+ * of the file, with the format of the file), and whether it is an audio stream with ADM metadata ("ADM, Version 2" in
+ * Metadata_Format, not "S-ADM, Version 1") for the ADM items.
+ */
+function conformance_track($track, $generalTrack)
+{
+    $kind = '' === track_text($track, '@type') ? null : track_text($track, '@type');
+    $place = in_array($kind, [ 'Other', 'Menu' ], true) ? $generalTrack : $track;
+
+    return [ 'kind' => $kind, 'format' => track_text($place, 'Format'), 'adm' => 'Audio' === $kind && preg_match('/(^|[^-])ADM, Version /', track_text($track, 'Metadata_Format')) ];
+}
+
+/**
+ * Lists of tracks of a MediaInfo report, one per file: {"media":{"track":[...]}}, "media" being a list for several files,
+ * or a list of such reports.
+ */
+function conformance_track_lists($report)
+{
+    $lists = [];
+    foreach (is_array($report) ? $report : [ $report ] as $file) {
+        $medias = is_object($file) && isset($file->media) ? $file->media : null;
+        foreach (is_array($medias) ? $medias : [ $medias ] as $media) {
+            $lists[] = is_object($media) && isset($media->track) ? (array) $media->track : [];
+        }
+    }
+
+    return $lists;
 }
 
 /**
@@ -3363,10 +3387,11 @@ function is_list_of_objects($value)
 }
 
 /**
- * Item of a list of an element: a text is a general compliance message of the element
+ * Item of a list of an element: a text (or a structured message) is a general compliance message of the element
  */
-function conformance_list_item($item)
+function conformance_list_item($item, $path)
 {
+    $item = is_structured_conformance($item) ? normalize_structured_conformance([ $item ], $path) : $item;
     if (!is_string($item)) {
         return $item;
     }
@@ -3374,6 +3399,54 @@ function conformance_list_item($item)
     $object->GeneralCompliance = $item;
 
     return $object;
+}
+
+/**
+ * Message of the structured output of MediaInfo (Conformance_Output=Structured, see MediaInfo_Inform.cpp):
+ * {"id":"Mxf_...","text":"...","actual":"...","expected":"...","args":{...},"additional_constraint":"...","stream_id":"...","location":[...]}
+ */
+function is_structured_conformance($value)
+{
+    return is_object($value) && isset($value->id, $value->text) && is_string($value->id) && is_string($value->text);
+}
+
+/**
+ * Value of a field with structured messages (a message or a list of messages), else null.
+ */
+function structured_conformance_list($value)
+{
+    $list = is_array($value) ? $value : [ $value ];
+    foreach ($list as $item) {
+        if (!is_structured_conformance($item)) {
+            return null;
+        }
+    }
+
+    return empty($list) ? null : $list;
+}
+
+/**
+ * Structured messages as the text of the text output of MediaInfo (the details of the specification adding the
+ * constraint and of the stream are added to the text as MediaInfo does, see Text_Detail_Add()), the messages being
+ * joined with " / ". The data of each message is kept in $GLOBALS['conformanceStructured'], with its path.
+ */
+function normalize_structured_conformance($list, $path)
+{
+    global $conformanceStructured;
+
+    $texts = [];
+    foreach ($list as $data) {
+        $text = $data->text;
+        foreach ([ 'additional_constraint' => 'additional constraint from ', 'stream_id' => 'ID ' ] as $name => $label) {
+            if (isset($data->$name) && is_scalar($data->$name) && '' !== (string) $data->$name) {
+                $text = ')' === substr($text, -1) ? substr($text, 0, -1).', '.$label.$data->$name.')' : $text.' ('.$label.$data->$name.')';
+            }
+        }
+        $conformanceStructured[] = [ $path, $text, $data ];
+        $texts[] = $text;
+    }
+
+    return implode(' / ', $texts);
 }
 
 /**
@@ -3388,9 +3461,10 @@ function conformance_list_item($item)
  */
 function normalize_conformance($value, $location)
 {
-    global $conformanceLocations;
+    global $conformanceLocations, $conformanceStructured;
 
     $conformanceLocations = [];
+    $conformanceStructured = [];
     if (is_object($value)) {
         return normalize_conformance_object($value, $location, []);
     }
@@ -3399,7 +3473,7 @@ function normalize_conformance($value, $location)
     }
     $merged = new \stdClass();
     foreach ($value as $item) {
-        $merged = merge_conformance($merged, normalize_conformance_object(conformance_list_item($item), $location, []));
+        $merged = merge_conformance($merged, normalize_conformance_object(conformance_list_item($item, []), $location, []));
     }
 
     return $merged;
@@ -3422,6 +3496,8 @@ function normalize_conformance_member($key, $value, $location, $path)
     global $conformanceLocations;
 
     $path[] = $key;
+    $structured = structured_conformance_list($value);
+    $value = null === $structured ? $value : normalize_structured_conformance($structured, $path);
     if (is_string($value)) {
         foreach (split_conformance_messages($value) as $message) {
             $conformanceLocations[] = [ $path, $message, $location ];
@@ -3437,7 +3513,7 @@ function normalize_conformance_member($key, $value, $location, $path)
     }
     $merged = new \stdClass();
     foreach ($value as $index => $item) {
-        $item = conformance_list_item($item);
+        $item = conformance_list_item($item, $path);
         $itemLocation = trim($location . ' ' . $key . ' #' . ($index + 1));
         if (isset($item->{'@id'}) && is_scalar($item->{'@id'})) {
             $itemLocation .= ' (' . $item->{'@id'} . ')';
@@ -3498,25 +3574,46 @@ function get_conformance_locations($elementId, $fieldId, $message)
 {
     global $conformanceLocations;
 
-    $wanted = array_values(array_filter(array_merge(explode('/', $elementId), [ $fieldId ]), 'strlen'));
     $locations = [];
     foreach ((array) $conformanceLocations as list($path, $locationMessage, $location)) {
-        if ($locationMessage !== $message) {
-            continue;
-        }
-        // Elements of the message in the same order in the path
-        $pos = 0;
-        foreach ($path as $pathKey) {
-            if ($pos < count($wanted) && $pathKey === $wanted[$pos]) {
-                $pos++;
-            }
-        }
-        if ($pos === count($wanted) && !in_array($location, $locations, true)) {
+        if ($locationMessage === $message && is_conformance_path($path, $elementId, $fieldId) && !in_array($location, $locations, true)) {
             $locations[] = $location;
         }
     }
 
     return $locations;
+}
+
+/**
+ * Whether a path of a message in a report is the one of an element and a field: the elements in the same order in the path
+ */
+function is_conformance_path($path, $elementId, $fieldId)
+{
+    $wanted = array_values(array_filter(array_merge(explode('/', $elementId), [ $fieldId ]), 'strlen'));
+    $pos = 0;
+    foreach ($path as $pathKey) {
+        if ($pos < count($wanted) && $pathKey === $wanted[$pos]) {
+            $pos++;
+        }
+    }
+
+    return $pos === count($wanted);
+}
+
+/**
+ * Data of a message of the structured output of MediaInfo (identifier, arguments...), null for a text
+ */
+function get_conformance_data($elementId, $fieldId, $message)
+{
+    global $conformanceStructured;
+
+    foreach ((array) $conformanceStructured as list($path, $text, $data)) {
+        if ($text === $message && is_conformance_path($path, $elementId, $fieldId)) {
+            return $data;
+        }
+    }
+
+    return null;
 }
 
 /**
@@ -3526,7 +3623,7 @@ function get_conformance_locations($elementId, $fieldId, $message)
  * @param array $data Items [ element, [ [ null, [ message ] ], references... ], locations, severity ]
  *
  * @return array Groups [ 'element' => ..., 'rows' => [ [ 'message', 'severity', 'locations' ] ], 'details' => references,
- *               'limited' => MediaInfo did not list all the messages of the element ]
+ *               'limited' => false, or MediaInfo did not list all the messages of the "element" or of the "stream" ]
  */
 function group_items_by_element($data)
 {
@@ -3538,16 +3635,17 @@ function group_items_by_element($data)
         }
         $details = array_slice($item[1], 1);
         $groupId = serialize([ $item[0], $details ]);
-        if (CONFORMANCE_LIMIT_MARKER === $item[1][0][1][0]) {
-            // Not a message: MediaInfo stopped listing the messages of this field, said in the last group of the element
+        $limit = conformance_limit($item[1][0][1][0]);
+        if (null !== $limit) {
+            // Not a message: MediaInfo stopped listing the messages of this field or of this stream, said in the last group of the element
             $groupId = isset($lastGroups[$item[0]]) ? $lastGroups[$item[0]] : $groupId;
         }
         if (!isset($groups[$groupId])) {
             $groups[$groupId] = [ 'element' => $item[0], 'rows' => [], 'details' => $details, 'limited' => false ];
         }
         $lastGroups[$item[0]] = $groupId;
-        if (CONFORMANCE_LIMIT_MARKER === $item[1][0][1][0]) {
-            $groups[$groupId]['limited'] = true;
+        if (null !== $limit) {
+            $groups[$groupId]['limited'] = $limit;
             continue;
         }
         $message = $item[1][0][1][0];
@@ -3651,46 +3749,42 @@ class Checks
         }
         
         $data = [];
-        foreach (json_decode($miReport) as $media) {
-            foreach ($media as $tracks) {
-                unset($isNotFirst);
-                $trackCounts = [];
-                foreach ($tracks as $track) {
-                    if (!isset($isNotFirst) || $track->{'@type'} == "General") {
-                        $generalFormat = $track->Format;
-                        if ($generalFormat == "MPEG-4") {
-                            $generalFormat = "MP4";
-                        }
-                    }
-                    $trackLocation = get_track_location($track, !isset($isNotFirst), $trackCounts);
-                    $conformanceTrack = conformance_track($track);
-                    $isNotFirst = true;
-                    if ($track->extra) {
-                        $formats = [];
-                        if (isset($track->extra) && isset($track->extra->Metadata_Format)) {
-                            $metadataFormat = $track->extra->Metadata_Format;
-                            $metadataFormatPos = strpos($metadataFormat, ",");
-                            if ($metadataFormatPos !== false) {
-                                $metadataFormat = substr($metadataFormat, 0, $metadataFormatPos);
-                                if ($metadataFormat != $track->Format) {
-                                    $formats [] = $metadataFormat;
-                                }
+        foreach (conformance_track_lists(json_decode($miReport)) as $tracks) {
+            unset($isNotFirst);
+            $trackCounts = [];
+            foreach ($tracks as $track) {
+                if (!isset($isNotFirst) || $track->{'@type'} == "General") {
+                    $generalTrack = $track;
+                    $generalFormat = $track->Format == "MPEG-4" ? "MP4" : $track->Format;
+                }
+                $trackLocation = get_track_location($track, !isset($isNotFirst), $trackCounts);
+                $conformanceTrack = conformance_track($track, $generalTrack);
+                $isNotFirst = true;
+                if ($track->extra) {
+                    $formats = [];
+                    if (isset($track->extra) && isset($track->extra->Metadata_Format)) {
+                        $metadataFormat = $track->extra->Metadata_Format;
+                        $metadataFormatPos = strpos($metadataFormat, ",");
+                        if ($metadataFormatPos !== false) {
+                            $metadataFormat = substr($metadataFormat, 0, $metadataFormatPos);
+                            if ($metadataFormat != $track->Format) {
+                                $formats [] = $metadataFormat;
                             }
                         }
-                        $formats [] = $track->Format;
-                        if ($generalFormat != $track->Format) {
-                            $formats [] = $generalFormat;
-                        }
-                        foreach ([ 'Errors' => 'Error', 'Warnings' => 'Warning', 'Infos' => 'Info' ] as $kind => $severity) {
-                            if ($track->extra->{'Conformance' . $kind}) {
-                                // Messages with the same text may differ by their severity
-                                $conformanceSeverity = $severity;
-                                foreach (manage_conformance($formats, flatten_conformance(normalize_conformance($track->extra->{'Conformance' . $kind}, $trackLocation))) as $item) {
-                                    if (is_array($item)) {
-                                        $item[3] = $severity;
-                                    }
-                                    $data[] = $item;
+                    }
+                    $formats [] = $track->Format;
+                    if ($generalFormat != $track->Format) {
+                        $formats [] = $generalFormat;
+                    }
+                    foreach ([ 'Errors' => 'Error', 'Warnings' => 'Warning', 'Infos' => 'Info' ] as $kind => $severity) {
+                        if ($track->extra->{'Conformance' . $kind}) {
+                            // Messages with the same text may differ by their severity
+                            $conformanceSeverity = $severity;
+                            foreach (manage_conformance($formats, flatten_conformance(normalize_conformance($track->extra->{'Conformance' . $kind}, $trackLocation))) as $item) {
+                                if (is_array($item)) {
+                                    $item[3] = $severity;
                                 }
+                                $data[] = $item;
                             }
                         }
                     }
@@ -3752,15 +3846,6 @@ class Checks
             $data [] = [ 'Severity', [ null, [ '<a href="../Severities/' . $check->severityId . '">' . $check->severityId . '</a>' ] ] ] ;
         }
         
-        // QC.EBU.IO
-        foreach ($check->qcEbuIos as $qcEbuIo) {
-            $qcEbuIoItem = (new Conformance())->ebuItem($qcEbuIo);
-            $qcEbuIoList[] = [ null, [ '<a href="../Specs/QC.EBU.IO/' . $qcEbuIo . '">' . $qcEbuIo . ($qcEbuIoItem ? ' ' . htmlspecialchars($qcEbuIoItem[0]) : '') . '</a> ' ] ];
-        }
-        if (!empty($qcEbuIo)) {
-            $data [] = [ 'QC.EBU.IO Test Items', $qcEbuIoList ] ;
-        }
-      
         return $data;
     }
 
@@ -3792,14 +3877,11 @@ class Checks
 
         $checkIds = [];
         foreach ($dbChecks as $checkId => $check) {
-            foreach ($specId == "QC.EBU.IO" ? [] : $check->references as $reference) {
+            foreach ($check->references as $reference) {
                 if (($reference->specId == $specId || $dbProfileToSpec[$reference->specId] == $specId) && $reference->elementId == $elementId) {
                     $checkIds[] = $checkId;
                     break;
                 }
-            }
-            if ($specId == "QC.EBU.IO" && $check && in_array($elementId, (array) $check->qcEbuIos, true)) {
-                $checkIds[] = $checkId;
             }
         }
 
@@ -3839,21 +3921,6 @@ class Checks
         }
 
         return $actions;
-    }
-
-    /**
-     * QC.EBU.IO items of the checks of the former database.
-     */
-    public function getQcEbuIoItems()
-    {
-        global $dbChecks;
-
-        $items = [];
-        foreach ($dbChecks as $check) {
-            $items = array_merge($items, $check && $check->qcEbuIos ? $check->qcEbuIos : []);
-        }
-
-        return array_values(array_unique($items));
     }
 
     public function getGroupChecks($groupId)
