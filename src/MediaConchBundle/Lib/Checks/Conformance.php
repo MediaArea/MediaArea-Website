@@ -96,9 +96,11 @@ class Conformance
      */
     public function html($template)
     {
-        $html = htmlspecialchars(str_replace([ '[?', '{{', '}}' ], [ '', "\x01", "\x02" ], $template));
+        // Optional part, from "[?" to the first "]" after it as in MediaInfoLib, shown without its marks; the other "[" and
+        // "]" are text (e.g. "[More conformance errors...]")
+        $template = preg_replace('/\[\?([^\]]*)\]/', '$1', $template);
+        $html = htmlspecialchars(str_replace([ '{{', '}}' ], [ "\x01", "\x02" ], $template));
         $html = preg_replace('/\{(\w+)(?::[^}]*)?\}/', '<code>($1)</code>', $html);
-        $html = preg_replace('/\](?![^<]*<\/code>)/', '', $html);
 
         return str_replace([ "\x01", "\x02" ], [ '{', '}' ], $html);
     }
@@ -111,6 +113,15 @@ class Conformance
         $message = $this->get($identifier);
 
         return $this->html(explode('|', $message['text'])[0]);
+    }
+
+    /**
+     * Sentence of a message as text, without its details, arguments shown as "(name)": the heading of its page.
+     */
+    public function sentenceText($identifier)
+    {
+        // The HTML has no other tag than the ones of the arguments, its "<" and ">" are escaped
+        return html_entity_decode(strip_tags($this->sentenceHtml($identifier)), ENT_QUOTES, 'UTF-8');
     }
 
     private function subject($identifier)
@@ -222,7 +233,8 @@ class Conformance
         if (null === $name) {
             return null;
         }
-        $data = [ [ 'Name of this sponsor', [ [ null, [ htmlspecialchars($name) ] ] ] ] ];
+        // Text, not HTML: it is the heading of the page
+        $data = [ [ 'Name of this sponsor', [ [ null, [ $name ] ] ] ] ];
         if ('Anonymous' === $sponsorId) {
             $data[] = [ 'About', [ [ null, [ 'Checks without a named sponsor.' ] ] ] ];
         } else {
@@ -303,7 +315,8 @@ class Conformance
     }
 
     /**
-     * Problem of a message, e.g. "Missing", from the last part of its identifier.
+     * Problem of a message, e.g. "Missing", from the last part of its identifier: the longest problem starting it as
+     * whole words, e.g. "MissingIn" for "MissingInFooterPartition" but not for "MissingIndex".
      */
     public function problem($identifier)
     {
@@ -311,7 +324,8 @@ class Conformance
         $last = substr(strrchr($identifier, '_'), 1);
         $found = null;
         foreach (array_keys(self::$rules['problems']) as $problem) {
-            if (0 === strpos($last, $problem) && strlen($problem) > strlen($found)) {
+            // Whole words: the problem is not followed by a lower case letter
+            if (0 === strpos($last, $problem) && !ctype_lower((string) substr($last, strlen($problem), 1)) && strlen($problem) > strlen($found)) {
                 $found = $problem;
             }
         }
@@ -358,7 +372,8 @@ class Conformance
             return null;
         }
 
-        $data = [ [ 'Name of this format', [ [ null, [ htmlspecialchars($this->formatName($format)).' conformance messages' ] ] ] ] ];
+        // Text, not HTML: it is the heading of the page
+        $data = [ [ 'Name of this format', [ [ null, [ $this->formatName($format).' conformance messages' ] ] ] ] ];
         $sections = [];
         foreach ($this->identifiers() as $identifier) {
             if ($this->formatOf($identifier) !== $format) {
@@ -389,8 +404,8 @@ class Conformance
         $format = $this->formatOf($identifier);
         $parts = explode('|', $message['text']);
 
-        $data = [ [ 'Name of this message', [ [ null, [ $identifier ] ] ] ] ];
-        $data[] = [ 'Description of the issue', [ [ null, [ $this->html($parts[0]) ] ] ] ];
+        // Heading of the page: the sentence of the message (the identifier is in the URL)
+        $data = [ [ 'Name of this message', [ [ null, [ $this->sentenceText($identifier) ] ] ] ] ];
 
         // Details shown after the sentence
         $details = [];
@@ -451,18 +466,14 @@ class Conformance
 
         // QC.EBU.IO
         $ebu = new ConformanceEbu();
-        $items = [];
-        foreach ($ebu->related($identifier) as $itemId) {
-            $items[] = $ebu->link($itemId, '../');
-        }
-        $items = array_merge($items, $ebu->relatedWhen($identifier, '../'));
         $data = (new ConformancePlace())->withElements($data, $this->legacyElements($identifier, '../'));
 
         // Item MediaInfo reports the message in (same list as its EBU QC output)
         $data[] = [ 'QC.EBU.IO Test Item in the EBU QC report of MediaInfo', [ [ null, $ebu->reportItems($identifier) ] ] ];
-        if (!empty($items)) {
-            // Items the message is related to, most of them compare a value to a value expected by the user, which the message does not do
-            $data[] = [ 'Related QC.EBU.IO Test Items', [ [ null, array_merge([ 'Items about the same subject: they are in the "RelatedItems" detail of the message in the EBU QC report of MediaInfo, without result, except the item MediaInfo reports the message in (most of them compare a value with a value expected by the user).' ], $items) ] ] ];
+        // Items the message is related to
+        $related = $ebu->relatedLines($identifier, '../');
+        if (!empty($related)) {
+            $data[] = [ 'Related QC.EBU.IO Test Items', [ [ null, $related ] ] ];
         }
 
         // Other messages with the same subject

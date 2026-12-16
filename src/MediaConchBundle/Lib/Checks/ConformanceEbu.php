@@ -219,26 +219,66 @@ class ConformanceEbu
     }
 
     /**
-     * Sentence about the items of the places, HTML: all of them, or for a message of a format, only the items of the
-     * places of this format when MediaInfoLib gives them (else the item depends only on the stream the message is in).
+     * Lines about the item of the place of a message of a format, HTML: the items of the places of most of the messages
+     * of this format when MediaInfoLib gives them, then the item of the place of another stream; else only the item of
+     * the place of the stream the message is in.
      */
-    private function placesSentence($urlPrefix, $format = null)
+    private function formatPlaceLines($urlPrefix, $format)
     {
-        $names = null === $format ? $this->placeNames() : $this->placeNames('the file');
-        $itemIds = null === $format ? array_keys($names) : $this->formatPlaces($format);
+        $names = $this->placeNames('the file');
         $places = [];
-        foreach ($itemIds as $itemId) {
+        foreach ($this->formatPlaces($format) as $itemId) {
             $places[] = $this->link((string) $itemId, $urlPrefix).' ('.htmlspecialchars($names[$itemId]).')';
         }
-        if (null === $format) {
-            return 'Item of the place of the message: '.implode(', ', $places).'. The messages of the other and menu streams (e.g. time codes) are in the item of the file.';
-        }
-        $stream = 'the item of the stream the message is in (<a href="'.$urlPrefix.'Specs/QC.EBU.IO">items of the places</a>), the one of the file for the other and menu streams (e.g. time codes).';
+        $stream = '(<a href="'.$urlPrefix.'Specs/QC.EBU.IO">items of the places</a>), the one of the file for the other and menu streams (e.g. time codes).';
         if (empty($places)) {
-            return 'Item of the place of the message: '.$stream;
+            return [ 'The item of the stream MediaInfo puts the message in '.$stream ];
         }
 
-        return 'Item of the place of the message: '.implode(', ', $places).' for most of the '.htmlspecialchars((new Conformance())->formatName($format)).' messages, else '.$stream;
+        return [
+            implode(', ', $places).', like most of the messages of this format.',
+            'If MediaInfo puts the message in another stream: the item of this stream '.$stream,
+        ];
+    }
+
+    /**
+     * Whether MediaInfo reports a message in an item of its own in all cases, never in the item of its place.
+     */
+    private function isFixed($identifier)
+    {
+        foreach ($this->reportLines($identifier) as list($itemId, $argument)) {
+            if ('' === $argument && !in_array($itemId, self::ADM_ITEMS, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Lines about the QC.EBU.IO items a message is related to, for the page of the message, none without such item.
+     * MediaInfo does not cite an item of a place in the "RelatedItems" detail when it reports the message in it (e.g.
+     * 0020W for most of the MXF messages); most of the other items compare a value with a value expected by the user
+     * (MediaInfo_Conformance_EbuQc.h).
+     */
+    public function relatedLines($identifier, $urlPrefix)
+    {
+        $related = $this->related($identifier);
+        $when = $this->relatedWhen($identifier, $urlPrefix);
+        if (empty($related) && empty($when)) {
+            return [];
+        }
+        $places = array_values(array_intersect($related, array_column($this->catalog('ebuPlaces'), 2)));
+        $lines = [ 'Items about the same subject, cited by MediaInfo without result in the "RelatedItems" detail of the message in its EBU QC report.' ];
+        if (count($places) < count($related) || !empty($when)) {
+            $lines[0] .= (empty($places) ? ' Most' : ' Apart from the items of a place, most').' of them compare a value with a value expected by the user.';
+        }
+        $isFixed = $this->isFixed($identifier);
+        foreach ($related as $itemId) {
+            $lines[] = $this->link((string) $itemId, $urlPrefix).(!$isFixed && in_array($itemId, $places, true) ? ', item of a place, cited only when MediaInfo reports the message in another item' : '');
+        }
+
+        return array_merge($lines, $when);
     }
 
     /**
@@ -247,17 +287,19 @@ class ConformanceEbu
     public function reportItems($identifier)
     {
         $lines = [];
-        $isFixed = false;
         foreach ($this->reportLines($identifier) as list($itemId, $argument, $value)) {
             $isAdm = in_array($itemId, self::ADM_ITEMS, true);
-            $isFixed = $isFixed || ('' === $argument && !$isAdm);
             $when = '' === $argument ? '' : 'When '.$this->condition($argument, [ $value ]).': ';
             $lines[] = $when.$this->link($itemId, '../').($isAdm ? ', for an audio stream with ADM metadata' : '');
         }
-        if (!$isFixed) {
+        if (!$this->isFixed($identifier)) {
             // Item of the place: only the items MediaInfoLib gives for the places of the format of the message, not the
             // items of all the places (e.g. of a DCP or IMF CPL for an MXF message)
-            $lines[] = (empty($lines) ? '' : 'Else: ').$this->placesSentence('../', (new Conformance())->formatOf($identifier));
+            $places = $this->formatPlaceLines('../', (new Conformance())->formatOf($identifier));
+            if (!empty($lines)) {
+                $places[0] = 'Else: '.lcfirst($places[0]);
+            }
+            $lines = array_merge($lines, $places);
         }
 
         return $lines;
@@ -325,8 +367,12 @@ class ConformanceEbu
         $lines = [];
         $names = $this->placeNames();
         if (isset($names[$itemId])) {
+            // The item of the place of a file also has the messages of its other and menu streams
+            $isFile = in_array([ 'General', $itemId ], array_map(function ($place) {
+                return [ $place[0], $place[2] ];
+            }, $this->catalog('ebuPlaces')), true);
             $lines[] = 'MediaInfo reports in this item the messages of the '.htmlspecialchars($names[$itemId]).' which have no item of their own'
-                .('0020W' === $itemId ? ', with the messages of their other and menu streams (e.g. time codes)' : '')
+                .($isFile ? ', with the messages of their other and menu streams (e.g. time codes)' : '')
                 .' (<a href="'.$urlPrefix.'Specs/QC.EBU.IO">list of the messages having no item of their own and no related item</a>).';
         }
         $adm = [
@@ -379,7 +425,12 @@ class ConformanceEbu
         if (empty($groups)) {
             return [];
         }
-        $items = [ [ null, [ 'MediaInfo reports these messages in the item of their place. '.$this->placesSentence($urlPrefix) ] ] ];
+        // Items of all the places
+        $places = [];
+        foreach ($this->placeNames() as $itemId => $name) {
+            $places[] = $this->link((string) $itemId, $urlPrefix).' ('.htmlspecialchars($name).')';
+        }
+        $items = [ [ null, [ 'MediaInfo reports these messages in the item of their place. Item of the place of the message: '.implode(', ', $places).'. The messages of the other and menu streams (e.g. time codes) are in the item of the file.' ] ] ];
         foreach ($groups as $format => $lines) {
             $items[] = [ '<a href="'.$urlPrefix.'Checks/'.$format.'">'.htmlspecialchars((new Conformance())->formatName($format)).'</a> ('.count($lines).')', $lines ];
         }

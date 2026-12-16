@@ -5,11 +5,12 @@
 {% set sections = { 'Checks': 'Checks', 'Specs': 'Specifications', 'Groups': 'Groups', 'Severities': 'Severities', 'ChecksSponsors': 'Sponsors' } %}
 {% set section = sections[parts[0]] is defined ? sections[parts[0]] : parts[0] %}
 {% set firstTitle = items[0][0] is defined ? items[0][0]|striptags : '' %}
+{# The first block of a sub-page may be its name, as text (e.g. the sentence of a message, which may have "<" and ">"): the heading #}
 {% set skipFirst = parts|length > 1 and (firstTitle starts with 'Short name' or firstTitle starts with 'Name of this') %}
 {% if parts|length == 1 %}
     {% set heading = section %}
 {% elseif skipFirst %}
-    {% set heading = items[0][1][0][1][0]|striptags|trim %}
+    {% set heading = items[0][1][0][1][0]|trim %}
 {% elseif parts[0] == 'Checks' %}
     {% set heading = 'Check #' ~ parts[1] %}
 {% else %}
