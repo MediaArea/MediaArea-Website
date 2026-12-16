@@ -3077,9 +3077,16 @@ function get_message_complexity($messageParts)
 }
 
 // Added by MediaInfo when the count of messages reaches its limit, not messages: "[...]" at the end of the messages of a
-// field (Adm_Messages_MoreThanLimit, the text may have details, e.g. the specification adding the constraint) and
-// "[More conformance errors...]" at the end of the messages of a stream (General_Messages_MoreThanLimit)
-const CONFORMANCE_LIMIT_MARKERS = [ '[...]' => 'element', '[More conformance errors...]' => 'stream' ];
+// field (Adm_Messages_MoreThanLimit, the text may have details, e.g. the specification adding the constraint) and, at the
+// end of the messages of a level of a stream, "[More conformance errors...]" (General_Messages_MoreThanLimit, also for
+// the warnings and the infos before MediaInfoLib has a marker per level), "[More conformance warnings...]"
+// (General_Messages_MoreThanLimitWarning) and "[More conformance infos...]" (General_Messages_MoreThanLimitInformation)
+const CONFORMANCE_LIMIT_MARKERS = [
+    '[...]' => 'element',
+    '[More conformance errors...]' => 'stream',
+    '[More conformance warnings...]' => 'stream',
+    '[More conformance infos...]' => 'stream',
+];
 
 /**
  * Limit of messages reached, if a text of a report is a marker of it: "element" or "stream", else null.

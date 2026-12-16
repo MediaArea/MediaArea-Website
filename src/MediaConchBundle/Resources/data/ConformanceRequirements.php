@@ -1723,9 +1723,10 @@ return [
             [ 'SMPTE_ST_2067-5', '5.3', 'Header Metadata Parameters and Constraints', 'Every file has a Footer Partition, with 2 exceptions: a file still being written, and an essence container specification which forbids a footer.' ],
             [ 'ARD_ZDF_HDF01a', '3.4', 'Handling of Header Metadata', 'ARD/ZDF profiles: the file has a Footer Partition whose status is Closed, Complete.' ],
         ],
-        'Mxf_FooterPartition_NotAtRandomIndexPackOffset' => [
+        'Mxf_FooterPartition_MissingAtRandomIndexPackOffset' => [
             [ 'SMPTE_ST_2067-5', '5.3', 'Header Metadata Parameters and Constraints', 'Every file has a Footer Partition, with 2 exceptions: a file still being written, and an essence container specification which forbids a footer.' ],
             [ 'SMPTE_ST_377-1', '12.2', 'The Random Index Pack Value', 'Each BodySID / Byte Offset pair of the Random Index Pack points to a Partition: Byte Offset is the position of the first byte of the Partition Pack key, counted from the first byte of the Header Partition Pack key (byte 0). The Footer Partition is one of the indexed Partitions, so its Partition Pack key starts at the offset given.' ],
+            [ 'ARD_ZDF_HDF01a', '3.4', 'Handling of Header Metadata', 'ARD/ZDF profiles: the file has a Footer Partition whose status is Closed, Complete.' ],
         ],
         'Mxf_FooterPartitionStatus_WrongWithHeaderMetadata' => [
             [ 'SMPTE_ST_2067-5', '5.3', 'Header Metadata Parameters and Constraints', 'The Footer Partition may hold a copy of the Header Metadata; when it does, the Footer Partition is marked Closed and Complete.' ],
@@ -3216,6 +3217,9 @@ return [
             [ 'SMPTE_ST_2067-203', 'Table 3', 'MGA Soundfield Group Label SubDescriptor constraints', 'MCALabelDictionaryID is the UL of MGA Soundfield, MCATagSymbol is "MGASf" and MCATagName is "MGA Soundfield" (or, for a channel-based S-ADM configuration, the values of SMPTE ST 377-42): these 3 items have a value in each label.' ],
             [ 'SMPTE_ST_2127-1', 'Table 12', 'MGA Soundfield Group Label SubDescriptor values', 'MGA Soundfield label: MCA Label Dictionary ID 060e2b34.0401010d.03020222.00000000, MCA Tag Symbol "MGASf", MCA Tag Name "MGA Soundfield".' ],
         ],
+        'Mxf_MGASoundfieldGroupLabelItem_MissingRecommended' => [
+            [ 'SMPTE_ST_2067-203', 'Table 3', 'MGA Soundfield Group Label SubDescriptor constraints', 'MCAContent, MCAUseClass, MCATitle and MCATitleVersion are recommended in each MGA Soundfield Group Label SubDescriptor: human-readable descriptions for the user.' ],
+        ],
         'Mxf_MGASoundfieldGroupLabelMCATagSymbol_Wrong' => [
             [ 'SMPTE_ST_2067-203', 'Table 3', 'MGA Soundfield Group Label SubDescriptor constraints', 'With the MGA Soundfield label, MCATagSymbol is "MGASf".' ],
             [ 'SMPTE_ST_2127-1', 'Table 12', 'MGA Soundfield Group Label SubDescriptor values', 'MGA Soundfield label: MCA Tag Symbol is "MGASf".' ],
@@ -3274,7 +3278,8 @@ return [
         ],
         'Mpega_objectTypeIndication_NotPermittedID' => [
             [ 'ISO_IEC_14496-1', 'Table 8', 'ObjectTypeIndication Values', 'objectTypeIndication of the DecoderConfigDescriptor tells which standard the audio stream follows: 0x6B for Audio ISO/IEC 11172-3 (MPEG-1 Audio), 0x69 for Audio ISO/IEC 13818-3 (MPEG-2 Audio).' ],
-            [ 'ISO_IEC_13818-3', '2.4.2.3', 'Header', 'ID of an MPEG Audio frame header is \'1\' for a stream of ISO/IEC 11172-3 (MPEG-1) and \'0\' for the ISO/IEC 13818-3 extension to lower sampling frequencies (16, 22.05 and 24 kHz).' ],
+            [ 'ISO_IEC_13818-3', '2.4.2.3', 'Header', 'ID of an MPEG Audio frame header tells the algorithm: \'1\' for ISO/IEC 11172-3 (MPEG-1), \'0\' for the ISO/IEC 13818-3 extension to lower sampling frequencies (16, 22.05 and 24 kHz).' ],
+            [ 'ISO_IEC_13818-3', '2.5.2.5', 'MPEG1 Header', 'The frames of the ISO/IEC 13818-3 multichannel extension have the ISO/IEC 11172-3 header (ID \'1\'), for the backwards compatibility with ISO/IEC 11172-3 decoders: with objectTypeIndication 0x69, the ID is \'1\' or \'0\'.' ],
         ],
         'Riff_BroadcastMetadata_Mismatch' => [
             [ 'ITU-R_BS.2088', '11', 'Generating XML broadcast metadata', 'In BW64, the broadcast metadata of the BWF bext or ubxt chunk (Originator, OriginatorReference, Description, OriginationDate, OriginationTime, TimeReference, CodingHistory, UMID) can be carried as XML in the axml, bxml or sxml chunk, with the XML structure of this clause.' ],
@@ -4153,6 +4158,9 @@ return [
         'Adm_audioTrackUIDRefCount_NotPermitted' => [
             [ 'Dolby_E_ADM_Profile', 'Table 9', 'audioObject sub-element requirements', 'audioObject: 2 to 6 audioTrackUIDRef.' ],
         ],
+        'Adm_audioTrackCount_NotPermitted' => [
+            [ 'Dolby_E_ADM_Profile', 'Table 45', 'transportTrackFormat sub-element requirements', 'transportTrackFormat: exactly 1 audioTrack (Min Qty 1, Max Qty 1).' ],
+        ],
         'Adm_metadataSegmentKind_NotPermittedSeveral' => [
             [ 'Dolby_E_ADM_Profile_Guide', '5.5', 'Dolby E Metadata to DBMD Conversion Details', 'DBMD: three metadata segments, each with one kind of element: dolbyE (metadataSegment ID 1), ac3Program (ID 3), encodeParameters (ID 11).' ],
         ],
@@ -4168,9 +4176,6 @@ return [
         ],
         'Adm_ID_NotPermittedForDirectSpeakers' => [
             [ 'Dolby_Atmos_Master_ADM_Profile', '3.5', 'audioObject', 'A DirectSpeakers audioObject whose ID value is O and which has T audioTrackUIDRef reserves the values O+1 to O+T-1: no other audioObject uses them. E.g. AO_1006 with 6 audioTrackUIDRef (5.1) forbids 1007 to 100b, the next usable value being 100c.' ],
-        ],
-        'Adm_Version_NotPermitted' => [
-            [ 'ITU-R_BS.2168', '2.1.2', 'audioFormatExtended attribute and sub-element requirements', 'AdvSS Emission profile: the version attribute of audioFormatExtended is required and shall be set to "ITU-R_BS.2076-3".' ],
         ],
         'Adm_audioProgrammeElementCount_MoreThanMaximum' => [
             [ 'ITU-R_BS.2168', 'Table 4', 'audioProgramme sub-element requirements', 'AdvSS Emission profile, audioProgramme sub-elements (Min Qty to Max Qty): audioContentIDRef 1 to MAX_APR_ACO, audioProgrammeLabel 0 to MAX_APR_PL, loudnessMetadata 1 to 1, alternativeValueSetIDRef 0 to MAX_APR_ACO; all other sub-elements shall not be present.' ],
@@ -4340,6 +4345,9 @@ return [
         ],
         'Adm_audioPackFormatIDRefxxxx_NotPermitted' => [
             [ 'Dolby_E_ADM_Profile', 'Table 26 A', 'audioPackFormatIDRef requirements for type "0001" (DirectSpeakers)', 'audioPackFormatIDRef: AP_00010002 or AP_00010802 (stereo, 0+2+0), AP_00010003 or AP_00010803 (5.1, 0+5+0).' ],
+        ],
+        'Adm_numIDs_MoreThanAudioTrackUIDCount' => [
+            [ 'ITU-R_BS.2168', '4.1.5', 'transportTrackFormat attribute and sub-element requirements', 'AdvSS Emission profile, transportTrackFormat (Table 44): numIDs is at most the count of audioTrackUID elements in audioFormatExtended.' ],
         ],
         'Adm_Attribute_Missing' => [
             [ 'ITU-R_BS.2076', '5', 'ADM elements', 'Clause 5 describes each element of the ADM in its own subsection, with a table of its attributes and a table of its sub-elements; the Required column of the table of attributes says whether an attribute is required (Yes) or Optional.' ],
@@ -5104,6 +5112,7 @@ return [
         ],
         'Adm_version_NotPermitted' => [
             [ 'ITU-R_BS.2076', '5.10.2', 'Attributes (audioFormatExtended)', 'audioFormatExtended attribute version: the name of the ADM version used; for this edition it is "ITU-R_BS.2076-2". If the attribute is missing, the ADM is assumed to be ITU-R BS.2076-0; for any later version it should be included with the relevant name.' ],
+            [ 'ITU-R_BS.2168', '2.1.2', 'audioFormatExtended attribute and sub-element requirements', 'AdvSS Emission profile: the version attribute of audioFormatExtended is required and shall be set to "ITU-R_BS.2076-3".' ],
         ],
         'Adm_ConcurrentAudioObjectCount_MoreThanMaximum' => [
             [ 'EBU_Tech_3393', 'Table 1', 'Maximum limits for content', 'EBU ADM Production profile: audioObjectCount, the number of concurrent audioObjects in an ADM file or flow, has a max quantity of 128; it includes interactiveObjectCount.' ],
@@ -5274,6 +5283,7 @@ return [
         ],
         'Adm_TrackCount_NotRecommendedMoreThanMaximum' => [
             [ 'EBU_Tech_3392', '2.4', 'File-based specific', 'For file-based systems such as BW64, the audio file is recommended to have no more tracks than trackCount, the level dependent maximum of Table 3: 32 tracks at level 1, 64 at level 2, 128 at level 3, no limit at level 4.' ],
+            [ 'EBU_Tech_3393', 'Table 3', 'c limits', 'EBU ADM Production profile: trackCount, the number of tracks of the essence, has a maximum quantity of 128; the profile sets maximum quantities that the elements should not exceed (2.1).' ],
         ],
     ],
 ];

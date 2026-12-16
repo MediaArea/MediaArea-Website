@@ -375,6 +375,25 @@ class MoreInfoControllerTest extends WebTestCase
     }
 
     /**
+     * Markers of the limit of messages of the warnings and of the infos of a stream, MediaInfo having a marker per level.
+     */
+    public function testLimitMarkersOfLevels()
+    {
+        $report = '{"media":{"track":[{"@type":"Video","Format":"AVC","extra":{'
+            .'"ConformanceWarnings":[{"GeneralCompliance":"[More conformance warnings...]"}],'
+            .'"ConformanceInfos":[{"GeneralCompliance":"[More conformance infos...]"}]}}]}}';
+        $client = static::createClient();
+        $crawler = $client->request('POST', '/MoreInfo', ['mi' => $report]);
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertEquals(0, $crawler->filter('.moreinfo-message')->count());
+        $this->assertEquals([ 'More messages of this stream are not in the report (limit of messages of MediaInfo reached).' ], $crawler->filter('.moreinfo-limited')->each(function ($node) {
+            return trim($node->text());
+        }));
+        $this->assertEquals(0, $crawler->filter('a[href="Checks/General_Messages_MoreThanLimitWarning"], a[href="Checks/General_Messages_MoreThanLimitInformation"]')->count());
+    }
+
+    /**
      * QC.EBU.IO item of the place: the messages of the other streams are in the item of the file, the ADM items are only for
      * an audio stream with ADM metadata.
      */

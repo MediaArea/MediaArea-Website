@@ -57,7 +57,7 @@ class ConformanceTest extends TestCase
         }
 
         $this->assertEquals([ 'SMPTE_ST_377-1', 'SMPTE_ST_377-4', 'SMPTE_ST_377-41' ], (new Conformance())->specs('Mxf_MCAContent_NotExpected'));
-        $this->assertEquals([ '0020W', '0063W', '0151W' ], (new ConformanceEbu())->items('Mxf_PartitionPackKAGSize_NotConstant'));
+        $this->assertEquals([ '0020W', '0151W' ], (new ConformanceEbu())->items('Mxf_PartitionPackKAGSize_NotConstant'));
         // ADM: the count items are about the elements of the whole document, not about the references inside an element
         $counts = [ '0181F', '0182F', '0183F', '0184F', '0185F', '0186F', '0187F', '0229F' ];
         $this->assertEquals($counts, (new ConformanceEbu())->items('Adm_ElementCount_MoreThanMaximum'));
@@ -158,6 +158,8 @@ class ConformanceTest extends TestCase
         $requirements = (new Conformance())->requirements('DcpAm_ChunkList_WrongChunkCount');
         $this->assertEquals([ 'SMPTE_ST_429-9', '6.4', 'ChunkList' ], array_slice($requirements[0], 0, 3));
         $this->assertContains('SMPTE_ST_429-9', (new Conformance())->specs('DcpAm_ChunkList_WrongChunkCount'));
+        $this->assertContains('ITU-R_BS.2168', (new Conformance())->specs('Adm_numIDs_MoreThanAudioTrackUIDCount'));
+        $this->assertContains('Dolby_E_ADM_Profile', (new Conformance())->specs('Adm_audioTrackCount_NotPermitted'));
         $this->assertEquals([], (new Conformance())->requirements('General_Messages_MoreThanLimit'));
     }
 
@@ -295,6 +297,7 @@ class ConformanceTest extends TestCase
         $this->assertGreaterThan(50, $own);
         $this->assertNotContains('EBU_Tech_3392', $conformance->specs('Adm_LayerAudioProgramme_Missing'));
         $this->assertEquals($ebu, array_values(array_intersect($ebu, $conformance->specs('Adm_TimingAttribute_PresentInStaticChannelFormat'))));
+        $this->assertEquals($ebu, array_values(array_intersect($ebu, $conformance->specs('Adm_TrackCount_NotRecommendedMoreThanMaximum'))));
         $this->assertContains('RFC_5646', $conformance->specs('Mxf_RFC5646SpokenLanguage_Missing'));
     }
 
@@ -348,6 +351,8 @@ class ConformanceTest extends TestCase
         $this->assertEquals('element', \MediaConchBundle\Lib\Checks\conformance_limit('[...]'));
         $this->assertEquals('element', \MediaConchBundle\Lib\Checks\conformance_limit('[...] (additional constraint from EBU Tech 3392)'));
         $this->assertEquals('stream', \MediaConchBundle\Lib\Checks\conformance_limit('[More conformance errors...]'));
+        $this->assertEquals('stream', \MediaConchBundle\Lib\Checks\conformance_limit('[More conformance warnings...]'));
+        $this->assertEquals('stream', \MediaConchBundle\Lib\Checks\conformance_limit('[More conformance infos...]'));
         $this->assertNull(\MediaConchBundle\Lib\Checks\conformance_limit('[...] is not a marker'));
     }
 }
