@@ -50,7 +50,7 @@ class MediaInfoDownloadInfo extends AbstractDownloadInfo
     public function parse()
     {
         $this->downloadInfo = $this->detectOS();
-        $this->downloadInfo['version'] = '26.10';
-        $this->downloadInfo['date'] = '2026-10-06';
+        $this->downloadInfo['version'] = '26.12';
+        $this->downloadInfo['date'] = '2026-12-17';
     }
 }
