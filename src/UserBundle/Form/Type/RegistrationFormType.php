@@ -19,6 +19,13 @@ class RegistrationFormType extends AbstractType
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // Only the constraints which are in the validation groups of the form are checked: the one of the captcha
+        // has to be in these groups, its default group is not validated when the form has other ones
+        $captchaOptions = [];
+        if (!empty($options['validation_groups']) && \is_array($options['validation_groups'])) {
+            $captchaOptions['groups'] = $options['validation_groups'];
+        }
+
         $builder->remove('username')
             ->add('username', null, [
                 'label' => 'form.username',
@@ -45,7 +52,7 @@ class RegistrationFormType extends AbstractType
                 'label' => false,
                 'mapped' => false,
                 'constraints' => [
-                    new RecaptchaTrue(),
+                    new RecaptchaTrue($captchaOptions),
                 ],
             ]);
 
