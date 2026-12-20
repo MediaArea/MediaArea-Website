@@ -20,7 +20,7 @@ var userListing = (function () {
                 .done(function(data) {
                     $('#listing-user').html('');
                     $.each(data.list, function(key, bin) {
-                        $('#listing-user').append('<li><a href="' + Routing.generate('mediabin_show', {hash: bin.hash}) + '">' + bin.title + '</a></li>');
+                        $('#listing-user').append($('<li>').append($('<a>', {href: Routing.generate('mediabin_show', {hash: bin.hash})}).text(bin.title)));
                     });
                 })
             }
@@ -59,7 +59,7 @@ var latestsPublicListing = (function () {
                 .done(function(data) {
                     $('#listing-latests-public').html('');
                     $.each(data.list, function(key, bin) {
-                        $('#listing-latests-public').append('<li><a href="' + Routing.generate('mediabin_show', {hash: bin.hash}) + '">' + bin.title + '</a></li>');
+                        $('#listing-latests-public').append($('<li>').append($('<a>', {href: Routing.generate('mediabin_show', {hash: bin.hash})}).text(bin.title)));
                     });
                 })
             }

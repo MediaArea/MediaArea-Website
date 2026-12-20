@@ -152,7 +152,7 @@ script.onload = script.onreadystatechange = function() {
     if (rs && rs != 'complete' && rs != 'loaded') return;
     try {
         var bin = MediaBin();
-        bin.init(mediainfoMemSrc, '{{ xml|e('js') }}', '{{ bin.title }}', '{{ bin.hash }}');
+        bin.init(mediainfoMemSrc, '{{ xml|e('js') }}', '{{ bin.title|e('js') }}', '{{ bin.hash }}');
     } catch (e) {}
 };
 var s = document.getElementsByTagName('script')[0];
