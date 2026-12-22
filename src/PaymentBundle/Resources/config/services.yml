@@ -1,25 +1,31 @@
 services:
-    payment.status.change:
-        class: PaymentBundle\EventListener\OrdersListener
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+        bind:
+            # The payments are simulated: the payment providers are not called
+            $paymentSimulation: '%payment_simulation%'
+
+    _instanceof:
+        PaymentBundle\Method\PaymentMethodInterface:
+            tags: [ payment.method ]
+
+    PaymentBundle\:
+        resource: '../../*'
+        exclude: '../../{Entity,Event,Repository,Tests,Resources}'
+
+    PaymentBundle\Method\PaypalExpressCheckoutMethod:
+        arguments:
+            $httpClient: '@PaymentBundle\Payum\HttpClient'
+            $username: '%paypal_username%'
+            $password: '%paypal_password%'
+            $signature: '%paypal_signature%'
+            $sandbox: '%paypal_sandbox%'
+
+    PaymentBundle\Lib\DetailsCipher:
+        arguments: [ '%payment_secret%' ]
+
+    PaymentBundle\EventListener\OrdersListener:
         tags:
-            - { name: kernel.event_listener, event: payment.state_change, method: onPaymentStateChange }
-        arguments: [ "@payment.invoice.create", "@security.token_storage", "@user.util.donor_manipulator", "@payment.clean.payment_instruction", "@doctrine.orm.entity_manager" ]
-
-    payment.invoice.create:
-        class: PaymentBundle\Lib\CreateInvoice
-        arguments: [ "@security.token_storage", "@doctrine.orm.entity_manager", "@request_stack" ]
-
-    payment.clean.payment_instruction:
-        class: PaymentBundle\Lib\CleanPaymentInstruction
-        arguments: [ "@doctrine.orm.entity_manager" ]
-
-    payment.form.choose_payment_method_type:
-        class: PaymentBundle\Form\ChoosePaymentMethodType
-        arguments: [ "@payment.plugin_controller", "@request_stack" ]
-        tags: [ { name: form.type,  alias: ma_choose_payment_method } ]
-        calls:
-            - method: setDataTransformer
-              arguments: [ "@payment.form.choose_payment_method_transformer" ]
-
-parameters:
-    payment.form.stripe_credit_card_type.class: KJ\Payment\StripeBundle\Form\StripeCreditCardMinimumType
+            - { name: kernel.event_listener, event: PaymentBundle\Event\PaymentCapturedEvent, method: onPaymentCaptured }

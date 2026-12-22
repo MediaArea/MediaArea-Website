@@ -17,10 +17,19 @@ class MoreInfoControllerTest extends WebTestCase
         .'"MXF":[{"ADMChannelMapping":[{"ADMAudioTrackChannelFormatID":"ADMAudioTrackChannelFormatID of ATU_00000001 is not formatted"}]}]'
         .'}]}}]}}';
 
-    protected function setUp()
+    private $errorReporting;
+
+    protected function setUp(): void
     {
         // The analysis of the reports emits notices and warnings, ignored in production
-        $this->iniSet('error_reporting', E_ALL & ~E_NOTICE & ~E_WARNING);
+        $this->errorReporting = error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING);
+    }
+
+    protected function tearDown(): void
+    {
+        error_reporting($this->errorReporting);
+
+        parent::tearDown();
     }
 
     private static function compress($report)
@@ -68,7 +77,7 @@ class MoreInfoControllerTest extends WebTestCase
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
         $this->assertEquals(0, $crawler->filter('#moreinfo-items h2')->count());
-        $this->assertContains('window.location.hash', $client->getResponse()->getContent());
+        $this->assertStringContainsString('window.location.hash', $client->getResponse()->getContent());
     }
 
     public function testInvalidCompressedReport()
@@ -112,7 +121,7 @@ class MoreInfoControllerTest extends WebTestCase
         $crawler = $client->request('POST', '/MoreInfo', ['mi' => '{"media":{"track":[{"Format":"MXF"}]}}']);
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
-        $this->assertContains('No conformance message', $crawler->filter('.moreinfo-status')->text());
+        $this->assertStringContainsString('No conformance message', $crawler->filter('.moreinfo-status')->text());
     }
 
     public function testReportTextIsEscaped()
@@ -124,10 +133,10 @@ class MoreInfoControllerTest extends WebTestCase
         $content = $client->getResponse()->getContent();
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
-        $this->assertNotContains('<img src=x', $content);
-        $this->assertNotContains('<b>MXF</b>', $content);
-        $this->assertContains('&lt;b&gt;MXF&lt;/b&gt;/&lt;i&gt;Element&lt;/i&gt;', $content);
-        $this->assertContains('&lt;img src=x onerror=alert(1)&gt; &quot;quoted&quot;', $content);
+        $this->assertStringNotContainsString('<img src=x', $content);
+        $this->assertStringNotContainsString('<b>MXF</b>', $content);
+        $this->assertStringContainsString('&lt;b&gt;MXF&lt;/b&gt;/&lt;i&gt;Element&lt;/i&gt;', $content);
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt; &quot;quoted&quot;', $content);
     }
 
     /**
@@ -272,7 +281,7 @@ class MoreInfoControllerTest extends WebTestCase
         $this->assertEquals(1, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/0183F"]')->count());
         $this->assertEquals(0, $groups->eq(0)->filter('a[href="Specs/QC.EBU.IO/0006F"]')->count());
         $this->assertEquals(1, $groups->eq(1)->filter('a[href="Specs/QC.EBU.IO/0006F"]')->count());
-        $this->assertContains('item in the EBU QC report of MediaInfo', $groups->eq(1)->text());
+        $this->assertStringContainsString('item in the EBU QC report of MediaInfo', $groups->eq(1)->text());
     }
 
     /**
@@ -296,10 +305,10 @@ class MoreInfoControllerTest extends WebTestCase
         $this->assertEquals(1, $groups->eq(0)->filter('a[href="Specs/EBU_Tech_3393"]')->count());
         $this->assertEquals(0, $groups->eq(0)->filter('a[href="Specs/ITU-R_BS.2076"], a[href="Specs/Dolby_E_ADM_Profile"]')->count());
         // Only the requirement of the specification about this element and this attribute
-        $this->assertContains('Table 22 audioObject attribute requirements', $groups->eq(0)->text());
-        $this->assertContains('importance and interact are required', $groups->eq(0)->text());
-        $this->assertNotContains('audioProgramme attribute requirements', $groups->eq(0)->text());
-        $this->assertContains('audioTrackUID sub-element requirements', $groups->eq(1)->text());
+        $this->assertStringContainsString('Table 22 audioObject attribute requirements', $groups->eq(0)->text());
+        $this->assertStringContainsString('importance and interact are required', $groups->eq(0)->text());
+        $this->assertStringNotContainsString('audioProgramme attribute requirements', $groups->eq(0)->text());
+        $this->assertStringContainsString('audioTrackUID sub-element requirements', $groups->eq(1)->text());
         $this->assertEquals(1, $groups->eq(1)->filter('a[href="Specs/Dolby_E_ADM_Profile"]')->count());
         $this->assertGreaterThan(0, $groups->eq(1)->filter('a[href="Specs/Dolby_E_ADM_Profile"]')->count());
         $this->assertEquals(0, $groups->eq(1)->filter('a[href="Specs/ITU-R_BS.2076"], a[href="Specs/EBU_Tech_3393"]')->count());
@@ -428,9 +437,9 @@ class MoreInfoControllerTest extends WebTestCase
         $this->assertEquals(1, $groups->eq(0)->filter('a[href="Checks/Mxf_HeaderPartition_Missing"]')->count());
         $this->assertGreaterThan(0, $groups->eq(0)->filter('a[href="Specs/SMPTE_ST_2067-5"]')->count());
         $this->assertEquals(0, $groups->eq(0)->filter('a[href="Specs/ARD_ZDF_HDF01a"]')->count());
-        $this->assertContains('HDF02, HDF03 and SDF02 profiles', $groups->eq(1)->text());
-        $this->assertNotContains('HDF01, SDF01 and XDF profiles', $groups->eq(1)->text());
-        $this->assertNotContains('IMF Essence Component', $groups->eq(1)->text());
+        $this->assertStringContainsString('HDF02, HDF03 and SDF02 profiles', $groups->eq(1)->text());
+        $this->assertStringNotContainsString('HDF01, SDF01 and XDF profiles', $groups->eq(1)->text());
+        $this->assertStringNotContainsString('IMF Essence Component', $groups->eq(1)->text());
     }
 
     /**

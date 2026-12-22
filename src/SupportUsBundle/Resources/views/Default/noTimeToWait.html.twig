@@ -92,37 +92,22 @@
 
 <div>
     Alternatively, you can support us on
-    {% image '@AppBundle/Resources/public/img/Patreon.png' %}
-    <a href="https://www.patreon.com/MediaArea"><img src="{{ asset_url }}" width="128" height="25" alt="Patreon" title="Patreon"></a>
-    {% endimage %},
+    <a href="https://www.patreon.com/MediaArea"><img src="{{ asset('bundles/app/img/Patreon.png') }}" width="128" height="25" alt="Patreon" title="Patreon"></a>
+    ,
     <a href="https://www.tipeee.com/mediaarea">Tipee</a>
 or
-    {% image '@AppBundle/Resources/public/img/Liberapay.png' %}
-    <a href="https://liberapay.com/MediaArea/"><img src="{{ asset_url }}" width="70" height="25" alt="Liberapay" title="Liberapay"></a>
-    {% endimage %}
+    <a href="https://liberapay.com/MediaArea/"><img src="{{ asset('bundles/app/img/Liberapay.png') }}" width="70" height="25" alt="Liberapay" title="Liberapay"></a>
 </div>
 {% endblock %}
 
 {% block stylesheets %}
-{% stylesheets
-    '@SupportUsBundle/Resources/public/css/simple-slider.css'
-    '@SupportUsBundle/Resources/public/css/supportUs.css'
-    filter='?scssphp' output='css/supportUs.css'
- %}
-    <link rel="stylesheet" href="{{ asset_url }}" />
-{% endstylesheets %}
+<link rel="stylesheet" href="{{ asset('bundles/supportus/css/supportUs.bundle.css') }}" />
 {% endblock %}
 
 {% block javascripts %}
 <script src="{{ asset('bundles/fosjsrouting/js/router.min.js') }}"></script>
 <script src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
-{% javascripts
-    '@SupportUsBundle/Resources/public/js/simple-slider.min.js'
-    '@SupportUsBundle/Resources/public/js/supportUsSlider.js'
-    filter="?jsqueeze" output='js/supportUs.js'
- %}
-    <script src="{{ asset_url }}"></script>
-{% endjavascripts %}
+<script src="{{ asset('bundles/supportus/js/supportUs.bundle.js') }}"></script>
 
 <script>
     $(document).ready(function() {

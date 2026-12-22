@@ -325,7 +325,7 @@ class Conformance
         $found = null;
         foreach (array_keys(self::$rules['problems']) as $problem) {
             // Whole words: the problem is not followed by a lower case letter
-            if (0 === strpos($last, $problem) && !ctype_lower((string) substr($last, strlen($problem), 1)) && strlen($problem) > strlen($found)) {
+            if (0 === strpos($last, $problem) && !ctype_lower((string) substr($last, strlen($problem), 1)) && strlen($problem) > strlen((string) $found)) {
                 $found = $problem;
             }
         }

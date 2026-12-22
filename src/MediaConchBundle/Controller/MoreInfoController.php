@@ -2,16 +2,14 @@
 
 namespace MediaConchBundle\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use MediaConchBundle\Lib\Checks\Checks;
 
-/**
- * @Route("/MoreInfo")
- */
-class MoreInfoController extends Controller
+#[Route('/MoreInfo')]
+class MoreInfoController extends AbstractController
 {
     // Maximum size of a decompressed report, against decompression bombs
     const MAX_REPORT_SIZE = 16 * 1024 * 1024;
@@ -22,9 +20,8 @@ class MoreInfoController extends Controller
      * - GET ?miz=<base64url(raw deflate(JSON))> (compressed)
      * - POST mi or miz, sent by the page script when the report is in the URL fragment
      *   (#mi=... or #miz=...), which is not sent to the server so has no length limit
-     *
-     * @Route("", name="moreinfo_home", methods={"GET", "POST"})
      */
+    #[Route('', name: 'moreinfo_home', methods: ['GET', 'POST'])]
     public function analyzeAction(Request $request, Checks $checks)
     {
         $source = $request->isMethod('POST') ? $request->request : $request->query;
@@ -47,6 +44,9 @@ class MoreInfoController extends Controller
         return $response;
     }
 
+    /**
+     * @SuppressWarnings(PHPMD.ErrorControlOperator)
+     */
     private function getReport($compressed, $plain)
     {
         if (null !== $compressed) {

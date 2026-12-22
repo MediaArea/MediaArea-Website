@@ -2,23 +2,27 @@
 
 namespace UserBundle\Tests\Form\Type;
 
-use EWZ\Bundle\RecaptchaBundle\Form\Type\EWZRecaptchaType;
-use EWZ\Bundle\RecaptchaBundle\Locale\LocaleResolver;
-use EWZ\Bundle\RecaptchaBundle\Validator\Constraints\IsTrue as RecaptchaTrue;
+use AppBundle\Form\Type\RecaptchaType;
+use AppBundle\Lib\Recaptcha\RecaptchaVerifier;
+use AppBundle\Validator\Constraints\Recaptcha;
+use AppBundle\Validator\Constraints\RecaptchaValidator;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidatorFactory;
 use Symfony\Component\Validator\ConstraintValidatorFactoryInterface;
-use Symfony\Component\Validator\ConstraintValidatorInterface;
-use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Validation;
 use UserBundle\Form\Type\GuestRegisterFormType;
 use UserBundle\Form\Type\RegistrationFormType;
 use UserBundle\Tests\TestUser;
 
+// The form test case of Symfony creates a mock of the event dispatcher
+#[AllowMockObjectsWithoutExpectations]
 class RegistrationFormTypeTest extends ValidatorExtensionTypeTestCase
 {
     public function testSubmitWithoutUsername(): void
@@ -100,9 +104,7 @@ class RegistrationFormTypeTest extends ValidatorExtensionTypeTestCase
         $this->assertFalse($form->isValid());
     }
 
-    /**
-     * @dataProvider captchaProvider
-     */
+    #[DataProvider('captchaProvider')]
     public function testCaptchaIsChecked(string $type, array $options, bool $rightAnswer): void
     {
         $form = $this->createFactoryWithCaptcha($rightAnswer)->create($type, new TestUser(), $options);
@@ -121,9 +123,9 @@ class RegistrationFormTypeTest extends ValidatorExtensionTypeTestCase
         $this->assertCount($rightAnswer ? 0 : 1, $form->get('recaptcha')->getErrors());
     }
 
-    public function captchaProvider(): array
+    public static function captchaProvider(): array
     {
-        // The registration form is validated in the "UserRegistration" group (configuration of FOSUserBundle)
+        // The registration form is validated in the "UserRegistration" group (RegistrationController)
         return [
             'right answer' => [RegistrationFormType::class, ['validation_groups' => ['UserRegistration']], true],
             'wrong answer' => [RegistrationFormType::class, ['validation_groups' => ['UserRegistration']], false],
@@ -139,26 +141,17 @@ class RegistrationFormTypeTest extends ValidatorExtensionTypeTestCase
      */
     private function createFactoryWithCaptcha(bool $rightAnswer): FormFactoryInterface
     {
-        $context = null;
-        $captchaValidator = $this->getMockBuilder(ConstraintValidatorInterface::class)->getMock();
-        $captchaValidator->method('initialize')->willReturnCallback(
-            static function (ExecutionContextInterface $currentContext) use (&$context): void {
-                $context = $currentContext;
-            }
-        );
-        $captchaValidator->method('validate')->willReturnCallback(
-            static function ($value, Constraint $constraint) use (&$context, $rightAnswer): void {
-                if (!$rightAnswer) {
-                    $context->addViolation($constraint->message);
-                }
-            }
-        );
+        $verifier = $this->createStub(RecaptchaVerifier::class);
+        $verifier->method('verify')->willReturn($rightAnswer);
+        $requestStack = new RequestStack();
+        $requestStack->push(new Request());
+        $captchaValidator = new RecaptchaValidator($verifier, $requestStack);
 
         $validators = new ConstraintValidatorFactory();
-        $validatorFactory = $this->getMockBuilder(ConstraintValidatorFactoryInterface::class)->getMock();
+        $validatorFactory = $this->createStub(ConstraintValidatorFactoryInterface::class);
         $validatorFactory->method('getInstance')->willReturnCallback(
             static function (Constraint $constraint) use ($validators, $captchaValidator) {
-                return $constraint instanceof RecaptchaTrue ? $captchaValidator : $validators->getInstance($constraint);
+                return $constraint instanceof Recaptcha ? $captchaValidator : $validators->getInstance($constraint);
             }
         );
 
@@ -175,14 +168,11 @@ class RegistrationFormTypeTest extends ValidatorExtensionTypeTestCase
     /**
      * @return array
      */
-    protected function getTypes()
+    protected function getTypes(): array
     {
-        $localeResolver = new LocaleResolver('en', false, new RequestStack());
-
         return \array_merge(parent::getTypes(), [
-            new RegistrationFormType('UserBundle\Tests\TestUser'),
-            new \FOS\UserBundle\Form\Type\RegistrationFormType('UserBundle\Tests\TestUser'),
-            new EWZRecaptchaType('test-key', false, false, $localeResolver),
+            new RegistrationFormType(),
+            new RecaptchaType('test-key', 'en'),
         ]);
     }
 }

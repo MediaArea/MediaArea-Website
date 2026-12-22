@@ -1043,6 +1043,7 @@ ksort($GLOBALS['dbSpecs']['QC.EBU.IO']->elements);
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.NPathComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ * @SuppressWarnings(PHPMD.UndefinedVariable)
  */
 class Specs
 {
