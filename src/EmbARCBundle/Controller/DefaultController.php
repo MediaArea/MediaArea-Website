@@ -29,11 +29,4 @@ class DefaultController extends AbstractController
     {
         return array();
     }
-
-    #[Route('/embARC/man', name: 'embarc_man')]
-    #[Template('@EmbARC/Default/man.html.twig')]
-    public function manAction()
-    {
-        return array();
-    }
 }

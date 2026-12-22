@@ -46,13 +46,6 @@ class DownloadController extends AbstractController
         return array();
     }
 
-    #[Route('/DVRescue/Download/RHEL', name: 'dvrescue_download_rhel')]
-    #[Template('@DVRescue/Download/rhel.html.twig')]
-    public function rhelAction()
-    {
-        return array();
-    }
-
     #[Route('/DVRescue/Download/CentOS', name: 'dvrescue_download_centos')]
     #[Template('@DVRescue/Download/centos.html.twig')]
     public function centosAction()
@@ -63,27 +56,6 @@ class DownloadController extends AbstractController
     #[Route('/DVRescue/Download/Fedora', name: 'dvrescue_download_fedora')]
     #[Template('@DVRescue/Download/fedora.html.twig')]
     public function fedoraAction()
-    {
-        return array();
-    }
-
-    #[Route('/DVRescue/Download/openSUSE', name: 'dvrescue_download_opensuse')]
-    #[Template('@DVRescue/Download/opensuse.html.twig')]
-    public function opensuseAction()
-    {
-        return array();
-    }
-
-    #[Route('/DVRescue/Download/SLE', name: 'dvrescue_download_sle')]
-    #[Template('@DVRescue/Download/sle.html.twig')]
-    public function sleAction()
-    {
-        return array();
-    }
-
-    #[Route('/DVRescue/Download/Mageia', name: 'dvrescue_download_mageia')]
-    #[Template('@DVRescue/Download/mageia.html.twig')]
-    public function mageiaAction()
     {
         return array();
     }
