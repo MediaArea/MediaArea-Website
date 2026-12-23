@@ -29,11 +29,4 @@ class DefaultController extends AbstractController
     {
         return array();
     }
-
-    #[Route('/LeaveSD/man', name: 'leavesd_man')]
-    #[Template('@LeaveSD/Default/man.html.twig')]
-    public function manAction()
-    {
-        return array();
-    }
 }

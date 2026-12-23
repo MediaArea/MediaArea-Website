@@ -16,8 +16,6 @@ class DVRescueDownloadInfo extends AbstractDownloadInfo
         'Lubuntu' => array('name' => 'Ubuntu', 'route' => 'dvrescue_download_ubuntu'),
         'Mac' => array('name' => 'macOS', 'route' => 'dvrescue_download_mac'),
         'Mint' => array('name' => 'Linux Mint', 'route' => 'dvrescue_download_ubuntu'),
-        'Red Hat' => array('name' => 'RHEL', 'route' => 'dvrescue_download_rhel'),
-        'SUSE' => array('name' => 'openSUSE', 'route' => 'dvrescue_download_opensuse'),
         'Ubuntu' => array('name' => 'Ubuntu', 'route' => 'dvrescue_download_ubuntu'),
         'Windows' => array('name' => 'Windows', 'route' => 'dvrescue_download_windows'),
         'Xubuntu' => array('name' => 'Ubuntu', 'route' => 'dvrescue_download_ubuntu'),

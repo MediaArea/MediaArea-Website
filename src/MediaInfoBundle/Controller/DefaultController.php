@@ -163,13 +163,6 @@ class DefaultController extends AbstractController
         return array();
     }
 
-    #[Route('/{_locale}/MediaInfo/Prices', name: 'mi_prices', requirements: ['_locale' => '%app.locales%'])]
-    #[Template('@MediaInfo/Default/prices.html.twig')]
-    public function pricesAction()
-    {
-        return array('noAds' => true);
-    }
-
     #[Route('/{_locale}/MediaInfo/Bundled', name: 'mi_bundled', requirements: ['_locale' => '%app.locales%'])]
     #[Template('@MediaInfo/Default/bundled.html.twig')]
     public function bundledAction()
