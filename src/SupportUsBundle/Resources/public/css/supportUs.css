@@ -1,9 +1,9 @@
 .support-us-features-list {
-	background: #ffffff;
+	background: var(--ma-bg, #ffffff);
 	margin-bottom: 20px;
 	margin-top: 20px;
 	padding: 20px;
-	border: 1px solid #eeeeee;
+	border: 1px solid var(--ma-border-subtle, #eeeeee);
 	border-radius: 4px;
 }
 
@@ -151,6 +151,8 @@ ul.icon-lists li {
     border: 1px solid #ddd;
     position: relative;
 	border-radius: 3px;
+    /* White in the dark theme: the logos of the sponsors are drawn for a light page */
+    background-color: var(--ma-image-bg, transparent);
 }
 
 .icon-lists.sponsors-gold .icon, .icon-lists.sponsors-silver .icon {
@@ -178,6 +180,11 @@ ul.icon-lists li {
     margin: 0;
     border-bottom: 1px solid #eee;
     background: #fff;
+}
+
+/* The name is on white in the two themes: its colour is the one of the light theme */
+.icon-lists .icon .button a {
+    color: #0070bb;
 }
 
 .icon-lists .icon img {
@@ -213,16 +220,5 @@ ul.icon-lists li {
 
 /* FAQ */
 :target .anchor-highlight {
-	background-color: #fafad2;
-}
-
-@media(prefers-color-scheme: dark) {
-    .sponsors-bronze .icon {
-    background-color: #fff; /* keep it white to preserve sponsors logo visibility  */
-    }
-
-    .support-us-features-list {
-        background-color: #272B30;
-        border-color: #333;
-    }
+	background-color: var(--ma-warning-bg, #fafad2);
 }

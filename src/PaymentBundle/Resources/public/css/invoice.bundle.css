@@ -1,0 +1,4 @@
+/* Stylesheets of the PDF invoices as a single file, see AppBundle\AssetMapper\BundleAssetCompiler.
+   For the light theme only: mPDF, which makes the PDF files, does not know the variables of CSS */
+/* @include-light "bundles/app/css/bootstrap.css" */
+/* @include-light "bundles/app/css/base.css" */

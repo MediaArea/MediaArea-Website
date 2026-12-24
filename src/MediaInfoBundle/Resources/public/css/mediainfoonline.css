@@ -1,5 +1,5 @@
 .mediainfo-file-drop {
-    border: 3px dashed #e7e7e7;
+    border: 3px dashed var(--ma-border, #e7e7e7);
     margin: 10px 0;
 }
 
@@ -7,9 +7,15 @@
     margin: 10px;
 }
 
+/* Not wider than the page on a mobile */
+#mediainfo-file-input {
+    max-width: 100%;
+}
+
 #mediainfo-format-list.form-control {
     display: inline-block;
     width: inherit;
+    max-width: 100%;
 }
 
 .dropdown-menu {
@@ -31,7 +37,7 @@
 }
 
 .mediainfo-report-container .hljs, .mediainfo-report-container h2 {
-    background: #f5f5f5;
+    background: var(--ma-inset, #f5f5f5);
 }
 
 .mediainfo-report-container td {
@@ -159,31 +165,4 @@
 
 #compare-filter-container {
     min-height: 35px;
-}
-
-
-@media(prefers-color-scheme: dark) {
-    #compare > thead > tr > td.danger, #compare > tbody > tr > td.danger, #compare > tfoot > tr > td.danger, #compare > thead > tr > th.danger, #compare > tbody > tr > th.danger, #compare > tfoot > tr > th.danger, #compare > thead > tr.danger > td, #compare > tbody > tr.danger > td, #compare > tfoot > tr.danger > td, #compare > thead > tr.danger > th, #compare > tbody > tr.danger > th, #compare > tfoot > tr.danger > th {
-        background-color: #a94442;
-    }
-
-    #compare > thead > tr > td:hover, #compare > tbody > tr > td:hover, #compare > tfoot > tr > td:hover, #compare > thead > tr > th:hover, #compare > tbody > tr > th:hover, #compare > tfoot > tr > th:hover, #compare > thead > tr:hover > td, #compare > tbody > tr:hover > td, #compare > tfoot > tr:hover > td, #compare > thead > tr:hover > th, #compare > tbody > tr:hover > th, #compare > tfoot > tr:hover > th {
-        background-color: #111;
-    }
-
-    #mediainfo-file-input {
-        background: transparent;
-    }
-
-    .mediainfo-report-container .hljs {
-        background: #111;
-    }
-
-    .hljs, .hljs-subst {
-        color: #C8C8C8;
-    }
-
-    .mediainfo-report-container .hljs, .mediainfo-report-container h2 {
-        background: #111;
-    }
 }

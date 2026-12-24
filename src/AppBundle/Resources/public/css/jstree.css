@@ -1,4 +1,6 @@
 /* jsTree default theme */
+/* Modified for this site: a colour which is not the same in the dark theme is written
+   var(--ma-name, colour of jsTree), see colors.css. Nothing else is changed. */
 .jstree-node,
 .jstree-children,
 .jstree-container-ul {
@@ -300,17 +302,17 @@
   transition: background-color 0.15s, box-shadow 0.15s;
 }
 .jstree-default .jstree-hovered {
-  background: #e7f4f9;
+  background: var(--ma-surface-raised, #e7f4f9);
   border-radius: 2px;
   box-shadow: inset 0 0 1px #cccccc;
 }
 .jstree-default .jstree-context {
-  background: #e7f4f9;
+  background: var(--ma-surface-raised, #e7f4f9);
   border-radius: 2px;
   box-shadow: inset 0 0 1px #cccccc;
 }
 .jstree-default .jstree-clicked {
-  background: #beebff;
+  background: var(--ma-accent-bg, #beebff);
   border-radius: 2px;
   box-shadow: inset 0 0 1px #999999;
 }
@@ -319,14 +321,14 @@
 }
 .jstree-default .jstree-disabled {
   background: transparent;
-  color: #666666;
+  color: var(--ma-text-faint, #666666);
 }
 .jstree-default .jstree-disabled.jstree-hovered {
   background: transparent;
   box-shadow: none;
 }
 .jstree-default .jstree-disabled.jstree-clicked {
-  background: #efefef;
+  background: var(--ma-surface, #efefef);
 }
 .jstree-default .jstree-disabled > .jstree-icon {
   opacity: 0.8;
@@ -339,7 +341,7 @@
 }
 .jstree-default .jstree-search {
   font-style: italic;
-  color: #8b0000;
+  color: var(--ma-danger-text, #8b0000);
   font-weight: bold;
 }
 .jstree-default .jstree-no-checkboxes .jstree-checkbox {
@@ -375,12 +377,10 @@
   box-sizing: border-box;
 }
 .jstree-default .jstree-wholerow-hovered {
-  background: #e7f4f9;
+  background: var(--ma-surface-raised, #e7f4f9);
 }
 .jstree-default .jstree-wholerow-clicked {
-  background: #beebff;
-  background: -webkit-linear-gradient(top, #beebff 0%, #a8e4ff 100%);
-  background: linear-gradient(to bottom, #beebff 0%, #a8e4ff 100%);
+  background: var(--ma-accent-bg, linear-gradient(to bottom, #beebff 0%, #a8e4ff 100%));
 }
 .jstree-default .jstree-node {
   min-height: 24px;
@@ -448,7 +448,7 @@
   background: transparent;
 }
 .jstree-default .jstree-disabled.jstree-clicked {
-  background: #efefef;
+  background: var(--ma-surface, #efefef);
 }
 .jstree-default .jstree-checkbox {
   background-position: -164px -4px;

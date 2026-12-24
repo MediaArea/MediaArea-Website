@@ -1,7 +1,7 @@
 <div class="container">
     <div class="row">
         <div class="col-sm-4 col-md-2">
-            <a href="{{ path('mi_home') }}"><img src="{{ asset('bundles/app/img/MediaInfo_90x90.png') }}" alt="MediaInfo Logo" title="MediaInfo Logo" /></a>
+            <a href="{{ path('mi_home') }}"><img src="{{ asset('bundles/app/img/MediaInfo_90x90.png') }}" alt="MediaInfo Logo" title="MediaInfo Logo" class="site-logo" /></a>
         </div>
         <div class="col-sm-4 col-md-3">
             <div class="footerHeading">MediaArea</div>
@@ -37,7 +37,7 @@
         <div class="col-sm-12 col-md-4">
             <div class="social-block">
             <div>
-                Follow us on <a href="//twitter.com/MediaArea_net">Twitter</a>, <a href="//www.facebook.com/MediaAreaNet">Facebook</a> or <a href="//www.linkedin.com/company/mediaarea-net">LinkedIn</a>.
+                Follow us on <a href="https://twitter.com/MediaArea_net">Twitter</a>, <a href="https://www.facebook.com/MediaAreaNet">Facebook</a> or <a href="https://www.linkedin.com/company/mediaarea-net">LinkedIn</a>.
             </div>
             <div class="share" dir="ltr"></div>
             <div class="clearfix"></div>
@@ -65,6 +65,13 @@
     </div>
     <div class="row">
         <div class="col-md-12">
+            {# Shown by theme.js, which makes the buttons work #}
+            <p class="text-center theme-choice" role="group" aria-labelledby="theme-choice-label" hidden>
+                <span id="theme-choice-label">{% trans %}footer.theme{% endtrans %}</span>
+                <button type="button" data-theme-choice="auto">{% trans %}footer.theme.auto{% endtrans %}</button>
+                <button type="button" data-theme-choice="light">{% trans %}footer.theme.light{% endtrans %}</button>
+                <button type="button" data-theme-choice="dark">{% trans %}footer.theme.dark{% endtrans %}</button>
+            </p>
             <p class="text-center">
                 © MediaArea.net SARL 2002-{{ "now"|date('Y') }}
             </p>

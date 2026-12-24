@@ -178,6 +178,26 @@
         <source><![CDATA[footer.projects]]></source>
         <target><![CDATA[Projects]]></target>
       </trans-unit>
+      <trans-unit id="menu.language" approved="yes">
+        <source><![CDATA[menu.language]]></source>
+        <target><![CDATA[Language]]></target>
+      </trans-unit>
+      <trans-unit id="footer.theme" approved="yes">
+        <source><![CDATA[footer.theme]]></source>
+        <target><![CDATA[Theme:]]></target>
+      </trans-unit>
+      <trans-unit id="footer.theme.auto" approved="yes">
+        <source><![CDATA[footer.theme.auto]]></source>
+        <target><![CDATA[Auto]]></target>
+      </trans-unit>
+      <trans-unit id="footer.theme.light" approved="yes">
+        <source><![CDATA[footer.theme.light]]></source>
+        <target><![CDATA[Light]]></target>
+      </trans-unit>
+      <trans-unit id="footer.theme.dark" approved="yes">
+        <source><![CDATA[footer.theme.dark]]></source>
+        <target><![CDATA[Dark]]></target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

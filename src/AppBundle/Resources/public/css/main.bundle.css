@@ -1,4 +1,5 @@
 /* Stylesheets served as a single file, see AppBundle\AssetMapper\BundleAssetCompiler */
+/* @include "bundles/app/css/colors.css" */
 /* @include "bundles/app/css/bootstrap.css" */
 /* @include "bundles/app/css/jquery.fancybox-thumbs.css" */
 /* @include "bundles/app/css/jquery.fancybox.css" */

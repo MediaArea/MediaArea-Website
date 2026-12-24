@@ -1,0 +1,11 @@
+<meta name="color-scheme" content="light dark" />
+<script>
+    // The theme chosen by the visitor (see theme.js), set before the page is drawn
+    try {
+        if (/^(light|dark)$/.test(localStorage.getItem('theme'))) {
+            document.documentElement.setAttribute('data-theme', localStorage.getItem('theme'));
+        }
+    } catch (error) {
+        // No storage: the theme of the system
+    }
+</script>

@@ -5,42 +5,25 @@
 {% block stylesheets %}
 <style>
 table, th, td {
-  border: 1px solid black;
+  border: 1px solid var(--ma-border-strong, black);
   padding-right:1px;
   padding-left:1px;
 }
 .ColHeader{
  	vertical-align:top;
  	word-wrap:break-word;
- 	background:#F0F0F0;
+ 	background:var(--ma-surface, #F0F0F0);
 }
 .LineHeader{
- 	background:#F0F0F0;
+ 	background:var(--ma-surface, #F0F0F0);
 }
 .ChannelSure{
  	vertical-align:middle;
- 	background:#B0D080;
+ 	background:var(--ma-success-bg, #B0D080);
 }
 .ChannelUnsure{
  	vertical-align:middle;
- 	background:#D0D080;
-}
-@media(prefers-color-scheme: dark) {
- 	table, th, td {
- 		border: 1px solid #666;
- 	}
- 	.ColHeader{
- 		background:#333;
- 	}
- 	.LineHeader{
- 		background:#333;
- 	}
- 	.ChannelSure{
- 		background:#2C3420;
- 	}
- 	.ChannelUnsure{
- 		background:#2C2C20;
- 	}
+ 	background:var(--ma-warning-bg, #D0D080);
 }
 </style>
 {% endblock %}
@@ -66,6 +49,7 @@ Below is an attempt to map each names of channels for each audio format specific
 <div>
 <h2>Audio channel layout mapping</h2>
 
+<div class="scrollable-table">
 <table>
  <tr>
   <th class="ColHeader">Generic<br>Descriptive<br>Name</th>
@@ -989,6 +973,7 @@ Below is an attempt to map each names of channels for each audio format specific
   <td>M</td>
  </tr>
 </table>
+</div>
 </div>
 
 <div>

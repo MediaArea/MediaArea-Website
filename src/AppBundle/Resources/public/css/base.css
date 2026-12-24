@@ -37,6 +37,52 @@ textarea {
     resize: none;
 }
 
+/* The form fields without a style of their own are the ones of the browser, dark in the dark theme (color-scheme).
+   A browser without color-scheme keeps them light: dark text in them. */
+@supports not (color-scheme: dark) {
+    input, button, select, textarea {
+        color: #333;
+    }
+}
+
+/* Nothing wider than the page: a picture, a video or a frame too wide for its place is made smaller. Not the pictures
+   of a table, whose columns would give the room of the pictures to the text. */
+img, video, iframe {
+    max-width: 100%;
+}
+
+td img, th img {
+    max-width: none;
+}
+
+/* A table wider than the screen is moved sideways in its box: the page keeps its width. On a large screen the box
+   does nothing, the table is displayed as it always was. */
+@media (max-width: 1199px) {
+    .scrollable-table,
+    div.dataTables_wrapper > div.row > div.col-sm-12 {
+        overflow-x: auto;
+    }
+}
+
+/* A picture made smaller keeps its proportions: the height of its tag is for the room it takes before it is loaded */
+img[width][height]:not(.sprite) {
+    height: auto;
+}
+
+/* A picture drawn in dark colours on a transparent background could not be read on a dark one: its colours are inverted
+   in the dark theme. The logo of the site, in the menu and at the bottom of the page, and a picture which says it with
+   the class dark-drawing. */
+.site-logo,
+.dark-drawing {
+    filter: var(--ma-logo-filter, none);
+}
+
+/* A frame stays transparent where its page draws nothing (an advertisement which is not filled, the list of the
+   snapshots, a share button): the browser paints white a frame whose page is light when it is in a dark page */
+iframe {
+    color-scheme: light;
+}
+
 /* Turn off Firefox's ugly blue border around images inside links */
 a img {
     border: none;
@@ -47,29 +93,16 @@ ul, li {
 }
 
 body {
-    background: #fff;
+    background: var(--ma-bg, #fff);
     font-family: Arial;
     min-width: 300px;
-    color: #333;
-}
-
-@media(prefers-color-scheme: dark) {
-    body {
-        background-color: #272B30;
-        color: #C8C8C8;
-    }
+    color: var(--ma-text, #333);
 }
 
 a {
-    color: black;
+    color: var(--ma-text-strong, black);
     text-decoration: none;
     cursor: pointer;
-}
-
-@media(prefers-color-scheme: dark) {
-    a {
-        color: white;
-    }
 }
 
 a:hover {
@@ -77,13 +110,13 @@ a:hover {
 }
 
 h1 {
-    color: black;
+    color: var(--ma-text-strong, black);
     font-size: 30px;
     margin-top: 24px;
 }
 
 h2 {
-    background-color: #F0F0F0;
+    background-color: var(--ma-surface, #F0F0F0);
     margin-top: 10px;
     margin-bottom: 5px;
     padding: 5px;
@@ -91,7 +124,7 @@ h2 {
 }
 
 h3 {
-    color: black;
+    color: var(--ma-text-strong, black);
     font-size: 20px;
     margin-top: 6px;
     margin-bottom: 2px;
@@ -99,16 +132,7 @@ h3 {
 
 h4 {
     font-weight: bold;
-}
-
-@media(prefers-color-scheme: dark) {
-    h1, h2, h3, h4 {
-        color: white;
-    }
-
-    h2 {
-        background-color: #333;
-    }
+    color: var(--ma-text-strong, inherit);
 }
 
 p {
@@ -125,16 +149,15 @@ p {
     width: 100%;
 }
 
-/* Navbar */
-.navbar-default {
-    background-color: #fbfbfb;
+/* The part of a page a link goes to is shown below the menu, which stays at the top of the window */
+:target {
+    scroll-margin-top: 70px;
 }
 
-@media(prefers-color-scheme: dark) {
-    .navbar-default {
-        background-color: #272B2E;
-        border-color: #333;
-    }
+/* Navbar */
+.navbar-default {
+    background-color: var(--ma-bg, #fbfbfb);
+    border-color: var(--ma-border-subtle, #e7e7e7);
 }
 
 .navbar-brand {
@@ -149,7 +172,7 @@ p {
 }
 
 #nav ul li.active > a {
-    background-color: #88cfff;
+    background-color: var(--ma-accent-bg, #88cfff);
 }
 
 .dropdown-menu > li > span {
@@ -158,23 +181,8 @@ p {
     clear: both;
     font-weight: normal;
     line-height: 1.42857143;
-    color: #333;
+    color: var(--ma-text-strong, #333);
     white-space: nowrap;
-}
-
-@media(prefers-color-scheme: dark) {
-    .dropdown-menu {
-        background-color: #222;
-    }
-
-    .dropdown-menu > li > a {
-        color: #fff;
-    }
-
-    .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
-        color: #fff;
-        background-color: #444;
-    }
 }
 
 .menu_level_2 > li > a {
@@ -183,21 +191,22 @@ p {
   clear: both;
   font-weight: normal;
   line-height: 1.42857143;
-  color: #333;
+  color: var(--ma-text-strong, #333);
   white-space: nowrap;
 }
 
 .menu_level_2 > li > a:hover,
 .menu_level_2 > li > a:focus {
-  color: #262626;
+  color: var(--ma-text-strong, #262626);
   text-decoration: none;
-  background-color: #f5f5f5;
+  background-color: var(--ma-surface-raised, #f5f5f5);
 }
 
 /* Footer */
 #footer {
     margin-top: 24px;
-    background: #e7e7e7;
+    background: var(--ma-footer-bg, #e7e7e7);
+    color: var(--ma-text-secondary, inherit);
 }
 
 #footer .container {
@@ -211,7 +220,7 @@ p {
 }
 
 #footer a {
-    color: #999;
+    color: var(--ma-text-muted, #999);
 }
 
 #footer .rss {
@@ -219,10 +228,10 @@ p {
 }
 
 #footer .searchbox-input {
-    color: black;
+    color: var(--ma-text-strong, black);
     margin-left: 0;
-    border-color: #333;
-    background-color: #fff;
+    border-color: var(--ma-border-strong, #333);
+    background-color: var(--ma-field-bg, #fff);
 }
 
 #footer p {
@@ -236,25 +245,61 @@ p {
 
 #footer ul a {
     font-size: 11px;
-    color: #393938;
-}
-
-@media(prefers-color-scheme: dark) {
-    footer {
-        color: black;
-    }
+    color: var(--ma-text, #393938);
 }
 
 .footerHeading {
-    color: #4d4d4d;
+    color: var(--ma-text-lead, #4d4d4d);
     font-weight: bold;
     font-size: 12px;
     text-transform: uppercase;
     padding-bottom: 10px;
 }
 
+/* Choice of the theme, see theme.js */
+.theme-choice button {
+    padding: 4px 6px;
+    border: 0;
+    background: none;
+    color: var(--ma-text, #393938);
+}
+
+.theme-choice button:hover {
+    text-decoration: underline;
+}
+
+.theme-choice button[aria-pressed="true"] {
+    font-weight: bold;
+}
+
 .share {
     width: 300px;
+}
+
+/* The box of the settings of the share buttons is light in the two themes: its title and its check boxes too */
+.social_share_privacy_area li.settings_info .settings_info_menu {
+    color-scheme: light;
+}
+
+.social_share_privacy_area li.settings_info .settings_info_menu form fieldset legend {
+    color: #333;
+    border-bottom-color: #e5e5e5;
+}
+
+/* Closed, the box is its two buttons only: it kept the width of the open box, which made the pages wider than a
+   small screen */
+.social_share_privacy_area li.settings_info .settings_info_menu.off {
+    width: max-content;
+    min-width: 0;
+}
+
+/* Open, the box ends where the list of the share buttons ends: it stays in the window when the list is at the right
+   edge of the page or as wide as the screen. On a large screen there is room at the right of the list. */
+@media (max-width: 1199px) {
+    .social_share_privacy_area li.settings_info .settings_info_menu.on {
+        left: auto;
+        right: -90px;
+    }
 }
 
 /* Flags */
@@ -323,7 +368,7 @@ p {
 }
 
 .searchbox-input {
-    border: 1px solid #CECECE;
+    border: 1px solid var(--ma-border-strong, #CECECE);
     margin: 10px 0 10px 15px;
     padding: 1px 6px;
     width: 180px;
@@ -333,13 +378,13 @@ p {
     font-weight: bold;
     padding: 0 7px;
     margin: 0;
-    color: black;
-    background-color: #CECECE;
+    color: var(--ma-text-strong, black);
+    background-color: var(--ma-surface-raised, #CECECE);
     border: 1px solid #666;
 }
 
 .searchbox-reset {
-    color: #CECECE;
+    color: var(--ma-text-faint, #CECECE);
     font-weight: bold;
     padding: 0;
     margin: 0;
@@ -351,7 +396,6 @@ p {
 .thumbnails {
   margin-left: -20px;
   list-style: none;
-  *zoom: 1;
 }
 
 .thumbnails:before,
@@ -417,7 +461,7 @@ p {
 
 /* Blue theme */
 .blue a, .blue h1, .blue h2, .blue #nav a, .blue #nav .link:hover ul li a, .blue .dropdown-menu.dropdown-default li > a {
-    color: #0070bb;
+    color: var(--ma-link, #0070bb);
 }
 
 .blue #nav ul li > a:hover, .blue ul.dropdown-default li > a:hover {
@@ -438,13 +482,7 @@ p {
 .blue .btn-default, .blue .label-default {
     color: white;
     background-color: #0070bb;
-    background-image: -webkit-linear-gradient(top,#0070bb 0,#0082da 100%);
-    background-image: -moz-linear-gradient(top,#0070bb 0,#0082da 100%);
-    background-image: -ms-linear-gradient(top,#0070bb 0,#0082da 100%);
-    background-image: -o-linear-gradient(top,#0070bb 0,#0082da 100%);
-    background-image: linear-gradient(top,#0070bb 0,#0082da 100%);
-    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr=$base,endColorstr=$medium,GradientType=0);
-    filter: progid:DXImageTransform.Microsoft.gradient(enabled = false);
+    background-image: linear-gradient(to bottom, #0070bb 0, #0082da 100%);
     background-repeat: repeat-x;
 }
 
@@ -491,17 +529,11 @@ h1.bigtitle
 
 .projectDescription {
     clear: both;
-    color: #4d4d4d;
+    color: var(--ma-text-lead, #4d4d4d);
     font-size: 16px;
     line-height: 24px;
     display: block;
     width: 100%;
-}
-
-@media(prefers-color-scheme: dark) {
-    .projectDescription {
-        color: #ddd;
-    }
 }
 
 .download-wrapper .btn-group {
@@ -519,16 +551,10 @@ ul.platform-icons.dropdown-menu {
 
 .download-wrapper .downloadDetails {
     clear: both;
-    color: #777;
+    color: var(--ma-text-muted, #777);
     font-size: 12px;
     padding-top: 10px;
     padding-left: 3px;
-}
-
-@media(prefers-color-scheme: dark) {
-    .download-wrapper .downloadDetails {
-        color: #999;
-    }
 }
 
 .downloadDetails:first-letter {
@@ -541,23 +567,11 @@ ul.platform-icons.dropdown-menu {
 }
 
 .table-header {
-    background-color: #9CF;
-}
-
-@media(prefers-color-scheme: dark) {
-    .table-header {
-        background-color: #0070bb;
-    }
+    background-color: var(--ma-accent-bg, #9CF);
 }
 
 .old-files {
-    background-color: #B8B8B8;
-}
-
-@media(prefers-color-scheme: dark) {
-    .old-files {
-        background-color: dimgray;
-    }
+    background-color: var(--ma-surface-raised, #B8B8B8);
 }
 
 table.download > tbody > tr > td, table.download > tbody > tr > th, table.download > thead > tr > th {
@@ -573,7 +587,6 @@ div.map {
 	display: block;
 	position: relative;
 	top: 13px;
-	*top: 12px !important; /* IE */
 	margin-left: 5px;
 	cursor: pointer;
 	width: 50px;
@@ -589,6 +602,11 @@ div.map:hover ul {
 	visibility: visible;
 }
 
+/* With the keyboard or on a touch screen: the menu is shown while it has the focus */
+div.map:focus-within ul {
+	visibility: visible;
+}
+
 .map ul {
 	position: absolute;
 	left: -170px;
@@ -598,16 +616,11 @@ div.map:hover ul {
 	width: 230px;
 	padding-top: 2px;
     background-color: #d4d4d4;
+    background-color: var(--ma-menu-bg, #d4d4d4);
 	/* border */
-	-webkit-border-bottom-right-radius:4px;
-	-webkit-border-bottom-left-radius:4px;
-	-moz-border-radius-bottomright:4px;
-	-moz-border-radius-bottomleft:4px;
 	border-bottom-right-radius:4px;
 	border-bottom-left-radius:4px;
 	/* shadow */
-	-moz-box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
-	-webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
 	box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
 
 }
@@ -628,7 +641,7 @@ div.map:hover ul {
     font-size: 14px;
     font-weight: normal;
     line-height: 1.42857;
-    color: #333;
+    color: var(--ma-text-strong, #333);
     white-space: nowrap;
     text-decoration: none;
 }
@@ -639,29 +652,16 @@ div.map:hover ul {
 
 /* Tags */
 #Tags table {
-    background-color: #F7F7F7;
-    border: 1px solid black;
+    background-color: var(--ma-bg, #F7F7F7);
+    border: 1px solid var(--ma-border-strong, black);
     border-collapse: collapse;
     box-sizing: content-box;
     font-size: x-small;
     width: 100%;
 }
 
-@media(prefers-color-scheme: dark) {
-    #Tags table {
-        background-color: #272B30;
-        border-color: #666;
-    }
-}
-
 #Tags tr:hover {
-    background-color: #DDD;
-}
-
-@media(prefers-color-scheme: dark) {
-    #Tags tr:hover {
-        background-color: #111;
-    }
+    background-color: var(--ma-inset, #DDD);
 }
 
 #Tags caption {
@@ -671,23 +671,17 @@ div.map:hover ul {
 #Tags th {
     color: #F0F0F0;
     background-color: #444;
-    border: 1px solid black;
+    border: 1px solid var(--ma-border-strong, black);
     font-size: small;
 }
 
 #Tags td {
-    border: 1px solid black;
+    border: 1px solid var(--ma-border-strong, black);
     text-align: left;
 }
 
-@media(prefers-color-scheme: dark) {
-    #Tags td {
-        border-color: #666;
-    }
-}
-
 #Tags .xheader {
-    background-color: #CCC;
+    background-color: var(--ma-surface-raised, #CCC);
     font-size: small;
     font-weight: bold;
     text-align: center;
@@ -734,60 +728,33 @@ div.map:hover ul {
     width: 5%;
 }
 
-@media(prefers-color-scheme: dark) {
-    #Tags th {
-        border-color: #666;
-    }
-
-    #Tags .xheader {
-        background-color: #444;
-    }
-}
-
 /* Support */
 code {
     font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
-    color: #c7254e;
+    color: var(--ma-code-text, #c7254e);
     font-size: 90%;
 }
 
-@media(prefers-color-scheme: dark) {
-    code {
-        background-color: #272822;
-    }
-}
-
 .cppcode, .cpplisting {
-    background-color: #D5E1E8;
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
+    background-color: var(--ma-inset, #D5E1E8);
     box-sizing: border-box;
-    border: 1px solid #84b0c7;
-    -webkit-border-radius: 4px;
-    -moz-border-radius: 4px;
+    border: 1px solid var(--ma-border-subtle, #84b0c7);
     border-radius: 4px;
-}
-
-@media(prefers-color-scheme: dark) {
-    .cppcode, .cpplisting {
-        background-color: #111;
-        color: #C8C8C8;
-        border-color: #333;
-    }
 }
 
 
 .cpplisting {
     white-space: pre;
     width: 99%;
+    overflow-x: auto;
 }
 
 .cpplisting_comment {
-    color: green;
+    color: var(--ma-success-text, green);
 }
 
 .cpplisting_toprovide {
-    color: red;
+    color: var(--ma-danger-text, red);
 }
 
 /* Prices table */
@@ -801,19 +768,11 @@ code {
 }
 
 .prices th.Accent {
-    background-color: #DDDDDD
-}
-
-@media(prefers-color-scheme: dark) {
-    .prices th.Accent {
-        background-color: #333;
-    }
+    background-color: var(--ma-surface, #DDDDDD);
 }
 
 /* Misc */
 img, .normalButton {
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
     box-sizing: border-box;
 }
 
@@ -829,20 +788,13 @@ img, .normalButton {
 }
 
 .address {
-    background-color: #F7F5EF;
+    background-color: var(--ma-surface, #F7F5EF);
     border-color: #FF9000;
     border-style: dashed dashed dashed solid;
     border-width: 1px 1px 1px 3px;
-    color: #02021E;
+    color: var(--ma-text, #02021E);
     padding: 4px 4px 4px 20px;
     margin-bottom: 15px;
-}
-
-@media(prefers-color-scheme: dark) {
-    .address {
-        background-color: SlateGray;
-        color: #ccc;
-    }
 }
 
 div.address {
@@ -875,20 +827,13 @@ form[name=ma_choose_payment_method] {
 }
 
 .paragraph-block {
-    background-color: #fff;
-    border-color: #595D96;
+    background-color: var(--ma-bg, #fff);
+    border-color: var(--ma-border-strong, #595D96);
     border-style: none none dotted dotted;
     border-width: 0 0 1px 1px;
-    color: #000020;
+    color: var(--ma-text, #000020);
     display: block;
     padding: 1px 0 .5em .5em;
-}
-
-@media(prefers-color-scheme: dark) {
-    .paragraph-block {
-        background-color: #272B30;
-        color: #C8C8C8;
-    }
 }
 
 .content ul li {
@@ -909,7 +854,7 @@ ul.thumbnails li {
 
 /* Events page */
 .events-intro {
-    color: #666;
+    color: var(--ma-text-muted, #666);
     margin-bottom: 16px;
 }
 
@@ -928,13 +873,13 @@ ul.events-list li.event {
     display: flex;
     align-items: flex-start;
     padding: 12px 0;
-    border-bottom: 1px solid #e6e6e6;
+    border-bottom: 1px solid var(--ma-border, #e6e6e6);
 }
 
 .event-date {
     flex: 0 0 96px;
     padding-top: 2px;
-    color: #666;
+    color: var(--ma-text-muted, #666);
     font-size: 13px;
     white-space: nowrap;
 }
@@ -952,7 +897,7 @@ h3.event-title {
 }
 
 h3.event-title a {
-    color: #1a6faf;
+    color: var(--ma-link, #1a6faf);
 }
 
 .event-links {
@@ -964,15 +909,15 @@ h3.event-title a {
     display: inline-block;
     margin-right: 4px;
     padding: 0 9px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--ma-border-strong, #ccc);
     border-radius: 11px;
     line-height: 20px;
     white-space: nowrap;
 }
 
 .event-links a:hover {
-    border-color: #1a6faf;
-    color: #1a6faf;
+    border-color: var(--ma-link, #1a6faf);
+    color: var(--ma-link, #1a6faf);
     text-decoration: none;
 }
 
@@ -1001,7 +946,7 @@ li.events-section > h2 {
 li.events-section > ul.events-list {
     margin-left: 10px;
     padding-left: 14px;
-    border-left: 3px solid #e6e6e6;
+    border-left: 3px solid var(--ma-border, #e6e6e6);
 }
 
 @media (max-width: 600px) {
@@ -1019,34 +964,11 @@ li.events-section > ul.events-list {
     }
 }
 
-@media(prefers-color-scheme: dark) {
-    .events-intro, .event-date {
-        color: #999;
-    }
-
-    ul.events-list li.event, li.events-section > ul.events-list {
-        border-color: #3a3f44;
-    }
-
-    h3.event-title a {
-        color: #6cb4ee;
-    }
-
-    .event-links a {
-        border-color: #555;
-    }
-
-    .event-links a:hover {
-        border-color: #6cb4ee;
-        color: #6cb4ee;
-    }
-}
-
 .scrollable-menu {
     height: auto;
     max-height: 192px;
     min-width: 80px;
-    background-color: #d4d4d4;
+    background-color: var(--ma-menu-bg, #d4d4d4);
     overflow-x: hidden;
 }
 
@@ -1055,21 +977,18 @@ li.events-section > ul.events-list {
 }
 
 .warning {
-    background-color: #F88;
+    background-color: var(--ma-danger-bg, #F88);
 }
 
-@media(prefers-color-scheme: dark) {
-    .warning {
-        background-color: #a94442;
-    }
+/* A section a link goes to is shown below the menu, which stays at the top of the window */
+.anchor {
+    scroll-margin-top: 50px;
 }
 
-.anchor:before {
-    display: block;
-    content: " ";
-    height: 50px;
-    margin: -50px 0 0;
-    visibility: hidden;
+/* The margin of the title of a section is added to the one of what is before the section, they are not merged */
+.anchor::before {
+    display: table;
+    content: "";
 }
 
 .center-img {
@@ -1086,7 +1005,6 @@ li.events-section > ul.events-list {
 /* Bootstrap spinner */
 .glyphicon-spin {
     animation: spin 1s infinite linear;
-    -webkit-animation: spin 1s infinite linear;
 }
 
 @keyframes spin {
@@ -1098,24 +1016,15 @@ li.events-section > ul.events-list {
     }
 }
 
-@-webkit-keyframes spin {
-    from {
-        -webkit-transform: rotate(0deg);
-    }
-    to {
-        -webkit-transform: rotate(360deg);
-    }
-}
-
 /* Feature box */
 .featureBox {
-    border: 1px solid #ddd;
+    border: 1px solid var(--ma-border, #ddd);
     padding: 15px 30px;
     font-size: 14px;
     line-height: 1.1;
     border-radius: 4px;
     display: block;
-    background-color: ghostwhite;
+    background-color: var(--ma-accent-bg, ghostwhite);
     margin-bottom: 20px;
 }
 
@@ -1126,7 +1035,7 @@ li.events-section > ul.events-list {
 }
 
 .featureBox .featureDescription {
-    color: #808080;
+    color: var(--ma-text-secondary, #808080);
     margin-top: 10px;
     display: block;
     text-align: justify;
@@ -1137,20 +1046,9 @@ li.events-section > ul.events-list {
     text-align: center;
 }
 
-@media(prefers-color-scheme: dark) {
-    .featureBox {
-        background-color: SlateGray;
-        border-color: #333;
-    }
-
-    .featureBox .featureDescription {
-        color: #ccc;
-    }
-}
-
 /* MediaArea about page */
 .row.vertical-divider [class*='col-']:not(:last-child):after {
-  background: #e0e0e0;
+  background: var(--ma-border, #e0e0e0);
   width: 1px;
   content: "";
   display:block;
@@ -1188,6 +1086,8 @@ ul.icons li {
     padding: 10px;
     margin-top: 0;
     background-color: #F0F0F0;
+    background-color: var(--ma-bg, #F0F0F0);
+    outline: 1px solid var(--ma-border-subtle, transparent);
 }
 
 #sidebar ul {
@@ -1195,7 +1095,7 @@ ul.icons li {
 }
 
 #sidebar hr {
-    border-top: 1px solid #e7e7e7;
+    border-top: 1px solid var(--ma-border, #e7e7e7);
     margin-top: 10px;
     margin-bottom: 10px;
 }
@@ -1212,18 +1112,7 @@ ul.icons li {
 }
 
 #sidebar .sidebar-menu li a.active {
-    background-color: #88cfff;
-}
-
-@media(prefers-color-scheme: dark) {
-    #sidebar {
-        background-color: #272B2E;
-        border: solid 1px #333;
-    }
-
-    .sidebar-social  .searchbox-input {
-        border-color: #aaa;
-    }
+    background-color: var(--ma-accent-bg, #88cfff);
 }
 
 /* User */
@@ -1235,8 +1124,18 @@ ul.icons li {
 #invoiceModal .title {
     margin-top: 20px;
     margin-bottom: 20px;
-    color: #0070bb;
+    color: var(--ma-link, #0070bb);
     font-size: 20px;
+}
+
+/* The colours of the invoice are in its HTML, for the PDF file: the ones of the dark theme come in place of them */
+#invoiceModal .title td {
+    color: var(--ma-link, #0070bb) !important;
+    background-color: var(--ma-surface, #F0F0F0) !important;
+}
+
+#invoiceModal .table-header th {
+    background-color: var(--ma-accent-bg, #9CF) !important;
 }
 
 /* Vote */
@@ -1254,29 +1153,15 @@ form[name="vote"] {
 
 /* Support levels of formats and flavors */
 .supported-default {
-    background-color: #b9f1cd;
+    background-color: var(--ma-supported-default-bg, #b9f1cd);
 }
 
 .supported-key {
-    background-color: #ffd2a8;
+    background-color: var(--ma-supported-key-bg, #ffd2a8);
 }
 
 .supported-needfile {
-    background-color: #f5c6f1;
-}
-
-@media(prefers-color-scheme: dark) {
-    .supported-default {
-        background-color: #1f6b3f;
-    }
-
-    .supported-key {
-        background-color: #8a4a14;
-    }
-
-    .supported-needfile {
-        background-color: #6b2a66;
-    }
+    background-color: var(--ma-supported-needfile-bg, #f5c6f1);
 }
 
 span.supported-default, span.supported-key, span.supported-needfile {
@@ -1334,16 +1219,12 @@ dl.commands dd {
     line-height: 20px;
 }
 
-h2:target, h3:target, dt:target {
-    scroll-margin-top: 70px;
-}
-
 /* Page of a product with a lot of text: links to the parts of the page, text easier to read */
 ul.page-nav {
     margin: 0 0 4px 0;
     padding: 8px 0;
-    border-top: 1px solid #e6e6e6;
-    border-bottom: 1px solid #e6e6e6;
+    border-top: 1px solid var(--ma-border, #e6e6e6);
+    border-bottom: 1px solid var(--ma-border, #e6e6e6);
     text-align: center;
 }
 
@@ -1354,12 +1235,6 @@ ul.page-nav {
     list-style-type: none;
     font-size: 15px;
     line-height: 26px;
-}
-
-@media(prefers-color-scheme: dark) {
-    ul.page-nav {
-        border-color: #444;
-    }
 }
 
 .page-text p, .page-text li, .page-text dd {
@@ -1414,32 +1289,22 @@ ul.page-nav {
 
 ul.sponsors {
     margin-bottom: 8px;
-    -webkit-column-count: 3;
-    -moz-column-count: 3;
     column-count: 3;
-    -webkit-column-gap: 30px;
-    -moz-column-gap: 30px;
     column-gap: 30px;
 }
 
 ul.sponsors li {
-    -webkit-column-break-inside: avoid;
-    page-break-inside: avoid;
     break-inside: avoid;
 }
 
 @media (max-width: 991px) {
     ul.sponsors {
-        -webkit-column-count: 2;
-        -moz-column-count: 2;
         column-count: 2;
     }
 }
 
 @media (max-width: 600px) {
     ul.sponsors {
-        -webkit-column-count: 1;
-        -moz-column-count: 1;
         column-count: 1;
     }
 
@@ -1479,22 +1344,72 @@ ul.sponsors li {
         font-size: 36px;
     }
 
+    /* The columns one below the other, from the last one to the first one */
     .row.reorder-sm {
-        -webkit-transform: rotate(180deg);
-        -ms-transform: rotate(180deg);
-        -o-transform: rotate(180deg);
-        transform: rotate(180deg);
+        display: flex;
+        flex-direction: column-reverse;
     }
 
-    .row.reorder-sm > [class*="col-"] {
-        -webkit-transform: rotate(-180deg);
-        -ms-transform: rotate(-180deg);
-        -o-transform: rotate(-180deg);
-        transform: rotate(-180deg);
+    .row.reorder-sm > .v-align {
+        margin-right: 0;
     }
 }
 
 @media (max-width: 767px) {
+    /* One margin on each side of the page, not two */
+    #bodyInner > .container-fluid {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    /* The whole width of the page for the text */
+    p {
+        padding-right: 0;
+    }
+
+    /* A word longer than a line (the address of a page...) is cut instead of going out of the page */
+    .content {
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+    }
+
+    /* A video made smaller keeps its proportions */
+    video[height] {
+        height: auto;
+    }
+
+    /* A text and its logo one below the other */
+    table.testimonial,
+    table.testimonial > tbody,
+    table.testimonial > tbody > tr,
+    table.testimonial > tbody > tr > td {
+        display: block;
+    }
+
+    table.testimonial img {
+        max-width: 100%;
+    }
+
+    /* No zoom of the page by the phone when a field with small characters is entered */
+    input, select, textarea, .form-control, .searchbox-input {
+        font-size: 16px;
+    }
+
+    /* Room for its text with these characters */
+    .searchbox-input {
+        width: 200px;
+    }
+
+    /* Links and buttons of the footer easier to reach with a finger */
+    #footer .footerHeading + ul a {
+        display: inline-block;
+        padding: 5px 0;
+    }
+
+    .theme-choice button {
+        padding: 8px;
+    }
+
     .center-font-xs {
         text-align: center;
     }
@@ -1530,18 +1445,14 @@ ul.sponsors li {
         padding: 20px 0 0 0;
     }
 
+    /* The columns one below the other, from the last one to the first one */
     .row.reorder-xs {
-        -webkit-transform: rotate(180deg);
-        -ms-transform: rotate(180deg);
-        -o-transform: rotate(180deg);
-        transform: rotate(180deg);
+        display: flex;
+        flex-direction: column-reverse;
     }
 
-    .row.reorder-xs > [class*="col-"] {
-        -webkit-transform: rotate(-180deg);
-        -ms-transform: rotate(-180deg);
-        -o-transform: rotate(-180deg);
-        transform: rotate(-180deg);
+    .row.reorder-xs > .v-align {
+        margin-right: 0;
     }
 
     /* Fix Bootstrap bug on mobile */
@@ -1550,102 +1461,11 @@ ul.sponsors li {
     }
 }
 
-@media(prefers-color-scheme: dark) {
-/* Misc */
-    input, button, select, textarea {
-        color: #fff;
-        background-color: #333;
-        border-color: #666;
-    }
-
-    /* Override bootstrap.css */
-    .table .table {
-        background-color: #272B30;
-        color: #C8C8C8;
-    }
-
-    .table-striped > tbody > tr:nth-of-type(2n+1) {
-        background-color: #474B50;
-    }
-
-    .table-bordered > thead > tr > th, .table-striped > thead > tr > th,
-    .table-bordered > thead > tr > td, .table-striped > thead > tr > td,
-    .table-bordered > thead > tr, .table-striped > thead > tr,
-    .table-bordered > tbody > tr > th, .table-striped > tbody > tr > th,
-    .table-bordered > tbody > tr > td, .table-striped > tbody > tr > td,
-    .table-bordered > tbody > tr, .table-striped > tbody > tr,
-    .table-bordered > tfoot > tr > th, .table-striped > tfoot > tr > th,
-    .table-bordered > tfoot > tr > td, .table-striped > tfoot > tr > td,
-    .table-bordered > tfoot > tr, .table-striped > tfoot > tr,
-    .table-bordered, .table-striped {
-        border-color: #666;
-    }
-
-    .form-control {
-        color: #fff;
-        background-color: #333;
-        border-color: #666;
-    }
-
-    .pagination li {
-        background-color: #333;
-    }
-
-    .pagination > li > a, .pagination > li > span {
-        background-color: #333;
-        border-color: #444;
-    }
-
-    .pagination > li > a:hover, .pagination > li > span:hover, .pagination > li > a:focus, .pagination > li > span:focus {
-        background-color: #666;
-        border-color: #444;
-    }
-
-    .pagination > .disabled > span, .pagination > .disabled > span:hover, .pagination > .disabled > span:focus, .pagination > .disabled > a, .pagination > .disabled > a:hover, .pagination > .disabled > a:focus {
-        color: #aaa;
-        background-color: #333;
-        border-color: #444;
-    }
-
-    .panel-default > .panel-heading {
-        color: #ccc;
-        background-color: #333;
-        border-color: #444;
-    }
-
-    .panel-default > .panel-body {
-        color: #ccc;
-        background-color: #272B30;
-        border-color: #444;
-    }
-
-    .panel-default {
-        border-color: #666;
-    }
-
-    .panel-default > .panel-heading + .panel-collapse > .panel-body {
-        border-top-color: #333;
-        background-color: #272B30;
-    }
-
-    .well {
-        background-color: #444;
-        border-color: #666;
-        -webkit-box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
-        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
-    }
-
-    pre {
-        background-color: #111;
-        color: #C8C8C8;
-    }
-}
-
 /* MediaConch MoreInfo page */
 .moreinfo-intro,
 .moreinfo-summary,
 .moreinfo-status {
-    color: #666;
+    color: var(--ma-text-muted, #666);
 }
 
 .moreinfo-summary {
@@ -1655,7 +1475,7 @@ ul.sponsors li {
 
 .moreinfo-limited {
     margin: 4px 0 8px 0;
-    color: #777;
+    color: var(--ma-text-muted, #777);
     font-size: 13px;
     font-style: italic;
 }
@@ -1663,7 +1483,7 @@ ul.sponsors li {
 section.moreinfo-group {
     margin: 0 0 16px 0;
     padding: 10px 14px;
-    border: 1px solid #e6e6e6;
+    border: 1px solid var(--ma-border, #e6e6e6);
     border-radius: 4px;
 }
 
@@ -1705,7 +1525,7 @@ li.moreinfo-row {
 }
 
 li.moreinfo-row + li.moreinfo-row {
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--ma-border-subtle, #f0f0f0);
 }
 
 .moreinfo-severity {
@@ -1743,7 +1563,7 @@ li.moreinfo-row + li.moreinfo-row {
 
 .moreinfo-location {
     display: block;
-    color: #666;
+    color: var(--ma-text-muted, #666);
     font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
     font-size: 12px;
 }
@@ -1768,43 +1588,16 @@ ul.moreinfo-locations {
 .moreinfo-spec a,
 .moreinfo-quote a,
 .moreinfo-more a {
-    color: #1a6faf;
+    color: var(--ma-link, #1a6faf);
 }
 
 .moreinfo-quote {
     padding-left: 12px;
-    color: #555;
+    color: var(--ma-text-secondary, #555);
 }
 
 .moreinfo-more {
     margin-top: 6px;
-}
-
-@media(prefers-color-scheme: dark) {
-    .moreinfo-intro,
-    .moreinfo-summary,
-    .moreinfo-status,
-    .moreinfo-location {
-        color: #999;
-    }
-
-    .moreinfo-quote {
-        color: #aaa;
-    }
-
-    section.moreinfo-group {
-        border-color: #3a3f44;
-    }
-
-    li.moreinfo-row + li.moreinfo-row {
-        border-top-color: #33383d;
-    }
-
-    .moreinfo-spec a,
-    .moreinfo-quote a,
-    .moreinfo-more a {
-        color: #6cb4ee;
-    }
 }
 
 @media (max-width: 600px) {
@@ -1832,7 +1625,7 @@ ol.checks-breadcrumb {
     padding: 0;
     list-style: none;
     font-size: 13px;
-    color: #666;
+    color: var(--ma-text-muted, #666);
 }
 
 ol.checks-breadcrumb > li {
@@ -1843,7 +1636,7 @@ ol.checks-breadcrumb > li {
 ol.checks-breadcrumb > li + li:before {
     content: "/";
     padding: 0 6px;
-    color: #999;
+    color: var(--ma-text-muted, #999);
 }
 
 h1.checks-heading {
@@ -1857,7 +1650,7 @@ section.checks-item {
     position: relative;
     margin: 0 0 14px 0;
     padding: 10px 14px;
-    border: 1px solid #e6e6e6;
+    border: 1px solid var(--ma-border, #e6e6e6);
     border-radius: 4px;
     overflow-wrap: break-word;
     word-wrap: break-word;
@@ -1867,7 +1660,7 @@ h2.checks-title {
     margin: 0 0 6px 0;
     padding: 0;
     background: none;
-    color: #666;
+    color: var(--ma-text-muted, #666);
     font-size: 12px;
     font-weight: bold;
     letter-spacing: 0.04em;
@@ -1883,7 +1676,7 @@ h2.checks-title {
 }
 
 .checks-item-list .checks-line + .checks-line {
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--ma-border-subtle, #f0f0f0);
 }
 
 .checks-group + .checks-group {
@@ -1923,18 +1716,18 @@ label.checks-tab {
     padding: 5px 10px;
     border: 1px solid transparent;
     border-radius: 4px 4px 0 0;
-    color: #337ab7;
+    color: var(--ma-link, #337ab7);
     font-size: 13px;
     font-weight: normal;
     cursor: pointer;
 }
 
 label.checks-tab:hover {
-    border-color: #e6e6e6;
+    border-color: var(--ma-border, #e6e6e6);
 }
 
 .checks-tab-input:checked + label.checks-tab {
-    border-color: #ccc;
+    border-color: var(--ma-border, #ccc);
     color: inherit;
     font-weight: bold;
 }
@@ -1944,7 +1737,7 @@ label.checks-tab:hover {
 }
 
 .checks-tab-count {
-    color: #888;
+    color: var(--ma-text-muted, #888);
     font-size: 11px;
     font-weight: normal;
 }
@@ -1955,7 +1748,7 @@ label.checks-tab:hover {
     order: 1;
     flex: 0 0 100%;
     padding-top: 10px;
-    border-top: 1px solid #ccc;
+    border-top: 1px solid var(--ma-border, #ccc);
 }
 
 .checks-tab-input:checked + label.checks-tab + .checks-pane {
@@ -1973,14 +1766,14 @@ label.checks-tab:hover {
 .checks-group .checks-line {
     padding-left: 24px;
     text-indent: -12px;
-    color: #555;
+    color: var(--ma-text-secondary, #555);
 }
 
 .checks-id {
     float: left;
     width: 28px;
     padding-top: 2px;
-    color: #999;
+    color: var(--ma-text-muted, #999);
     font-size: 12px;
     text-align: right;
 }
@@ -1992,53 +1785,14 @@ label.checks-tab:hover {
 
 .checks-page a,
 .checks-page a code {
-    color: #1a6faf;
+    color: var(--ma-link, #1a6faf);
 }
 
 .checks-page code {
     padding: 0 3px;
-    background-color: #f3f3f3;
-    color: #333;
+    background-color: var(--ma-surface-raised, #f3f3f3);
+    color: var(--ma-text-lead, #333);
     font-size: 90%;
-}
-
-@media(prefers-color-scheme: dark) {
-    ol.checks-breadcrumb,
-    h2.checks-title {
-        color: #999;
-    }
-
-    section.checks-item {
-        border-color: #3a3f44;
-    }
-
-    label.checks-tab {
-        color: #6cb4ee;
-    }
-
-    label.checks-tab:hover,
-    .checks-tab-input:checked + label.checks-tab,
-    .checks-pane {
-        border-color: #3a3f44;
-    }
-
-    .checks-item-list .checks-line + .checks-line {
-        border-top-color: #33383d;
-    }
-
-    .checks-group .checks-line {
-        color: #aaa;
-    }
-
-    .checks-page a,
-    .checks-page a code {
-        color: #6cb4ee;
-    }
-
-    .checks-page code {
-        background-color: #3a3f44;
-        color: #ddd;
-    }
 }
 
 @media (max-width: 600px) {

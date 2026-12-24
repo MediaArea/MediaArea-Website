@@ -1,0 +1,140 @@
+/* Colours of the dark theme.
+
+   A colour which is not the same in the light theme and in the dark theme is written var(--ma-name, light colour) in the
+   style sheets: the light colour is where it is used, the dark colour is here. A colour which is the same in the two
+   themes is written as usual.
+
+   The dark theme is used when the browser asks for it, unless the visitor chose the light theme, and when the visitor
+   chose it. The choice is the data-theme attribute of the root element (see theme.js and the script at the top of the
+   pages, themeHead.html.twig). Without a script the dark theme still follows the browser, which is why the list of
+   colours is there twice: the two lists must be the same (checked by Tests\AppBundle\Resources\ThemeColorsTest).
+
+   The dark theme is for the screens: a page is printed with the colours of the light theme, whatever the choice.
+
+   A browser which does not know the variables (Internet Explorer 11) ignores these colours and displays its own, black
+   on white. Only the background of what is displayed above the page (menus, dialogs, lists of choices, sidebar) is
+   written a second time before, without variable, for its content not to be mixed with the page under it. */
+
+:root {
+    color-scheme: light;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+
+        /* Page */
+        --ma-bg: #272b30;
+        --ma-text: #c8c8c8;
+        --ma-text-strong: #fff;
+        --ma-text-lead: #ddd;
+        --ma-text-secondary: #aaa;
+        --ma-text-muted: #999;
+        --ma-text-faint: #888;
+        --ma-link: #6cb4ee;
+        --ma-link-hover: #9dcdf5;
+
+        /* Areas: a bit lighter than the page, lighter, darker (code, hovered row), tinted with the colour of the site */
+        --ma-surface: #333;
+        --ma-surface-raised: #404040;
+        --ma-inset: #111;
+        --ma-accent-bg: #173f5f;
+        --ma-menu-bg: #222;
+        --ma-field-bg: #333;
+        --ma-footer-bg: #1e2125;
+
+        /* Lines: between rows, around boxes, of tables and form fields */
+        --ma-border-subtle: #33383d;
+        --ma-border: #444;
+        --ma-border-strong: #666;
+
+        /* Code in a sentence */
+        --ma-code-text: #f191a8;
+        --ma-code-bg: #1e2125;
+
+        /* Messages and rows of tables: success, information, warning, error */
+        --ma-success-text: #8ed6a0;
+        --ma-success-bg: #1e3a29;
+        --ma-success-border: #2b5a3c;
+        --ma-info-text: #8ccfec;
+        --ma-info-bg: #1a3947;
+        --ma-info-border: #265468;
+        --ma-warning-text: #e8cf8c;
+        --ma-warning-bg: #40361a;
+        --ma-warning-border: #5e5026;
+        --ma-danger-text: #f1a5a4;
+        --ma-danger-bg: #472425;
+        --ma-danger-border: #6b3334;
+
+        /* Levels of support of the formats */
+        --ma-supported-default-bg: #1b5e37;
+        --ma-supported-key-bg: #7d4312;
+        --ma-supported-needfile-bg: #6b2a66;
+
+        /* Behind the logos of the sponsors, drawn for a light page */
+        --ma-image-bg: #fff;
+
+        /* On a picture drawn in dark colours, as the logo of the site: the colours inverted, each one keeping its hue */
+        --ma-logo-filter: invert(1) hue-rotate(180deg);
+    }
+}
+
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+
+        /* Page */
+        --ma-bg: #272b30;
+        --ma-text: #c8c8c8;
+        --ma-text-strong: #fff;
+        --ma-text-lead: #ddd;
+        --ma-text-secondary: #aaa;
+        --ma-text-muted: #999;
+        --ma-text-faint: #888;
+        --ma-link: #6cb4ee;
+        --ma-link-hover: #9dcdf5;
+
+        /* Areas: a bit lighter than the page, lighter, darker (code, hovered row), tinted with the colour of the site */
+        --ma-surface: #333;
+        --ma-surface-raised: #404040;
+        --ma-inset: #111;
+        --ma-accent-bg: #173f5f;
+        --ma-menu-bg: #222;
+        --ma-field-bg: #333;
+        --ma-footer-bg: #1e2125;
+
+        /* Lines: between rows, around boxes, of tables and form fields */
+        --ma-border-subtle: #33383d;
+        --ma-border: #444;
+        --ma-border-strong: #666;
+
+        /* Code in a sentence */
+        --ma-code-text: #f191a8;
+        --ma-code-bg: #1e2125;
+
+        /* Messages and rows of tables: success, information, warning, error */
+        --ma-success-text: #8ed6a0;
+        --ma-success-bg: #1e3a29;
+        --ma-success-border: #2b5a3c;
+        --ma-info-text: #8ccfec;
+        --ma-info-bg: #1a3947;
+        --ma-info-border: #265468;
+        --ma-warning-text: #e8cf8c;
+        --ma-warning-bg: #40361a;
+        --ma-warning-border: #5e5026;
+        --ma-danger-text: #f1a5a4;
+        --ma-danger-bg: #472425;
+        --ma-danger-border: #6b3334;
+
+        /* Levels of support of the formats */
+        --ma-supported-default-bg: #1b5e37;
+        --ma-supported-key-bg: #7d4312;
+        --ma-supported-needfile-bg: #6b2a66;
+
+        /* Behind the logos of the sponsors, drawn for a light page */
+        --ma-image-bg: #fff;
+
+        /* On a picture drawn in dark colours, as the logo of the site: the colours inverted, each one keeping its hue */
+        --ma-logo-filter: invert(1) hue-rotate(180deg);
+    }
+}
