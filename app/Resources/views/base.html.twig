@@ -72,11 +72,7 @@
         <footer id="footer">
             {{ include('@App/footer.html.twig') }}
         </footer>
-        <script>
-            var assetsBaseDir = "{{ asset('/bundles/app/') }}";
-        </script>
         <script src="{{ preload(asset('bundles/app/js/main.bundle.js'), { as: 'script', nopush: true }) }}"></script>
-        {{ include('@App/socialShare.html.twig') }}
         {% block javascripts %}{% endblock %}
         {% if ads %}
             <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
