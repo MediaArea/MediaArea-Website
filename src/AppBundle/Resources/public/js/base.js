@@ -1,20 +1,14 @@
 $(document).ready(function() {
-    function isTouchDevice() {
-        return 'ontouchstart' in window || navigator.maxTouchPoints;
-    };
+    // Dropdown menus opened by the mouse over them, if navbar-toggle is not visible. Only by a mouse: a finger or a pen
+    // opens them with a tap, also on a computer which has a mouse and a touch screen.
+    $('#nav ul.nav li.dropdown').on('pointerenter pointerleave', function(event) {
+        var pointerType = event.originalEvent ? event.originalEvent.pointerType : '';
 
-    //Early return if touch device
-    if (isTouchDevice()) {
-        return;
-    }
-
-    //Open dropdown menu on hover if not touch device & navbar-toggle not visible
-    $('#nav ul.nav li.dropdown').hover(function() {
-        if (!$('.navbar-toggle').is(':visible') && !$(this).hasClass('open')) {
-            $('.dropdown-toggle', this).trigger('click');
+        if (pointerType !== 'mouse' || $('.navbar-toggle').is(':visible')) {
+            return;
         }
-    }, function() {
-        if (!$('.navbar-toggle').is(':visible') && $(this).hasClass('open')) {
+
+        if ((event.type === 'pointerenter') !== $(this).hasClass('open')) {
             $('.dropdown-toggle', this).trigger('click');
         }
     });

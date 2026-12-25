@@ -83,6 +83,44 @@ class BundleAssetCompilerTest extends TestCase
         );
     }
 
+    /**
+     * @param string $eol End of the lines of the bundle and of its assets
+     */
+    #[DataProvider('endOfLineProvider')]
+    public function testCompileStylesheetsForTheLightTheme($eol)
+    {
+        $assets = [
+            'bundles/app/css/base.css' => new MappedAsset(
+                'bundles/app/css/base.css',
+                publicPath: '/assets/bundles/app/css/base-abc.css',
+                content: 'body { color: var(--ma-text, #333); }'.$eol
+                    .'.menu { border: 1px solid var(--ma-border, rgba(0, 0, 0, 0.15)); }'.$eol
+                    .'.tabs { border-color: var(--ma-border, #eee) var( --ma-border , #ddd ); }'.$eol
+                    .'.nested { color: var(--ma-link, var(--ma-text, #000)); }'.$eol
+                    .'.other { width: calc(100% - 10px); color: var(--without-value); }'.$eol,
+            ),
+        ];
+        $bundle = new MappedAsset(
+            'bundles/payment/css/invoice.bundle.css',
+            '/project/src/PaymentBundle/Resources/public/css/invoice.bundle.css',
+            '/assets/bundles/payment/css/invoice.bundle.css',
+        );
+        $content = '/* @include-light "bundles/app/css/base.css" */'.$eol;
+
+        $compiler = new BundleAssetCompiler();
+        $this->assertTrue($compiler->supports($bundle));
+
+        // Each variable is replaced by its value, the one of the light theme
+        $this->assertSame(
+            'body { color: #333; }'.$eol
+                .'.menu { border: 1px solid rgba(0, 0, 0, 0.15); }'.$eol
+                .'.tabs { border-color: #eee #ddd; }'.$eol
+                .'.nested { color: #000; }'.$eol
+                .'.other { width: calc(100% - 10px); color: var(--without-value); }'.$eol.$eol,
+            $compiler->compile($content, $bundle, $this->getAssetMapper($assets))
+        );
+    }
+
     public static function endOfLineProvider()
     {
         return [

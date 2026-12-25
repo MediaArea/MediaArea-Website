@@ -30,7 +30,7 @@
 %}
 {% set currentLocale = app.request.attributes.get('_locale') %}
 <li>
-    <div class="map">
+    <div class="map" tabindex="0" role="button" aria-haspopup="true" aria-label="{% trans %}menu.language{% endtrans %}">
     	<ul class="scrollable-menu">
             {% set routeParams = app.request.attributes.get('_route_params')|merge(app.request.query.all()) %}
             {% set routeCurrent = app.request.attributes.get('_route') == "" ? 'homepage' : app.request.attributes.get('_route') %}

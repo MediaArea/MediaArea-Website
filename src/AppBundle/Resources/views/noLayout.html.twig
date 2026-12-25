@@ -1,26 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {{ include('@App/themeHead.html.twig') }}
         <title>{% block title %}MediaInfo{% endblock %}</title>
         <meta name="Author" content="MediaArea" />
         <meta name="description" lang="en" content="{% block description %}MediaInfo{% endblock %}">
         <meta name="keywords" lang="en" content="{% block keywords %}MediaInfo{% endblock %}">
         <link rel="alternate" type="application/rss+xml" title="MediaInfo new releases feed" href="/rss/mediainfo_updates.xml" />
+        <link rel="stylesheet" href="{{ asset('bundles/app/css/colors.css') }}" />
         <style>
+            body {
+                background-color: var(--ma-bg, #fff);
+            }
+
             pre {
                 display: block;
                 padding: 9.5px;
                 margin: 0 0 10px;
                 font-size: 13px;
                 line-height: 1.42857143;
-                color: #333;
+                color: var(--ma-text, #333);
                 word-break: break-all;
                 word-wrap: break-word;
-                background-color: #f5f5f5;
-                border: 1px solid #ccc;
+                background-color: var(--ma-inset, #f5f5f5);
+                border: 1px solid var(--ma-border, #ccc);
                 border-radius: 4px;
                 font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
                 overflow: auto;

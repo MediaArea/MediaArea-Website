@@ -11,4 +11,5 @@
 /* @include "bundles/app/js/jquery.scrollex.min.js" */
 /* @include "bundles/app/js/jquery.scrolly.min.js" */
 /* @include "bundles/app/js/sidebar.js" */
+/* @include "bundles/app/js/theme.js" */
 /* @include "bundles/app/js/base.js" */

@@ -8,7 +8,7 @@ Original highlight.js style (c) Ivan Sagalaev <maniac@softwaremaniacs.org>
   display: block;
   overflow-x: auto;
   padding: 0.5em;
-  background: #F0F0F0;
+  background: var(--ma-inset, #F0F0F0);
 }
 
 
@@ -16,7 +16,7 @@ Original highlight.js style (c) Ivan Sagalaev <maniac@softwaremaniacs.org>
 
 .hljs,
 .hljs-subst {
-  color: #444;
+  color: var(--ma-text, #444);
 }
 
 .hljs-comment {
@@ -43,12 +43,12 @@ Original highlight.js style (c) Ivan Sagalaev <maniac@softwaremaniacs.org>
 .hljs-quote,
 .hljs-template-tag,
 .hljs-deletion {
-  color: #880000;
+  color: var(--ma-danger-text, #880000);
 }
 
 .hljs-title,
 .hljs-section {
-  color: #880000;
+  color: var(--ma-danger-text, #880000);
   font-weight: bold;
 }
 
@@ -73,14 +73,14 @@ Original highlight.js style (c) Ivan Sagalaev <maniac@softwaremaniacs.org>
 .hljs-bullet,
 .hljs-code,
 .hljs-addition {
-  color: #397300;
+  color: var(--ma-success-text, #397300);
 }
 
 
 /* Meta color: hue: 200 */
 
 .hljs-meta {
-  color: #1f7199;
+  color: var(--ma-link, #1f7199);
 }
 
 .hljs-meta-string {

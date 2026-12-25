@@ -6,9 +6,9 @@
 <!DOCTYPE html>
 <html{% if rtl is defined and true == rtl %} dir="rtl"{% endif %} lang="{{ app.request.locale }}">
     <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {{ include('@App/themeHead.html.twig') }}
         <title>{% block title %}MediaInfo{% endblock %}</title>
         <meta name="Author" content="MediaArea" />
         <meta name="description" lang="en" content="{% block description %}MediaInfo{% endblock %}">
@@ -17,30 +17,11 @@
         <link rel="alternate" type="application/rss+xml" title="MediaConch new releases feed" href="/rss/mediaconch_updates.xml" />
         <link rel="alternate" type="application/rss+xml" title="MediaArea blog" href="{{ path('ma_blog_feed') }}" />
         {% block head %}{% endblock %}
-        <link rel="stylesheet" href="{{ preload(asset('bundles/app/css/main.bundle.css'), { as: 'style', nopush: true }) }}" type="text/css" media="all" />
+        <link rel="stylesheet" href="{{ preload(asset('bundles/app/css/main.bundle.css'), { as: 'style', nopush: true }) }}" media="all" />
         {% block stylesheets %}{% endblock %}
         {% block javascriptshead %}{% endblock %}
         <link rel="icon" type="image/x-icon" href="{{ asset('bundles/app/img/favicon.ico') }}" />
         <link rel="apple-touch-icon" href="{{ asset('bundles/app/img/apple-touch-icon.png') }}">
-        <meta name="msapplication-TileColor" content="white">
-        <meta name="msapplication-TileImage" content="{{ asset('bundles/app/img/apple-touch-icon.png') }}">
-        <!--[if lt IE 9]>
-            <script src="{{ asset('/bundles/app/js/html5shiv.min.js') }}"></script>
-            <script src="{{ asset('/bundles/app/js/respond.min.js') }}"></script>
-        <![endif]-->
-        <!--[if lte IE 7]>
-            * {
-                behavior: url("{{ asset('/bundles/app/img/box-sizing.htc') }}");
-            }
-        <![endif]-->
-        <!--[if lt IE 7]>
-           <style type="text/css">
-              @media screen{ body{behavior:url("{{ asset('/bundles/app/img/width.htc') }}");} }
-                /* PNG support for IE */
-                img {  behavior: url("{{ asset('/bundles/app/img/png.htc') }}");}
-                .DXImageTransformed { display: inline-block; }
-              </style>
-        <![endif]-->
         <link rel="alternate" title="MediaInfo" hreflang="de" href="/de">
         <link rel="alternate" title="MediaInfo" hreflang="en" href="/en">
         <link rel="alternate" title="MediaInfo" hreflang="fr" href="/fr">
@@ -64,7 +45,7 @@
                         <div class="sidebar-ads"></div>
                     {% endif %}
                 </div>
-                <div class="container content">
+                <div class="container content" role="main">
                     {% for type, messages in app.flashes %}
                         {% for message in messages %}
                             <div class="alert alert-{{ type ?? 'info' }} alert-dismissible">
@@ -91,14 +72,14 @@
         <footer id="footer">
             {{ include('@App/footer.html.twig') }}
         </footer>
-        <script type="text/javascript">
+        <script>
             var assetsBaseDir = "{{ asset('/bundles/app/') }}";
         </script>
         <script src="{{ preload(asset('bundles/app/js/main.bundle.js'), { as: 'script', nopush: true }) }}"></script>
         {{ include('@App/socialShare.html.twig') }}
         {% block javascripts %}{% endblock %}
         {% if ads %}
-            <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
         {% endif %}
     </body>
 </html>

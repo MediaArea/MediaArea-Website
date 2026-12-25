@@ -1,3 +1,6 @@
+/* Modified for this site: a colour which is not the same in the dark theme is written
+   var(--ma-name, colour of Select2), see colors.css. The list of choices, displayed above the page, has its
+   background a second time before, without variable. Nothing else is changed. */
 .select2-container {
   box-sizing: border-box;
   display: inline-block;
@@ -49,7 +52,8 @@
 
 .select2-dropdown {
   background-color: white;
-  border: 1px solid #aaa;
+  background-color: var(--ma-menu-bg, white);
+  border: 1px solid var(--ma-border-strong, #aaa);
   border-radius: 4px;
   box-sizing: border-box;
   display: block;
