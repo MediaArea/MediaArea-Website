@@ -180,7 +180,7 @@ If you don't want to autorize anonymous statistics, uncheck the "Check for newes
 <br/>
 After this, you must select your operating system:
 <ul>
- <li>Win : Windows 95 to Windows 11</li>
+ <li>Win : Windows Vista to Windows 11</li>
  <li>Lin : Linux distribution</li>
 </ul>
 <br/>
@@ -938,10 +938,6 @@ Please choose your preferred method below.]]></target>
         <source><![CDATA[donate.not_logged_in]]></source>
         <target><![CDATA[You are not logged in, you will not have access to the features reserved to our donors (like no ads) and new features, and no invoice, please <a href="%login%">login</a> or <a href="%register%">register</a>.]]></target>
       </trans-unit>
-      <trans-unit id="177" approved="yes">
-        <source><![CDATA[donate.flattr.title]]></source>
-        <target><![CDATA[Via Flattr]]></target>
-      </trans-unit>
       <trans-unit id="178" approved="yes">
         <source><![CDATA[donate.liberapay.title]]></source>
         <target><![CDATA[Via Liberapay]]></target>
@@ -979,8 +975,8 @@ Don't forget to put your e-mail address in the wire transfer description!]]></ta
     <li>Creating beautiful icons for MediaInfo,</li>
     <li>Sending me multimedia files which are not well handled by MediaInfo,</li>
     <li>Sending me formats of multimedia containers - I might be able to implement them better,</li>
-    <li>Programming some useful functions (use the latest version of SVN please). MediaInfo is written in C++,</li>
-    <li>Helping to support currently non-supported platforms (Linux, Win64...),</li>
+    <li>Programming some useful functions (use the latest version of the source code on GitHub please). MediaInfo is written in C++,</li>
+    <li>Helping to support currently non-supported platforms,</li>
     <li>What else can you think of?</li>
 </ul>
 Don't hesitate to <a href="%contact%">contact us</a> if you're interested in contributing in any way!]]></target>

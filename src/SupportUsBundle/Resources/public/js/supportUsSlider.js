@@ -129,11 +129,6 @@ var supportUs = (function () {
         // Logo on all pages
         add(total, 'Small logo on all MediaArea tools pages', logo4);
 
-        total.value += '<br>' +
-            '<b>Early adopter</b> (expiring 2018-06-30) advantages:<br>' +
-            '&#x2611; Membership and support extended to 2019-06-30';
-
-
         $('#corporate-label').html(total.value);
 
         // Request quote

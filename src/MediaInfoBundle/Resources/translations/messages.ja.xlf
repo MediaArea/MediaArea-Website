@@ -179,7 +179,7 @@ MediaInfoはコンテナ側が指定している表示順序を表示します�
 <br/>
 次に、お使いのOSを選択してください：
 <ul>
- <li>Win：Windows 95〜Windows 11</li>
+ <li>Win：Windows Vista〜Windows 11</li>
  <li>Lin：Linuxディストリビューション</li>
 </ul>
 <br/>
@@ -935,10 +935,6 @@ MediaInfoの開発をフルタイムで継続していくためには皆様の�
         <source><![CDATA[donate.not_logged_in]]></source>
         <target><![CDATA[現在ログインしていません。このままでは寄付者向けの限定機能（広告非表示など）や新機能をご利用いただけず、請求書（領収書）も発行されません。<a href="%login%">ログイン</a>または<a href="%register%">新規登録</a>を行ってください。]]></target>
       </trans-unit>
-      <trans-unit id="177" approved="yes">
-        <source><![CDATA[donate.flattr.title]]></source>
-        <target><![CDATA[Flattr経由]]></target>
-      </trans-unit>
       <trans-unit id="178" approved="yes">
         <source><![CDATA[donate.liberapay.title]]></source>
         <target><![CDATA[Liberapay経由]]></target>
@@ -976,8 +972,8 @@ BIC/SWIFT：SOGEFRPP<br/>
     <li>MediaInfo用の美しいアイコンを作成する</li>
     <li>MediaInfoでうまく処理できないマルチメディアファイルを送付する</li>
     <li>マルチメディアコンテナの仕様・フォーマット情報を送付する（より適切な実装が可能になります）</li>
-    <li>便利な機能をプログラミングする（最新のSVN版をご利用ください）。MediaInfoはC++で書かれています</li>
-    <li>現在未対応のプラットフォーム（Linux、Win64など）への対応を支援する</li>
+    <li>便利な機能をプログラミングする（GitHubにある最新のソースコードをご利用ください）。MediaInfoはC++で書かれています</li>
+    <li>現在未対応のプラットフォームへの対応を支援する</li>
     <li>その他、何かアイデアはありませんか？</li>
 </ul>
 どのような形でも貢献にご興味がございましたら、遠慮なく<a href="%contact%">お問い合わせ</a>ください！]]></target>

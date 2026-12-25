@@ -134,10 +134,6 @@
         <source><![CDATA[donate.paypal.content]]></source>
         <target><![CDATA[Vous pouvez choisir entre un don en une fois ou un abonnement  mensuel :]]></target>
       </trans-unit>
-      <trans-unit id="36" approved="yes">
-        <source><![CDATA[donate.flattr.title]]></source>
-        <target><![CDATA[Via Flattr]]></target>
-      </trans-unit>
       <trans-unit id="37" approved="yes">
         <source><![CDATA[donate.liberapay.title]]></source>
         <target><![CDATA[Via Liberapay]]></target>
@@ -176,7 +172,7 @@ Vous pouvez toujours contribuer à MediaInfo en faisant autre chose :
   <li>M'envoyer des fichiers multimédia qui ne sont pas pris en charge par MediaInfo.</li>
   <li>M'envoyer de la documentation sur les formats de fichier non supportés, j'essayerai d'implémenter le format dans MediaInfo.</li>
   <li>Programmer des fonctions que je n'ai pas encore faites. C'est en C++ standard (sauf l'interface graphique faite en Borland C++)</li>
-  <li>Adapter pour des plates-formes non supportées (Linux, Win64...)</li>
+  <li>Adapter pour des plates-formes non supportées</li>
   <li>...</li>
 </ul>
 N'hésitez pas à <a href="%contact%">nous contacter</a>!]]></target>

@@ -78,7 +78,7 @@ img[width][height]:not(.sprite) {
 }
 
 /* A frame stays transparent where its page draws nothing (an advertisement which is not filled, the list of the
-   snapshots, a share button): the browser paints white a frame whose page is light when it is in a dark page */
+   snapshots): the browser paints white a frame whose page is light when it is in a dark page */
 iframe {
     color-scheme: light;
 }
@@ -270,36 +270,6 @@ p {
 
 .theme-choice button[aria-pressed="true"] {
     font-weight: bold;
-}
-
-.share {
-    width: 300px;
-}
-
-/* The box of the settings of the share buttons is light in the two themes: its title and its check boxes too */
-.social_share_privacy_area li.settings_info .settings_info_menu {
-    color-scheme: light;
-}
-
-.social_share_privacy_area li.settings_info .settings_info_menu form fieldset legend {
-    color: #333;
-    border-bottom-color: #e5e5e5;
-}
-
-/* Closed, the box is its two buttons only: it kept the width of the open box, which made the pages wider than a
-   small screen */
-.social_share_privacy_area li.settings_info .settings_info_menu.off {
-    width: max-content;
-    min-width: 0;
-}
-
-/* Open, the box ends where the list of the share buttons ends: it stays in the window when the list is at the right
-   edge of the page or as wide as the screen. On a large screen there is room at the right of the list. */
-@media (max-width: 1199px) {
-    .social_share_privacy_area li.settings_info .settings_info_menu.on {
-        left: auto;
-        right: -90px;
-    }
 }
 
 /* Flags */
@@ -1057,16 +1027,6 @@ li.events-section > ul.events-list {
   bottom: 0;
   right: 0;
   min-height: 40px;
-}
-
-ul.icons {
-    cursor: default;
-    list-style: none;
-    padding-left: 0;
-}
-
-ul.icons li {
-    display: inline-block;
 }
 
 /* Sidebar */

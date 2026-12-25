@@ -149,7 +149,7 @@ class BundleAssetCompilerTest extends TestCase
 
     public function testOtherAssetsAreNotSupported()
     {
-        $asset = new MappedAsset('bundles/app/js/social.js', '/project/src/AppBundle/Resources/public/js/social.js');
+        $asset = new MappedAsset('bundles/app/js/base.js', '/project/src/AppBundle/Resources/public/js/base.js');
 
         $this->assertFalse((new BundleAssetCompiler())->supports($asset));
     }

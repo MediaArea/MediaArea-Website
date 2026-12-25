@@ -1,0 +1,26 @@
+{# Accounts of MediaArea to follow, written once for the bottom of the pages, the home page and the "About" page of
+   Support Us, which import this file: sentence() gives them as a sentence, items() as one list item for each. #}
+{% macro sentence() %}{{ _self.render(false) }}{% endmacro %}
+
+{% macro items() %}{{ _self.render(true) }}{% endmacro %}
+
+{% macro render(asItems) %}
+    {%- set accounts = [
+        {name: 'GitHub', url: 'https://github.com/MediaArea'},
+        {name: 'LinkedIn', url: 'https://www.linkedin.com/company/mediaarea-net'},
+        {name: 'X', url: 'https://x.com/MediaArea_net'},
+        {name: 'Mastodon', url: 'https://mastodon.social/@MediaArea', rel: 'me'},
+        {name: 'Bluesky', url: 'https://bsky.app/profile/mediaarea.net'},
+    ] -%}
+    {%- if asItems -%}
+        {%- for account in accounts -%}
+            <li><a href="{{ account.url }}" target="_blank"{% if account.rel is defined %} rel="{{ account.rel }}"{% endif %}>Follow us on {{ account.name }}</a></li>
+            {{- loop.last ? '' : "\n        " -}}
+        {%- endfor -%}
+    {%- else -%}
+        Follow us on {% for account in accounts -%}
+            <a href="{{ account.url }}"{% if account.rel is defined %} rel="{{ account.rel }}"{% endif %}>{{ account.name }}</a>
+            {{- loop.last ? '.' : (2 == loop.revindex ? ' or ' : ', ') -}}
+        {%- endfor -%}
+    {%- endif -%}
+{% endmacro %}
