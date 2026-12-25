@@ -134,10 +134,6 @@
         <source><![CDATA[donate.paypal.content]]></source>
         <target><![CDATA[Vous pouvez choisir entre un don en une fois ou un abonnement  mensuel :]]></target>
       </trans-unit>
-      <trans-unit id="36" approved="yes">
-        <source><![CDATA[donate.flattr.title]]></source>
-        <target><![CDATA[Via Flattr]]></target>
-      </trans-unit>
       <trans-unit id="37" approved="yes">
         <source><![CDATA[donate.liberapay.title]]></source>
         <target><![CDATA[Via Liberapay]]></target>

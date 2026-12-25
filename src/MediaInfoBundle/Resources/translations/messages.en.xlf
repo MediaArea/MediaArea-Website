@@ -938,10 +938,6 @@ Please choose your preferred method below.]]></target>
         <source><![CDATA[donate.not_logged_in]]></source>
         <target><![CDATA[You are not logged in, you will not have access to the features reserved to our donors (like no ads) and new features, and no invoice, please <a href="%login%">login</a> or <a href="%register%">register</a>.]]></target>
       </trans-unit>
-      <trans-unit id="177" approved="yes">
-        <source><![CDATA[donate.flattr.title]]></source>
-        <target><![CDATA[Via Flattr]]></target>
-      </trans-unit>
       <trans-unit id="178" approved="yes">
         <source><![CDATA[donate.liberapay.title]]></source>
         <target><![CDATA[Via Liberapay]]></target>

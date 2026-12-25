@@ -10,9 +10,12 @@ $(document).ready(function() {
             twitter: {
                 text: "MediaInfo provides easy access to technical and tag information about video and audio files."
             },
+            // Google+ is closed and the button of Flattr no longer exists
+            gplus: {
+                status: false
+            },
             flattr: {
-                uid: "MediaArea",
-                uri: "https://mediaarea.net/MediaInfo"
+                status: false
             }
         }
     });

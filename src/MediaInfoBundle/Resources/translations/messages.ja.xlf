@@ -935,10 +935,6 @@ MediaInfoの開発をフルタイムで継続していくためには皆様の�
         <source><![CDATA[donate.not_logged_in]]></source>
         <target><![CDATA[現在ログインしていません。このままでは寄付者向けの限定機能（広告非表示など）や新機能をご利用いただけず、請求書（領収書）も発行されません。<a href="%login%">ログイン</a>または<a href="%register%">新規登録</a>を行ってください。]]></target>
       </trans-unit>
-      <trans-unit id="177" approved="yes">
-        <source><![CDATA[donate.flattr.title]]></source>
-        <target><![CDATA[Flattr経由]]></target>
-      </trans-unit>
       <trans-unit id="178" approved="yes">
         <source><![CDATA[donate.liberapay.title]]></source>
         <target><![CDATA[Liberapay経由]]></target>
