@@ -37,7 +37,8 @@
         <div class="col-sm-12 col-md-4">
             <div class="social-block">
             <div>
-                Follow us on <a href="https://twitter.com/MediaArea_net">Twitter</a>, <a href="https://www.facebook.com/MediaAreaNet">Facebook</a> or <a href="https://www.linkedin.com/company/mediaarea-net">LinkedIn</a>.
+                {% import '@App/socialAccounts.html.twig' as social -%}
+                {{ social.sentence() }}
             </div>
             <div class="share" dir="ltr"></div>
             <div class="clearfix"></div>

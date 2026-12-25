@@ -294,12 +294,8 @@
               </div>
             <div class="col-sm-6">
                 <h4>Social</h4>
-                <ul class="icons">
-                    <li><a href="https://github.com/MediaArea" target="_blank"><img src="{{ asset('bundles/app/img/GitHub16.png') }}" alt="GitHub" class="dark-drawing" /></a></li>
-                    <li><a href="https://www.linkedin.com/company/mediaarea-net" target="_blank"><img src="{{ asset('bundles/app/img/LinkedIn16.png') }}" alt="LinkedIn" /></a></li>
-                    <li><a href="https://twitter.com/MediaArea_Net" target="_blank"><img src="{{ asset('bundles/app/img/Twitter16.png') }}" alt="Twitter" /></a></li>
-                    <li><a href="https://www.facebook.com/MediaAreaNet" target="_blank">f</a></li>
-                </ul>
+                {% import '@App/socialAccounts.html.twig' as social -%}
+                <p>{{ social.sentence() }}</p>
             </div>
         </div>
     </div>
