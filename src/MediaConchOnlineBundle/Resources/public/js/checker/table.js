@@ -12,7 +12,9 @@ var checkerTable = (function() {
             order: [0, 'asc'],
             autoWidth: false,
             fixedHeader: {
-                headerOffset: $('#mco-navbar').outerHeight(true)
+                // null when this element is not in the page, as jQuery 1.x returned (jQuery 3 returns undefined,
+                // for which FixedHeader takes 0 and puts the floating header at the top of the window)
+                headerOffset: $('#mco-navbar').outerHeight(true) || null
             },
             columnDefs: [
                 { orderable: true, targets: 0 },
@@ -183,7 +185,7 @@ var checkerTable = (function() {
             var nbProcessLimit = 10;
             var fileIds = [];
             // Process visible results first
-            if ($('.statusCell.info').size() > 0) {
+            if ($('.statusCell.info').length > 0) {
                 $.each($('.statusCell.info'), function(index, waitingNode) {
                     if (!$(waitingNode).hasClass('checkInProgress')) {
                         if (nbProcess++ < nbProcessLimit) {

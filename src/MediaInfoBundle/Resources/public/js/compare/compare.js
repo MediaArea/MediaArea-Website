@@ -146,6 +146,10 @@ var MediaCompare = (function () {
     };
 
     var displayFields = function() {
+        // jQuery 3 does not create the tbody when a row is appended to a table: the display filter and the style
+        // sheets select the rows through it
+        var body = $('<tbody></tbody>').appendTo(compareTable);
+
         for (var i = 0, len = res.tracks.length; i < len; i++) {
             var track = res.tracks[i];
             var row = '<th>'+track.name+(track.hasOwnProperty('order') ? ' '+track.order : '')+'</th>';
@@ -153,7 +157,7 @@ var MediaCompare = (function () {
             while (j--) {
                 row += '<td></td>';
             }
-            compareTable.append('<tr class="old-files">'+row+'</tr>');
+            body.append('<tr class="old-files">'+row+'</tr>');
             for (var field in track.fields) {
                 var row = '<th>'+textUtils.sanitizeHtml(field).trim()+'</th>',
                     prev,
@@ -171,7 +175,7 @@ var MediaCompare = (function () {
                         row += '<th>'+textUtils.sanitizeHtml(fieldValue).trim()+'</th>';
                     }
                 }
-                compareTable.append('<tr class="'+(diff ? 'danger' : 'match')+'">'+row+'</tr>');
+                body.append('<tr class="'+(diff ? 'danger' : 'match')+'">'+row+'</tr>');
             }
         }
     };
