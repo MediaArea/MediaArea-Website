@@ -149,8 +149,8 @@ Sie können MediaInfo auch noch auf folgende Weise unterstützen:
  <li>Erstellen Sie schöne Icons für MediaInfo.</li>
  <li>Schicken Sie mir Multimediadateien, die MediaInfo nicht korrekt erkennt.</li>
  <li>Schicken Sie mir Details zu Container-Formaten; wohlmöglich kann ich sie dadurch noch besser implementieren.</li>
- <li>Programmieren Sie ein paar nützliche Funktionen (verwenden Sie bitte die neueste SVN-Version). MediaInfo ist in C++ geschrieben.</li>
- <li>Helfen Sie, noch nicht unterstützte Betriebssysteme zu unterstützen (Linux, Win64...)</li>
+ <li>Programmieren Sie ein paar nützliche Funktionen (verwenden Sie bitte die neueste Version des Quellcodes auf GitHub). MediaInfo ist in C++ geschrieben.</li>
+ <li>Helfen Sie, noch nicht unterstützte Betriebssysteme zu unterstützen</li>
  <li>...</li>
 </ul>
 Zögern Sie nicht mir zu <a href="%contact%">schreiben</a>!]]></target>

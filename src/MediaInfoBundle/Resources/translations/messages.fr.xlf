@@ -172,7 +172,7 @@ Vous pouvez toujours contribuer à MediaInfo en faisant autre chose :
   <li>M'envoyer des fichiers multimédia qui ne sont pas pris en charge par MediaInfo.</li>
   <li>M'envoyer de la documentation sur les formats de fichier non supportés, j'essayerai d'implémenter le format dans MediaInfo.</li>
   <li>Programmer des fonctions que je n'ai pas encore faites. C'est en C++ standard (sauf l'interface graphique faite en Borland C++)</li>
-  <li>Adapter pour des plates-formes non supportées (Linux, Win64...)</li>
+  <li>Adapter pour des plates-formes non supportées</li>
   <li>...</li>
 </ul>
 N'hésitez pas à <a href="%contact%">nous contacter</a>!]]></target>
