@@ -13,7 +13,6 @@ function initPage() {
     $('#xslPolicyRule_DeleteRule').parent().addClass('xslPolicyRuleDeleteButton');
     $('#xslPolicyRuleMt_DeleteRule').parent().addClass('xslPolicyRuleDeleteButton');
 
-    policyTreeAffix.init();
     formBindings();
     buttonBindings();
     setSelect2Plugin();

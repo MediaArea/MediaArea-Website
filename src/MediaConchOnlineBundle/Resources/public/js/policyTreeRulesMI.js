@@ -72,8 +72,6 @@ var policyTreeRulesMI = (function() {
             $('#xslPolicyRule_DuplicateRule').removeClass('hidden');
             $('#xslPolicyRule_DeleteRule').removeClass('hidden');
         }
-
-        $('#policyFix').affix('checkPosition');
     }
 
     var loadFieldsList = function(trackType, field) {

@@ -54,8 +54,6 @@ var policyTreeRulesMT = (function() {
             $('#xslPolicyRuleMt_DuplicateRule').removeClass('hidden');
             $('#xslPolicyRuleMt_DeleteRule').removeClass('hidden');
         }
-
-        $('#policyFix').affix('checkPosition');
     };
 
     var displayValueField = function(validator) {

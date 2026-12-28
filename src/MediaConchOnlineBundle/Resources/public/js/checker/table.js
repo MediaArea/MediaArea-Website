@@ -11,11 +11,6 @@ var checkerTable = (function() {
         result = $('#result-table').DataTable({
             order: [0, 'asc'],
             autoWidth: false,
-            fixedHeader: {
-                // null when this element is not in the page, as jQuery 1.x returned (jQuery 3 returns undefined,
-                // for which FixedHeader takes 0 and puts the floating header at the top of the window)
-                headerOffset: $('#mco-navbar').outerHeight(true) || null
-            },
             columnDefs: [
                 { orderable: true, targets: 0 },
                 { orderable: true, searchable: false, targets: [1, 2, 5] },

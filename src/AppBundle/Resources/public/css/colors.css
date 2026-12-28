@@ -47,6 +47,7 @@
         --ma-border-subtle: #33383d;
         --ma-border: #444;
         --ma-border-strong: #666;
+        --ma-report-border: blue;
 
         /* Code in a sentence */
         --ma-code-text: #f191a8;
@@ -107,6 +108,7 @@
         --ma-border-subtle: #33383d;
         --ma-border: #444;
         --ma-border-strong: #666;
+        --ma-report-border: blue;
 
         /* Code in a sentence */
         --ma-code-text: #f191a8;

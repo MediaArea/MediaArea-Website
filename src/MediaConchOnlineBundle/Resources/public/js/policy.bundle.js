@@ -3,7 +3,6 @@
 /* @include "bundles/app/js/select2.js" */
 /* @include "bundles/mediaconchonline/js/message.js" */
 /* @include "bundles/mediaconchonline/js/policyTree.js" */
-/* @include "bundles/mediaconchonline/js/policyTreeAffix.js" */
 /* @include "bundles/mediaconchonline/js/policyTreePolicies.js" */
 /* @include "bundles/mediaconchonline/js/policyTreeRules.js" */
 /* @include "bundles/mediaconchonline/js/policyTreeRulesMI.js" */

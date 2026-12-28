@@ -195,6 +195,25 @@ h2.no-bg {
     min-height: 600px;
 }
 
+/* Policy editor, when the list and the panel are side by side: the panel follows the scroll, under the menu, as
+   far as the list goes. The two columns have the same height for that, and the wrapper of the page still cuts
+   what goes out of it but without being a scroll area, which would keep the panel in place. */
+@media (min-width: 992px) {
+    #bodyInner:has(.policyEditor) {
+        display: flow-root;
+        overflow: clip;
+    }
+
+    .policyEditor {
+        display: flex;
+    }
+
+    #policyFix {
+        position: sticky;
+        top: 48px;
+    }
+}
+
 #policyRuleCreateContainer {
     padding-bottom: 50px;
 }

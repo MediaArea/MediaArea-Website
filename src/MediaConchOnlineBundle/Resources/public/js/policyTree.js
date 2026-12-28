@@ -350,8 +350,6 @@ var policyTree = (function() {
                     policyTreePolicies.edit(data.node);
                     break;
             }
-
-            $('#policyFix').affix('checkPosition');
         });
     }
 

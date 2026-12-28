@@ -36,6 +36,72 @@
     height: 34px;
 }
 
+/* HTML report of MediaInfo: its style sheet is not inserted with it (see htmlReport.js), these are its styles. A report
+   in the former format (the one of the MediaInfo of MediaBin) has no style sheet, its presentation is in attributes of
+   its tables, as border, which tells the two formats apart: its frame has the colour of the site. */
+.mediainfo-report-container table:not([border]) {
+    width: 100%;
+    border: 1px solid var(--ma-report-border, navy);
+    margin-bottom: 18px;
+}
+
+.mediainfo-report-container table[border] {
+    border: 1px solid #0070bb;
+}
+
+.mediainfo-report-container td.Prefix {
+    width: 25vw;
+    min-width: 150px;
+    max-width: 500px;
+    font-style: italic;
+}
+
+.mediainfo-report-container table:not([border]) h2 {
+    margin-top: 0;
+}
+
+.mediainfo-report-container .cover-image {
+    height: 100px;
+    width: auto;
+    cursor: pointer;
+}
+
+.mediainfo-report-container .overlay-sheet {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    cursor: pointer;
+}
+
+.mediainfo-report-container .overlay-image {
+    max-width: 90vw;
+    max-height: 90vh;
+    cursor: pointer;
+}
+
+/* Cards of the EBU QC items, next to the text of a conformance message (option Conformance_EbuQcCards of MediaInfo) */
+.mediainfo-report-container .EbuQc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.mediainfo-report-container .EbuQcCard {
+    flex: none;
+}
+
+.mediainfo-report-container .EbuQcCard img {
+    display: block;
+}
+
 .mediainfo-report-container .hljs, .mediainfo-report-container h2 {
     background: var(--ma-inset, #f5f5f5);
 }
@@ -48,8 +114,14 @@
     margin-top: -50px;
 }
 
+/* The lines of the head of the report were above its first table and are no longer inserted: their height (4 lines in
+   the former format, 8 in the current one), less the 90px which were taken off */
 .mediainfo-report-container table:first-of-type {
-    margin-top: -90px;
+    margin-top: -15.71px;
+}
+
+.mediainfo-report-container table:not([border]):first-of-type {
+    margin-top: 58.57px;
 }
 
 .mediainfo-report-container table:last-of-type {

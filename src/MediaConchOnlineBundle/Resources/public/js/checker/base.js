@@ -94,8 +94,9 @@ var checker = (function() {
             $('#checkerApplyAll').addClass('hidden');
         });
 
-        // Alert user when they leave checker page with results
-        $('.nav.navbar a').each(function() {
+        // Alert user when they leave checker page with results, by a link of the menu (not by the entries which
+        // only open a list of links)
+        $('#nav a:not([data-toggle])').each(function() {
             // Exclude some links
             if (!$(this).hasClass('no-close-alert')) {
                 $(this).click(function(e) {

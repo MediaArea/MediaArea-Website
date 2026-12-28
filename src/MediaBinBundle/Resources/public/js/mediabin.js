@@ -254,7 +254,9 @@ var MediaBin = (function () {
     var displayReport = function(mime) {
         switch(mime) {
             case 'text/html':
-                $('#mediainfo-report').html(sanitizeHtmlReport(MI.Inform()));
+                // Only what MediaInfo writes in a report is inserted, not its script nor its style sheet (see
+                // htmlReport.js)
+                $('#mediainfo-report').empty().append(mediaInfoHtmlReport(MI.Inform()));
                 break;
             case 'text/xml':
                 $('#mediainfo-report').text(MI.Inform());
@@ -267,16 +269,13 @@ var MediaBin = (function () {
         }
         $('.mediainfo-report-error').addClass('hidden')
         $('#mediainfo-report').removeClass();
-        hljs.highlightBlock($('#mediainfo-report')[0]);
-    };
-
-    // Sanitize HTML report
-    var sanitizeHtmlReport = function(report) {
-        report = report.replace(/width="150"/ig, 'width="50%"');
-        report = report.replace(/colspan="3"/ig, '');
-        report = report.replace(/border:1px solid Navy/ig, 'border:1px solid #0070bb');
-
-        return report;
+        if ('text/html' === mime) {
+            // An HTML report is not code to highlight, and highlight.js would write its elements again as text for
+            // the browser to read them a second time, after the filter
+            $('#mediainfo-report').addClass('hljs');
+        } else {
+            hljs.highlightBlock($('#mediainfo-report')[0]);
+        }
     };
 
     // Download report
