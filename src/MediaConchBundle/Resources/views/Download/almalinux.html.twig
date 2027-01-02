@@ -1,0 +1,25 @@
+{% extends '@MediaConch/base.html.twig' %}
+
+{% block title %}MediaConch - Download MediaConch for AlmaLinux{% endblock %}
+
+{% block body %}
+<h1>Download - AlmaLinux</h1>
+<img src="{{ asset('bundles/app/img/OS/AlmaLinux.png') }}" alt="AlmaLinux" title="AlmaLinux" width="350" height="65"><br />
+
+<div class="table-responsive">
+<table class="download table table-bordered table-condensed">
+<thead>
+<tr class="table-header">
+    <th>Version</th>
+    <th>Architecture</th>
+    <th>Interface</th>
+    <td>Version</td>
+    <td>Comment</td>
+</tr>
+</thead>
+<tbody>
+{{ include('@MediaConch/Download/almalinuxTable.html.twig') }}
+</tbody>
+</table>
+</div>
+{% endblock %}

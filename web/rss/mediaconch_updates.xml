@@ -5,7 +5,39 @@
         <link>https://mediaarea.net/MediaConch/</link>
         <description>MediaConch updates feed</description>
         <language>en-us</language>
-        <lastBuildDate>Mon, 05 May 2025 08:00:00 +0000</lastBuildDate>
+        <lastBuildDate>Fri, 01 Jan 2027 22:00:00 +0000</lastBuildDate>
+          <item>
+            <title>MediaConch 26.12</title>
+            <description>
+                <![CDATA[WARNING: the update to MediaInfo library 26.12 changes the content of some fields, the result of a policy may be different for a same file, check your policies if they use:
+                         General Format: common name of the brand ("MP4", "QuickTime", "HEIF", "Motion JPEG 2000") instead of "MPEG-4", and "QuickTime" is no more in General Format_Profile. Rules with "=" or "!=" and these old values are automatically adapted, rules with other operators must be updated<br>
+                         General Format: "DNG" instead of "TIFF" for DNG files (such files are also no more sent to a plugin configured for TIFF)<br>
+                         Audio Format: compressed AIFF-C streams (A-law, u-law, ADPCM...) are no more "PCM", HE-AAC names are used only if the base is AAC LC<br>
+                         Width, Height, DisplayAspectRatio, PixelAspectRatio: as displayed instead of as stored if the video is rotated by a quarter turn; Rotation is between -180 and 180 (e.g. "-90" instead of "270")<br>
+                         FrameRate_Minimum, FrameRate_Maximum, FrameRate_Original, Delay, MXF time codes: more precise or different values, FrameRate_Original is not filled if it is the same frame rate in another form<br>
+                         MaxCLL, MaxFALL: number without unit (e.g. "1000" instead of "1000 cd/m2")<br>
+                         Count and position of streams: one audio stream per E-AC-3 program, covers and thumbnails have their own Image stream<br>
+                         ChannelPositions (E-AC-3, TrueHD), MuxingMode (MXF ancillary data), tags (XMP, Matroska chapters and attachments, Sony cameras): different names or fields<br>
+                         Conformance messages: different wording<br>
+                         See MediaInfo Changes.txt for the complete list<br>
+                         Update to MediaInfo library 26.12, see MediaInfo change log for the list of changes in the file formats support<br>
+                         Policy checker: 'contains' and 'must not contain' operators<br>
+                         Policy checker: rules with values renamed by MediaInfo library 26.12 (MPEG-4, QuickTime) match both old and new values<br>
+                         Policy creation: update of the lists of values, add Format_Level and Format_Tier<br>
+                         Policy checker: error instead of an incorrect report if the policy is unknown or invalid<br>
+                         Policy checker: fix comparison of decimal numbers depending on the locale of the system<br>
+                         Matroska implementation checker: fix EBML-ELEM-UNKNOWN-SIZE test with recent MediaInfo library<br>
+                         JSON output: fix invalid JSON if the file name contains a backslash (e.g. on Windows)<br>
+                         Database: saved reports are no more reused if they were created with different options<br>
+                         Fix update of the database when several files are opened at once<br>
+                         Option for including hidden files also applies to hidden sub-directories, as in the CLI<br>
+                         Support of Qt 6, used for Linux packages when available<br>
+                         Supported platforms: native Apple Silicon support, minimum macOS version is now 11]]>
+            </description>
+            <link>https://mediaarea.net/MediaConch/download.html</link>
+            <pubDate>Fri, 01 Jan 2027 22:00:00 +0000</pubDate>
+            <guid>MediaConch-26.12</guid>
+          </item>
           <item>
             <title>MediaConch 25.04</title>
             <description>

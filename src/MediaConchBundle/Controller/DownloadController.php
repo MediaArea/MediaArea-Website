@@ -112,6 +112,13 @@ class DownloadController extends AbstractController
         return [];
     }
 
+    #[Route('/AlmaLinux', name: 'mc_download_almalinux')]
+    #[Template('@MediaConch/Download/almalinux.html.twig')]
+    public function almalinuxAction()
+    {
+        return [];
+    }
+
     #[Route('/Fedora', name: 'mc_download_fedora')]
     #[Template('@MediaConch/Download/fedora.html.twig')]
     public function fedoraAction()
