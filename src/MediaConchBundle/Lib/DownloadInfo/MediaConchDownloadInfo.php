@@ -18,6 +18,7 @@ class MediaConchDownloadInfo extends AbstractDownloadInfo
         'Mandriva' => ['name' => 'Mandriva', 'route' => 'mc_download_mandriva'],
         'Mint' => ['name' => 'Linux Mint', 'route' => 'mc_download_ubuntu'],
         'Red Hat' => ['name' => 'RHEL', 'route' => 'mc_download_rhel'],
+        'AlmaLinux' => ['name' => 'AlmaLinux', 'route' => 'mc_download_almalinux'],
         'RockyLinux' => ['name' => 'RockyLinux', 'route' => 'mc_download_rockylinux'],
         'SUSE' => ['name' => 'openSUSE', 'route' => 'mc_download_opensuse'],
         'Slackware' => ['name' => 'Slackware', 'route' => 'mc_download_slackware'],
@@ -45,7 +46,7 @@ class MediaConchDownloadInfo extends AbstractDownloadInfo
     public function parse()
     {
         $this->downloadInfo = $this->detectOS();
-        $this->downloadInfo['version'] = '25.04';
-        $this->downloadInfo['date'] = '2025-05-05';
+        $this->downloadInfo['version'] = '26.12';
+        $this->downloadInfo['date'] = '2026-12-31';
     }
 }
